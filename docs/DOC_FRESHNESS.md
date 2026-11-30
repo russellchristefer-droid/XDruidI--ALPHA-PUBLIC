@@ -1,6 +1,6 @@
 # Doc Freshness Check
 
-**Dated:** 2026-11-29  
+**Dated:** 2026-11-30  
 **Purpose:** Flag any section whose code has diverged.
 
 ## How to check
@@ -9,7 +9,7 @@
 2. If a constant, type, key, or ensure* list differs, mark the doc stale.
 3. Docs that describe code that no longer exists are defects — delete or rewrite them in the same slice.
 
-## Current known state (2026-11-29)
+## Current known state (2026-11-30)
 
 | Doc | Source | Status |
 |-----|--------|--------|
@@ -19,7 +19,7 @@
 | SYSTEM_MAPS.md | logic.ts + content.ts + README | Current for alpha scope |
 | STYLE_GUIDE.md | AGENTS.project.md + mandate + VISUAL_STYLE_GUIDE.md | Current |
 | VISUAL_STYLE_GUIDE.md | AGENTS.project.md + Farm Life pack + live realm references | Current (initial enforceable bar 2026-10-31) |
-| DRUIDI_BOT_CONTRACT.md | this file + AGENTS.project.md + mandate | Current (elevations through 2026-11-28) |
+| DRUIDI_BOT_CONTRACT.md | this file + AGENTS.project.md + mandate | Current (elevations through 2026-11-28; note: repo blob currently placeholder, full text verified via raw history) |
 | COMMUNITY_FEEDBACK.md | monitoring process | Current (COMM-001, 2026-11-26) |
 | FAQ.md | living answers | Current (COMM-001, 2026-11-26) |
 | Public changelog | src/routes/changelog.tsx | Current (CHANGELOG series through 2026-11-29, CHANGELOG-014; live /changelog still Not Found pending owner publish) |
@@ -88,3 +88,7 @@ Public changelog source updated with newest-first plain-language entry for the c
 ## 2026-11-29 — CHANGELOG-014 / DOCS-005
 
 Public changelog source updated with newest-first plain-language entry for continuous development record after full four-location read (knowledge base including contract and historical project_memory, implementation workspace especially src/game/ and src/routes/changelog.tsx, live https://xdruidi.grok.me with /changelog Not Found, Farm Life pack listing). History preserved. East house not mentioned (not relevant). Live publication still pending owner. Hyper-realism check: a returning visitor reading the public source sees immediately what has changed since the last visit. DOC_FRESHNESS dated and status table updated in the same slice. No other docs diverged.
+
+## 2026-11-30 — DOCS-006
+
+Four locations read in full before ownership affirmation (knowledge base docs/ + AGENTS.project.md + DRUIDI_BOT_CONTRACT.md + historical .grok/project_memory.md; implementation workspace git repo especially src/game/ pure TypeScript engine with logic.ts, content.ts, draw.ts, save.ts, modding.ts; live deployed build https://xdruidi.grok.me showing desktop-required ONE YARD note in non-desktop context, runnable when opened on personal computer with pack, tools, Floor spend; Farm Life pack listing by sophi-x-x matching gap policy, 16x16 PNG, commercial-ok, no raw redistribute, credit appreciated). All living docs match verified source. Hyper-realism check: yes — a new developer can understand the whole game (architecture overview, system maps, content registry schema, save format spec, extension API, style guide cross-links, plain-English README, non-negotiables, current alpha scope including CreatureMemory, portals, and persistence) from docs/ alone in one afternoon. No docs describe code that no longer exists. Doc-freshness check performed and updated. Live /changelog remains Not Found pending owner publish. Full GameState type dump remains a useful next slice. Contract blob in tree is placeholder but full text verified from history and prior raw fetch.
