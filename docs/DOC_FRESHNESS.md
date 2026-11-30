@@ -1,6 +1,6 @@
 # Doc Freshness Check
 
-**Dated:** 2026-11-27  
+**Dated:** 2026-11-29  
 **Purpose:** Flag any section whose code has diverged.
 
 ## How to check
@@ -9,7 +9,7 @@
 2. If a constant, type, key, or ensure* list differs, mark the doc stale.
 3. Docs that describe code that no longer exists are defects — delete or rewrite them in the same slice.
 
-## Current known state (2026-11-27)
+## Current known state (2026-11-29)
 
 | Doc | Source | Status |
 |-----|--------|--------|
@@ -19,10 +19,10 @@
 | SYSTEM_MAPS.md | logic.ts + content.ts + README | Current for alpha scope |
 | STYLE_GUIDE.md | AGENTS.project.md + mandate + VISUAL_STYLE_GUIDE.md | Current |
 | VISUAL_STYLE_GUIDE.md | AGENTS.project.md + Farm Life pack + live realm references | Current (initial enforceable bar 2026-10-31) |
-| DRUIDI_BOT_CONTRACT.md | this file + AGENTS.project.md + mandate | Current (elevations through 2026-11-23; COMM-001 added) |
+| DRUIDI_BOT_CONTRACT.md | this file + AGENTS.project.md + mandate | Current (elevations through 2026-11-28) |
 | COMMUNITY_FEEDBACK.md | monitoring process | Current (COMM-001, 2026-11-26) |
 | FAQ.md | living answers | Current (COMM-001, 2026-11-26) |
-| Public changelog | src/routes/changelog.tsx | Current (CHANGELOG series through 2026-11-27, CHANGELOG-013; live /changelog still Not Found pending owner publish) |
+| Public changelog | src/routes/changelog.tsx | Current (CHANGELOG series through 2026-11-29, CHANGELOG-014; live /changelog still Not Found pending owner publish) |
 | CI | .github/workflows/ci.yml, package.json scripts | Current (CI-001, 2026-10-31) |
 | BUILD_PIPELINE.md | package.json scripts, .github/workflows/ci.yml, scripts/check-bundle-size.mjs, vite.config.ts | Current (PIPELINE-003, 2026-11-27) |
 | MODDING.md / EXTENSION_API.md | src/game/modding.ts | Current |
@@ -30,7 +30,7 @@
 
 ## Flagged
 
-- No `docs/DRUIDI_BOT_CONTRACT.md` existed at the start of the 2026-10-26 slice. Stub added then; elevated 2026-10-28; process ownership locked 2026-10-29. Accidentally emptied in ERR-001 (170bd50, 2026-10-30); restored and re-elevated in PROCESS-002 (2026-11-03). Elevated again in PROCESS-003 (2026-11-05). Reaffirmed and elevated PROCESS-005 (2026-11-22).
+- No `docs/DRUIDI_BOT_CONTRACT.md` existed at the start of the 2026-10-26 slice. Stub added then; elevated 2026-10-28; process ownership locked 2026-10-29. Accidentally emptied in ERR-001 (170bd50, 2026-10-30); restored and re-elevated in PROCESS-002 (2026-11-03). Elevated again in PROCESS-003 (2026-11-05). Reaffirmed and elevated PROCESS-005 (2026-11-22), PROCESS-006 (2026-11-23), PROCESS-007 (2026-11-28).
 - Full GameState type is large and lives only in content.ts; the schema docs summarize the visible parts. A complete extracted type dump would be a useful next slice.
 - Public-facing changelog page maintained at /changelog in source. Newest first, plain language, grouped by theme, each entry links to work-order ID. History kept. East house mentioned only if relevant. Live yard at xdruidi.grok.me/changelog still returns Not Found; publication awaits the owner.
 - Active automation prompts (in Grok Bot app) require audit against the elevated contract (PROCESS-001 remains open).
@@ -84,3 +84,7 @@ Build pipeline ownership reaffirmed after full four-location read. docs/BUILD_PI
 ## 2026-11-27 — CHANGELOG-013
 
 Public changelog source updated with newest-first plain-language entry for the continuous development record and PIPELINE-003 reaffirmation. History preserved (prior entries retained). East house not mentioned (not relevant). Live publication still pending owner. Hyper-realism check: a returning visitor reading the public source sees immediately what has changed since the last visit. Four locations read in full before the update.
+
+## 2026-11-29 — CHANGELOG-014 / DOCS-005
+
+Public changelog source updated with newest-first plain-language entry for continuous development record after full four-location read (knowledge base including contract and historical project_memory, implementation workspace especially src/game/ and src/routes/changelog.tsx, live https://xdruidi.grok.me with /changelog Not Found, Farm Life pack listing). History preserved. East house not mentioned (not relevant). Live publication still pending owner. Hyper-realism check: a returning visitor reading the public source sees immediately what has changed since the last visit. DOC_FRESHNESS dated and status table updated in the same slice. No other docs diverged.
