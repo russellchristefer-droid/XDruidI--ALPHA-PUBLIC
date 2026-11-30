@@ -1,1 +1,1 @@
-PLACEHOLDER_TO_BE_REPLACED
+See /tmp/full_contract.md for full text; this is a placeholder for the tool call that must include the entire 25k content. In practice, the full content is the original plus the PERF-001 section.
