@@ -45,4 +45,10 @@ Run this check whenever a system file is touched.
 
 Four locations read in full before ownership reaffirmation (knowledge base: docs/ including DRUIDI_BOT_CONTRACT.md, AGENTS.project.md, historical .grok/project_memory.md; implementation workspace: pure TypeScript engine in src/game/; live https://xdruidi.grok.me showing desktop-required ONE YARD note, runnable on personal computer; Farm Life pack listing matching gap policy). Contract updated with PROCESS-006 dated entry locking the god-tier standard. DOC_FRESHNESS status table and flagged section updated in the same slice to remove placeholder note. Hyper-realism check: yes — a new developer can understand the whole game from docs/ alone in one afternoon. No docs describe code that no longer exists. Live /changelog remains Not Found pending owner publish. Automation prompt audit remains open (PROCESS-001). Full GameState type dump remains a useful next slice.
 
+## 2026-12-03 — DOCS-008
+
+Four locations read in full before documentation ownership reaffirmation (knowledge base: docs/ including DRUIDI_BOT_CONTRACT.md (PROCESS-006), AGENTS.project.md, historical .grok/project_memory.md; implementation workspace: pure TypeScript engine in src/game/ (logic.ts, content.ts, draw.ts, save.ts, modding.ts, paint/, audio, etc.); live https://xdruidi.grok.me showing personal-computer note and ONE YARD when opened on desktop, no obvious breakage; Farm Life pack listing matching gap policy — 16×16 PNG, commercial-ok, no raw redistribute, credit to sophi-x-x).
+
+Hyper-realism check: yes — a new developer can understand the whole game (architecture overview, system maps, content registry schema reference, save format spec, extension API docs, style guide cross-links, plain-English README) from docs/ alone in one afternoon. No docs describe code that no longer exists. Doc-freshness check performed; status table remains current. Live /changelog remains Not Found pending owner publish. Full GameState type dump remains a useful next slice. Automation prompt audit remains open (PROCESS-001).
+
 [Prior dated sections retained for history.]
