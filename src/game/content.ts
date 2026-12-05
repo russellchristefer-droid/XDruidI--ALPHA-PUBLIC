@@ -1401,7 +1401,7 @@ export const COVERS: { id: string; x: number; y: number; foot: number }[] = [
   { id: "shed", x: 246, y: 78, foot: 142 },
 ];
 
-const PROP_SOLIDS: Rect[] = [
+export const PROP_SOLIDS: Rect[] = [
   { x: 34, y: 58, w: 16, h: 16 },
   { x: 146, y: 28, w: 14, h: 12 },
   { x: 222, y: 44, w: 16, h: 16 },
