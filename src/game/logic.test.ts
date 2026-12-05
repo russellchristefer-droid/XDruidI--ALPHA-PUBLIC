@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createGame, DEFS, footBlocked, isFishId } from "./content.ts";
+import { createGame, DEFS, footBlocked, isFishId, isNight } from "./content.ts";
 import {
   applyDawn,
   buyFineCan,
@@ -17,6 +17,7 @@ import {
   totalMass,
   autoRoute,
   watcherLine,
+  autonomyReason,
   withdraw,
 } from "./logic.ts";
 import { itemMass as massOf } from "./content.ts";
@@ -569,4 +570,41 @@ test("a finished harvest asks for a save and survives a reload", () => {
   if (s.uiEvent?.save) writeSave(store, s); // what the game screen does with uiEvent.save
   const back = readSaveFrom(store);
   assert.equal(back?.stats.harvested, 1);
+});
+
+test("the watcher explains why autonomy is on an errand", () => {
+  const s = createGame();
+  s.auto = true;
+  s.life.errand = "drink";
+  assert.match(watcherLine(s), /Thirsty/);
+  s.life.errand = "wash";
+  assert.match(watcherLine(s), /wash/);
+  s.life.errand = "svarga";
+  assert.match(watcherLine(s), /Svarga/);
+  s.life.errand = "rest";
+  let night = 0;
+  while (!isNight(night) && night < 100000) night += 1;
+  assert.ok(isNight(night));
+  s.time = night;
+  assert.match(watcherLine(s), /sleep/);
+  let day = 0;
+  while (isNight(day) && day < 100000) day += 1;
+  s.time = day;
+  assert.match(watcherLine(s), /Resting by the fire/);
+  s.life.errand = null;
+  s.pack = s.pack.map(() => null);
+  s.life.hunger = 70;
+  assert.match(watcherLine(s), /No food/);
+  s.life.hunger = 10;
+  assert.equal(autonomyReason(s), null);
+});
+
+test("autonomy reasons stay silent when autonomy is off or a swing is underway", () => {
+  const s = createGame();
+  s.auto = false;
+  s.life.errand = "drink";
+  assert.equal(autonomyReason(s), null);
+  s.auto = true;
+  s.downed = true;
+  assert.match(watcherLine(s), /Downed/);
 });

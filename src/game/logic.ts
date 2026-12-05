@@ -511,6 +511,23 @@ export function contactFail(s: GameState): string | null {
   return null;
 }
 
+// Plain-language reason for what autonomy is doing. Each line mirrors a branch in
+// tendSelf: hunger > 58 with no food, thirst errand "drink", errand "rest" (night or
+// stamina), errand "wash", and walkToSvarga errand "svarga". Reads state only.
+export function autonomyReason(s: GameState): string | null {
+  if (!s.auto || !s.life) return null;
+  const life = s.life;
+  if (life.errand === "drink") return "Thirsty. Heading to the well.";
+  if (life.errand === "rest") return isNight(s.time) ? "Night. Heading in to sleep." : "Spent. Resting by the fire.";
+  if (life.errand === "wash") return "Grimy. Heading to the pond to wash.";
+  if (life.errand === "svarga") return "Walking toward Svarga.";
+  if (life.hunger > 58) {
+    const food = s.pack.find((p) => p && (defOf(p).kind === "food" || defOf(p).kind === "product") && (defOf(p).stamina ?? 0) > 0);
+    if (!food) return "Hungry. No food in the pack.";
+  }
+  return null;
+}
+
 export function watcherLine(s: GameState): string {
   if (s.downed) return "Downed. Crawl to the tub.";
   if (s.action) {
@@ -532,6 +549,8 @@ export function watcherLine(s: GameState): string {
     const name = verb[s.action.kind] ?? "Working";
     return s.action.hit ? `${name}. Contact landed.` : `${name}. Waiting on the swing.`;
   }
+  const why = autonomyReason(s);
+  if (why) return why;
   if (s.stamina < 18) return "Too tired to swing.";
   if (totalMass(s) >= MASS_RUN) return "Burden limit. You cannot run.";
   const dry = s.plots.find((p) => p.kind === "bed" && p.stage > 0 && p.stage < 5 && !p.watered);
