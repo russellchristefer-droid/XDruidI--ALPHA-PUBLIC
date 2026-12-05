@@ -1,4 +1,5 @@
 import { ARMOUR_DOOR, ARMOUR_PLOTS, ARMOUR_RETURN, CHAR_FOOT_Y, CHAR_H, CHAR_W, COMBAT_DOOR, COMBAT_PLOTS, COMBAT_RETURN, DEFS, DESCENT_DOOR, DESCENT_RETURN, TECH_DOOR, TECH_RETURN, TECH_SOLIDS, MEDIC_DOOR, MEDIC_RETURN, MEDIC_SOLIDS, BIO_DOOR, BIO_RETURN, BIO_SOLIDS, LIBRARY_DOOR, LIBRARY_RETURN, LIBRARY_SOLIDS, JYOTISH_DOOR, JYOTISH_RETURN, JYOTISH_SOLIDS, MANTRA_DOOR, MANTRA_RETURN, MANTRA_SOLIDS, MANSION_DOOR, MANSION_RETURN, ENCHANT_DOOR, ENCHANT_PLOTS, ENCHANT_RETURN, FISH_WATER, FLOOR_H, GOAT_PEN, GROVE_DOOR, GROVE_PLOTS, GROVE_RETURN, HEAVEN_GATE, MARKET_DOOR, MARKET_PLOTS, MARKET_RETURN, MEADOW, QUARRY_DOOR, QUARRY_PLOTS, QUARRY_RETURN, REAPER_FRAMES, RING_DOOR, RING_RETURN, RING_STONES, SANCTUM_DOOR, SANCTUM_PLOTS, SANCTUM_RETURN, SEAM_ROCKS, TILE, VISIT_DOOR, WEAPON_DOOR, WEAPON_PLOTS, WEAPON_RETURN, WILDS_DOOR, WILDS_PLOTS, WILDS_RETURN, WORLD_H, WORLD_W, floorEdge, defOf, type Bird, type Dir, type GameState, type Plot, type ReaperPose, type SpellId } from "./content.ts";
+import { fitSprite, type SpriteFitMode } from "./spriteFit.ts";
 import { devSpriteLayers } from "./dev-sprites.ts";
 import type { Sheets } from "./assets.ts";
 import { birdGlow } from "./birdsong.ts";
@@ -4257,14 +4258,13 @@ function sitSprite(
   sy = 0,
   sw = 0,
   sh = 0,
+  mode: SpriteFitMode = "integer",
 ): void {
   if (!img || img.width < 2) return;
   const srcW = sw > 0 ? sw : img.width;
   const srcH = sh > 0 ? sh : img.height;
-  const scale = Math.min(1, (w - 4) / srcW, (h - 2) / srcH);
-  const dw = Math.max(1, Math.round(srcW * scale));
-  const dh = Math.max(1, Math.round(srcH * scale));
-  g.drawImage(img, sx, sy, srcW, srcH, x + Math.round((w - dw) / 2), y + h - dh - 1, dw, dh);
+  const { dx, dy, dw, dh } = fitSprite(x, y, w, h, srcW, srcH, mode);
+  g.drawImage(img, sx, sy, srcW, srcH, dx, dy, dw, dh);
 }
 
 function paintGrovePlots(g: CanvasRenderingContext2D, sheets: Sheets): void {
@@ -4312,9 +4312,9 @@ function paintGrovePlots(g: CanvasRenderingContext2D, sheets: Sheets): void {
       g.fillRect(x + 6, y + 8, 4, 1);
       g.fillRect(x + 7, y + 6, 2, 5);
     } else if (id === "g-forage") {
-      sitSprite(g, sheets.treePine, x, y, w, h);
+      sitSprite(g, sheets.treePine, x, y, w, h, 0, 0, 0, 0, "legacy-fit");
     } else if (id === "g-wood") {
-      sitSprite(g, sheets.treeStump, x, y, w, h);
+      sitSprite(g, sheets.treeStump, x, y, w, h, 0, 0, 0, 0, "legacy-fit");
     } else if (id === "g-cook") {
       sitSprite(g, sheets.campfire, x, y, w, h, 0, 56, 48, 40);
     } else if (id === "g-live") {
