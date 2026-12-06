@@ -110,3 +110,20 @@ test("playback never mutates the state it was given", () => {
   stepPlayback(swing, pb, 350);
   assert.deepEqual(pb, copy);
 });
+
+// DEF-AMV-ANIMMARKER-REPLAY-001 regression: the validator's probe clip (4 x 100 ms, loop, foot_land on frame 2).
+test("one step never fires a loop clip's markers more than once (DEF-AMV-ANIMMARKER-REPLAY-001)", () => {
+  const probe: AnimClip = { id: "probe-replay", frameCount: 4, frameMs: 100, loop: true, markers: [{ frame: 2, kind: "foot_land" }] };
+  for (let dt = 1; dt <= 5000; dt += 7) {
+    const r = stepPlayback(probe, startPlayback(probe).playback, dt);
+    assert.ok(r.events.length <= 1, `dt ${dt} fired ${r.events.length}`);
+    if (dt >= 400) assert.equal(r.events.length, 1, `dt ${dt} dropped the footfall`);
+    const frames = Math.floor(dt / 100);
+    assert.equal(r.playback.frame, frames % 4, `dt ${dt} frame`);
+    assert.equal(r.playback.loops, Math.floor(frames / 4), `dt ${dt} loops`);
+    assert.equal(r.playback.heldMs, dt % 100, `dt ${dt} heldMs`);
+  }
+  for (const [dt, skipped] of [[399, 0], [799, 0], [800, 1], [1199, 1], [5000, 11]] as const) {
+    assert.equal(stepPlayback(probe, startPlayback(probe).playback, dt).skippedLoops, skipped, `dt ${dt}`);
+  }
+});

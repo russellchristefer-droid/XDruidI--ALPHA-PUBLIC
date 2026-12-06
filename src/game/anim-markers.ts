@@ -43,7 +43,7 @@ export type MarkerEvent = { readonly clipId: string; readonly kind: MarkerKind; 
 export type StepResult = {
   readonly playback: Playback;
   readonly events: readonly MarkerEvent[];
-  /** Whole loops skipped after a very long step (e.g. a hidden tab). Their markers are not replayed. */
+  /** Whole loops of frames passed silently after a very long step (e.g. a hidden tab). Their markers are not replayed. */
   readonly skippedLoops: number;
 };
 
@@ -110,12 +110,20 @@ export function stepPlayback(c: AnimClip, pb: Playback, dtMs: number): StepResul
   let loops = pb.loops;
   let skippedLoops = 0;
   const events: MarkerEvent[] = [];
-  const loopMs = c.frameMs * c.frameCount;
-  if (c.loop && held >= loopMs * (MAX_REPLAYED_LOOPS + 1)) {
-    const skip = Math.floor(held / loopMs) - MAX_REPLAYED_LOOPS;
-    skippedLoops = skip;
-    loops += skip;
-    held -= skip * loopMs;
+  if (c.loop) {
+    // DEF-AMV-ANIMMARKER-REPLAY-001: walk at most MAX_REPLAYED_LOOPS loops of frames with
+    // markers. Earlier frames pass silently, so each frame's markers fire at most once per
+    // step and the shown frame still lands where wall time says it should.
+    const steps = Math.floor(held / c.frameMs);
+    const walked = c.frameCount * MAX_REPLAYED_LOOPS;
+    if (steps > walked) {
+      const silent = steps - walked;
+      const abs = frame + silent;
+      loops += Math.floor(abs / c.frameCount);
+      frame = abs % c.frameCount;
+      held -= silent * c.frameMs;
+      skippedLoops = Math.floor(silent / c.frameCount);
+    }
   }
   while (held >= c.frameMs) {
     if (frame === c.frameCount - 1) {
