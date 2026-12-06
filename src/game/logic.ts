@@ -2326,7 +2326,9 @@ export function step(s: GameState, dt: number, input: Input) {
         s.pending = null;
         sayResult(s, interact(s, p.px, p.py));
       }
-      s.uiEvent = { ...s.uiEvent, save: true };
+      // Ask the screen to save after the result lands, without leaving a uiEvent on state (T16).
+      // Same out-of-state flag the intent path uses; the frame loop drains it via consumeIntentSave().
+      intentNeedsSave = true;
     }
   } else {
     let mx = input.mx;
