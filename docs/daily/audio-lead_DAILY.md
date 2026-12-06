@@ -32,3 +32,35 @@ First-run record: file created 2026-12-05 by audio-lead (COS-2 daily routine, fi
 - Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision). Pre-existing changelog.tsx:31 tsc error on a52ccc3 (not audio lane). Routine "Do not push" vs contract Amendment 3/3a: followed the amendment, noted in risk register for Chief of Staff.
 - Guards on bot/audio-lead/daily (Amendment 3/3a): (1) git merge-base --is-ancestor 83ce135 HEAD exit 128 (object absent) PASS; (2) rev-list --objects grep 2bd98464 count 0 PASS; (3) LIVE_RECON_NITRO_TOKEN in tree 0 PASS (not opened); (4) diff secret-pattern lines 0 PASS; (5) non-force push to bot/audio-lead/daily only; (6) no stockpile/pack/png files in diff (0) PASS.
 - Pushed: 80232518eedbe27cd9c72f1535dddc910a761a42 bot/audio-lead/daily 08:18 ET (git push, new branch; ls-remote tip matches). A follow-up commit adding this daily record to the branch is pushed after this record is written; its sha is in the clone log. Not a deploy; no PR opened.
+- Pushed (record commit): 0b25a03389d3d43a430c0fbd109eef91e145a949 bot/audio-lead/daily 08:19 ET (fast-forward from 8023251, non-force; ls-remote tip matches). Secret-pattern scan on that diff: 2 hits, both the substring "sk-" inside "RISK-AUD-LIC-REPO-001", false positives, no secrets.
+
+## audio-lead daily 2026-12-06 08:18 ET, run 2
+- Window: slot 07:55, record due by 08:54 (routine fired 08:16 ET)
+- Inputs read: in progress (working-tree docs/DRUIDI_BOT_CONTRACT.md 220 lines, sha256 e4075049ea22e3e1…, unchanged since run 1; remaining reads pending)
+- Slice: pending selection (planned candidate AUDIO-REG-002 from run 1)
+- Pillar: pending
+- Work done: in-progress record written first
+- Tests: none yet
+- Status: In progress   Evidence: this record
+- Next increment: complete four-location read and one bounded slice; final record to follow before 08:54
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping
+- Blockers and escalations: none yet
+
+## audio-lead daily 2026-12-06 08:34 ET, run 2
+- Window: slot 07:55, record due by 08:54 (routine fired 08:16 ET; In progress record written 08:18 ET)
+- Inputs read: working-tree docs/DRUIDI_BOT_CONTRACT.md 220 lines, sha256 e4075049ea22e3e1468512d39de99e525c158bee38431eb720b8d2d1cf713dde (unchanged since run 1; owner-directive sections 133-220 re-read, latest is Amendment 3a 2026-12-04 8:26 PM ET; no later dated section). 157-line branch copy not re-read this run (/workspace/druidi is not a git repository, as recorded in run 1). docs/DRUIDI_AUDIO_MANIFEST.md 51 lines sha256 fa07609a…; docs/DRUIDI_RISK_REGISTER.md 151 lines sha256 c883fc0e… (tail read, incl. RISK-AMG-PUSH-CONFLICT-001 and RISK-PRIV-PUBLISH-001); docs/briefs/PLAN_V2_FULLTEXT.txt sha256 0f36382d… (unchanged); previous daily record run 1. Repo: git fetch origin exit 0; origin/main 10d2d3287bffa040493caac908f8f9a45c7c839d; origin/bot/audio-lead/daily 0b25a03389d3d43a430c0fbd109eef91e145a949 (before this run). Live: https://Xdruidi.grok.me HTTP 200, assets/index-PZ4BeOms.js, sha256 15a6e515f76efaf4f22d37d6cd29b469b1c02a0ed0d3e0c3ee771a21469aa50d (unchanged from Oct 31 baseline). Art pack: not needed this slice.
+- Reconciliation: 103 audio files tracked on origin/main 10d2d32 (fresh count), unchanged from a52ccc3; mods/sounds/*.json: 1 (mantra_chant.json, owner hold, not wired). Unknown-source: 103 of 103, licence UNKNOWN each (manifest dated append 2026-12-06 08:33 ET).
+- Slice: AUDIO-REG-002 load-path registry check: static test that every file src/game/audio.ts loads is a registered row in src/game/audio-registry.ts (stable-ID addressing, no wiring change)
+- Pillar: tile-click world (readability tier: every played sound is traceable to a registry ID and its licence gap)
+- Work done: in /workspace/scratch/audio-lead/repo on bot/audio-lead/daily: git merge origin/main (exit 1, one conflict in package.json "test" script; resolved as the union of both test lists); added src/game/audio-load-paths.test.ts (4 tests: load calls found, every load path incl. ${id}/${n}/${ext} templates matches a registered file, literal paths registered exactly, no mods/sounds reference); added it to package.json "test". Merge commit 4a5337edc212ddf6994d29398244ad24efe564d9 (exit 0). Mutation check: renaming the bell.mp3 load path in audio.ts made the new test report pass 2 fail 2; audio.ts restored (git diff empty). No playback, save, asset, or existing-system change.
+- Tests: node --experimental-strip-types --test src/game/audio-load-paths.test.ts: tests 4 pass 4 fail 0. npm test exit 0: tests 195 pass 195 fail 0; tests 251 pass 251 fail 0. npx tsc --noEmit exit 0, 0 errors. npx eslint src/game/audio-load-paths.test.ts exit 0.
+- Status: Implemented - unverified   Evidence: npm test exit 0, 251/251 pass on 4a5337ed; audio-load-paths.test.ts 4/4 pass
+- Next increment: AUDIO-REG-003 Proposed: add the reverse check, listing registry files that no audio.ts load path reaches (unused served files), and record that count in the manifest; still no licence filled without a cited source.
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
+- Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open.
+- Guards on bot/audio-lead/daily at 4a5337ed (Amendment 3/3a): (1) merge-base --is-ancestor 83ce135 exit 128 (object absent) PASS; (2) rev-list --objects grep 2bd98464 count 0 PASS; (3) LIVE_RECON_NITRO_TOKEN in tree 0 PASS (not opened); (4) secret-pattern lines in diff 0 PASS; (5) non-force push to bot/audio-lead/daily only; (6) png/gif/aseprite/zip in diff vs origin/main 0 PASS.
+- Pushed: see clone log; the push result is recorded in the next line once ls-remote confirms it.
