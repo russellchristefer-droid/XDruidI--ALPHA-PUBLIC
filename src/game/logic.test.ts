@@ -40,7 +40,7 @@ import {
 } from "./logic.ts";
 import { itemMass as massOf } from "./content.ts";
 import { dispatch, consumeIntentSave } from "./logic.ts";
-import { takeFrameSave } from "./logic.ts";
+import { takeFrameSave, freeGoat } from "./logic.ts";
 import { BAK1, BAK2, LANDMARK, QUARANTINE, QUARANTINE_INDEX, MIGRATIONS, archiveMain, checksum, encodeState, migrateChain, playEnterBlocked, preferNotice, probeSave, readSaveFrom, refreshSaveLock, savesLocked, supersedeSave, takeLoadNotice, writeSave, applyRecoverPick, listValidBackups, recoverWithChoice, recoverIsPending, saveLoad, saveFailText, saveCueText, saveFailStep, pickToast, hudNotice, promptClass, registerSaveFailProbe, saveFailingProbe, type Migration, type SaveStore, type SaveFailState } from "./save.ts";
 import { SAVE_KEY, STABLE_HOME, loc } from "./content.ts";
 
@@ -3571,5 +3571,38 @@ test("F-1 a single timed action still saves exactly once, and an idle frame does
   }
   assert.equal(s.action, null);
   assert.equal(total, 1);
+  assert.equal(saveFrame(s, store), 0);
+});
+
+test("F-1 a gamepad goat release on the frame an action finishes gives one save and keeps the oldest backup", () => {
+  const store = memoryStore();
+  const s = wellYard();
+  consumeIntentSave();
+  writeSave(store, s);
+  const seeded = store.get(SAVE_KEY);
+  commitUse(s, wellX, wellY);
+  assert.equal(s.action?.kind, "fill");
+  writeSave(store, s);
+  for (let i = 0; i < 200 && s.action && s.action.elapsed + 0.05 < s.action.dur; i++) {
+    assert.equal(saveFrame(s, store), 0, `frame ${i} saved mid-action`);
+  }
+  assert.ok(s.action, "the fill must still be running before the goat frame");
+  // The goat frame, in loop order: the gamepad Konami release runs before step() (AssayGame.tsx frame loop).
+  freeGoat(s);
+  const saves = saveFrame(s, store);
+  assert.equal(s.action, null, "the fill finishes on the goat frame");
+  assert.equal(s.goatPen, 2);
+  assert.equal(saves, 1);
+  assert.notEqual(store.get(BAK1), store.get(SAVE_KEY));
+  assert.equal(store.get(BAK2), seeded);
+});
+
+test("F-1 a gamepad goat release on an idle frame saves once through the frame consumer", () => {
+  const store = memoryStore();
+  const s = stillYard();
+  consumeIntentSave();
+  freeGoat(s);
+  assert.equal(s.message, "A slash of light. The goat walks the courtyard.");
+  assert.equal(saveFrame(s, store), 1);
   assert.equal(saveFrame(s, store), 0);
 });

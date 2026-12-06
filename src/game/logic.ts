@@ -4651,6 +4651,15 @@ export function releaseGoat(s: GameState): string {
   return "A slash of light. The goat walks the courtyard.";
 }
 
+/**
+ * The gamepad Konami release, called from the frame loop: the release and its notice happen here, and the save goes
+ * through the frame's one consumer (takeFrameSave) instead of a direct mid-frame save (DEF-T16-DOUBLE-ROTATE-001).
+ */
+export function freeGoat(s: GameState): void {
+  s.message = releaseGoat(s);
+  intentNeedsSave = true;
+}
+
 export function bedsAlive(s: GameState): number {
   return s.plots.filter((p) => p.kind === "bed" && p.stage >= 0).length;
 }

@@ -74,6 +74,7 @@ import {
   totalMass,
   withdraw,
   releaseGoat,
+  freeGoat,
   dispatch,
   takeFrameSave,
   playerAnimInput,
@@ -902,8 +903,7 @@ export function AssayGame() {
             const hit = (i: number) => !!gp.buttons[i]?.pressed && !padRef.current[i];
             const freed = (code: string) => {
               if (!feedKonami(konamiRef, code)) return false;
-              s.message = releaseGoat(s);
-              persist(s);
+              freeGoat(s);
               return true;
             };
             if (hit(12)) freed("ArrowUp");
