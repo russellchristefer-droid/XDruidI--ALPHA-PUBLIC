@@ -1,21 +1,32 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createGame } from "./content.ts";
-import { BAK1, BAK2, LANDMARK, QUARANTINE, loadSave, readSaveFrom, writeSave, type SaveStore } from "./save.ts";
+import { BAK1, BAK2, LANDMARK, QUARANTINE, QUARANTINE_INDEX, readSaveFrom, writeSave, type SaveStore } from "./save.ts";
+
+// Main-line SAVE-005 tests, ported to the live save system kept by the reconcile (owner KEEP of the live build,
+// as relayed by CoS). Where main and live behave differently, the live behaviour is the one asserted and the
+// difference is named. See docs/reviews/LE_RECONCILE_TRIAL_2026-11-02.md (C4).
 
 const MAIN = "assay-homestead-v2";
 
 function memoryStore(): SaveStore & { bag: Map<string, string> } {
   const bag = new Map<string, string>();
-  return { bag, get: (k) => bag.get(k) ?? null, set: (k, v) => void bag.set(k, v), del: (k) => void bag.delete(k) };
+  return {
+    bag,
+    get: (k) => bag.get(k) ?? null,
+    set: (k, v) => void bag.set(k, v),
+    del: (k) => void bag.delete(k),
+    keys: () => [...bag.keys()],
+  };
 }
 
 function threeSaves() {
+  readSaveFrom(memoryStore()); // clear any recovery lock left by an earlier test (module session state)
   const store = memoryStore();
   for (const day of [2, 3, 4]) {
     const s = createGame();
     s.day = day;
-    writeSave(store, s);
+    assert.equal(writeSave(store, s).ok, true);
   }
   return store;
 }
@@ -28,45 +39,56 @@ function corrupt(store: ReturnType<typeof memoryStore>, key: string, how: "edit"
   store.bag.set(key, JSON.stringify(env));
 }
 
+function keptCopies(store: ReturnType<typeof memoryStore>): string[] {
+  return [...store.bag.entries()]
+    .filter(([k]) => k.startsWith(`${QUARANTINE}-`) && k !== QUARANTINE_INDEX)
+    .map(([, v]) => v);
+}
+
 test("a clean load says so", () => {
-  const r = loadSave(threeSaves());
-  assert.equal(r.status, "loaded");
-  assert.equal(r.state?.day, 4);
-  assert.deepEqual(r.quarantined, []);
-  assert.equal(r.message, null);
+  const r = readSaveFrom(threeSaves());
+  assert.equal(r.source, "main");
+  assert.equal(r.state.day, 4);
+  assert.equal(r.recovered, false);
+  assert.equal(r.pending, false);
+  assert.equal(r.notice, "");
 });
 
 test("a bad main save falls back to a backup and tells the player", () => {
   const store = threeSaves();
   corrupt(store, MAIN);
-  const r = loadSave(store);
-  assert.equal(r.status, "recovered");
-  assert.equal(r.state?.day, 3);
-  assert.equal(r.from, BAK1);
-  assert.deepEqual(r.quarantined, [MAIN]);
-  assert.match(r.message ?? "", /Backup 1/);
+  const bad = store.bag.get(MAIN)!;
+  const r = readSaveFrom(store);
+  assert.equal(r.source, "bak1");
+  assert.equal(r.state.day, 3);
+  assert.equal(r.recovered, true);
+  assert.ok(r.notice.length > 0, "the player is told");
+  // Live difference from main: the player picks on the recovery panel (pending), and the bad main copy is
+  // copied aside, never deleted (main deleted it after moving it to quarantine).
+  assert.equal(r.pending, true);
+  assert.ok(keptCopies(store).includes(bad));
+  assert.equal(store.bag.get(MAIN), bad);
 });
 
 // CHR-27 / DRUIDI-SAVE-005
-test("when main and both backups are bad, every one is quarantined and the player is told", () => {
+test("when main and both backups are bad, every one is kept and the player is told", () => {
   const store = threeSaves();
-  // Same edit on both backups, so they are byte-identical (the QA seed from the report).
   corrupt(store, MAIN, "garbage");
   corrupt(store, BAK1);
-  store.bag.set(BAK2, store.bag.get(BAK1)!);
+  store.bag.set(BAK2, store.bag.get(BAK1)!); // byte-identical backups (the QA seed from the report)
   store.bag.delete(LANDMARK);
-  const r = loadSave(store);
-  assert.equal(r.status, "all-corrupt");
-  assert.equal(r.state, null);
-  assert.deepEqual(r.quarantined, [MAIN, BAK1, BAK2]);
-  assert.match(r.message ?? "", /could not be read/i);
-  // Nothing is thrown away: each bad copy is kept under its own quarantine key.
-  assert.equal(store.bag.get(QUARANTINE), "{ not json"); // first bad copy keeps the legacy key
-  assert.ok(store.bag.get(`${QUARANTINE}-${BAK1}`));
-  assert.ok(store.bag.get(`${QUARANTINE}-${BAK2}`));
-  assert.equal(store.bag.get(MAIN), undefined);
-  assert.equal(store.bag.get(BAK1), undefined);
-  assert.equal(store.bag.get(BAK2), undefined);
+  const mainBad = store.bag.get(MAIN)!;
+  const bakBad = store.bag.get(BAK1)!;
+  const r = readSaveFrom(store);
+  assert.equal(r.source, "fresh");
+  assert.match(r.notice, /unreadable/i);
+  // Nothing is thrown away: each distinct bad payload is kept once; identical copies share one kept copy and are
+  // all listed in the quarantine index.
+  const kept = keptCopies(store);
+  assert.ok(kept.includes(mainBad));
+  assert.equal(kept.filter((v) => v === bakBad).length, 1);
+  const index = JSON.parse(store.bag.get(QUARANTINE_INDEX)!) as { key: string }[];
+  assert.deepEqual(index.map((e) => e.key).sort(), [BAK1, BAK2, MAIN].sort());
 });
 
 test("a later bad load does not overwrite evidence quarantined earlier", () => {
@@ -74,19 +96,17 @@ test("a later bad load does not overwrite evidence quarantined earlier", () => {
   store.bag.set(QUARANTINE, "oldest evidence");
   store.bag.set(`${QUARANTINE}-${MAIN}`, "older evidence");
   corrupt(store, MAIN);
-  loadSave(store);
+  readSaveFrom(store);
   assert.equal(store.bag.get(QUARANTINE), "oldest evidence");
   assert.equal(store.bag.get(`${QUARANTINE}-${MAIN}`), "older evidence");
-  const extra = [...store.bag.keys()].filter((k) => k.startsWith(`${QUARANTINE}-${MAIN}-`));
-  assert.equal(extra.length, 1);
+  assert.equal(keptCopies(store).filter((v) => v === store.bag.get(MAIN)).length, 1);
 });
 
 test("no save at all is a fresh start, not an error", () => {
-  const r = loadSave(memoryStore());
-  assert.equal(r.status, "empty");
-  assert.equal(r.message, null);
+  const r = readSaveFrom(memoryStore());
+  assert.equal(r.source, "fresh");
+  assert.equal(r.notice, "");
 });
 
-test("readSaveFrom still returns just the state", () => {
-  assert.equal(readSaveFrom(threeSaves())?.day, 4);
-});
+// Retired main test "readSaveFrom still returns just the state": on the live save system readSaveFrom returns a
+// LoadResult ({ state, source, notice, ... }); every live caller uses `.state`. Covered by "a clean load says so".

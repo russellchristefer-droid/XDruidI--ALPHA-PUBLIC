@@ -418,7 +418,19 @@ function holdGuard(store: SaveStore): { blocked: false } | { blocked: true; reas
   return { blocked: true, reason: "quota", cue: "mainNotKept" };
 }
 
+/** Main-line ANALYTICS-001 / ERR-001 hooks kept on the live save path (reconcile): a local telemetry event per
+ * save, and a local error-log record when a save fails. A locked save is not a failure. */
 export function writeSave(store: SaveStore, s: GameState): SaveWrite {
+  const wrote = writeSaveCore(store, s);
+  if (wrote.ok) trackSave(true);
+  else if (wrote.reason !== "locked") {
+    trackSave(false, wrote.reason);
+    logError(new Error(`save ${wrote.reason}`), "writeSave");
+  }
+  return wrote;
+}
+
+function writeSaveCore(store: SaveStore, s: GameState): SaveWrite {
   if (sessionLock || recoverPending) return { ok: false, reason: "locked" };
   let cue: SaveCue | undefined;
   try {
@@ -734,9 +746,14 @@ export function readSaveFrom(store: SaveStore): LoadResult {
       }
       continue;
     }
+    trackLoad(false, loaded.reason);
+    logError(new Error(loaded.reason), `readSave:${key}`);
     if (keepBad(store, key, raw, loaded.reason) && !picked) keptForNotice = true;
     if (key === SAVE_KEY && loaded.reason === "future") sessionLock = true;
   }
+  // Main-line telemetry (ANALYTICS-001): one load event; a failed copy is also recorded above.
+  if (picked) trackLoad(true);
+  else trackLoad(false, "no valid save");
   const backupValid = list.some((row) => row.selectable && row.source !== "main");
   const mainDamaged = mainMissing || list.some((row) => row.source === "main" && !row.selectable);
   const pending = !sessionLock && mainDamaged && backupValid;

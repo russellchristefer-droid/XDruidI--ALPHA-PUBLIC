@@ -1630,7 +1630,7 @@ test("a thirst faint names thirst on the overlay and not the weak line", () => {
   assert.deepEqual(lines, ["He faints from thirst. Time passes…"]);
   assert.equal(lines.join("").includes("Weak after fainting"), false);
   assert.equal(s.life.wakeGrace, true);
-  assert.equal(causeLine(healthCause(s)), "Weak after fainting: eat, drink and rest to recover.");
+  assert.equal(causeLine(healthCause(s) as Parameters<typeof causeLine>[0]), "Weak after fainting: eat, drink and rest to recover.");
 });
 
 test("a hunger faint names hunger, and both needs name thirst", () => {
@@ -1897,7 +1897,7 @@ test("a far yard click arrives, a solid says no path, and a gate click crosses",
   svarga.life.thirst = 0;
   dispatch({ type: "goto", x: MANTRA_DOOR.x, y: MANTRA_DOOR.y });
   walkUntil(svarga, () => svarga.wing === 18 || svarga.cross?.wing === 18, 500);
-  assert.ok(svarga.wing === 18 || svarga.cross?.wing === 18, `${svarga.x},${svarga.y} ${svarga.message}`);
+  assert.ok((svarga.wing as number) === 18 || svarga.cross?.wing === 18, `${svarga.x},${svarga.y} ${svarga.message}`);
   assert.equal((svarga.message ?? "").includes("The gate opens toward the mantra hall."), true, svarga.message);
   const home = stillYard();
   home.wing = 1;
@@ -2009,7 +2009,7 @@ test("a wing change the click did not make drops the walk", () => {
     dispatch({ type: "goto", x: 160, y: 240 });
     step(s, 0.05, idle);
     assert.equal(clickWalking(s), true, route.name);
-    s.cross = { t: 0.4, wing: route.to, x: route.x, y: route.y, dir: "s", name: route.name, moved: false };
+    s.cross = { t: 0.4, wing: route.to as NonNullable<typeof s.cross>["wing"], x: route.x, y: route.y, dir: "s", name: route.name, moved: false };
     step(s, 0.05, idle);
     assert.equal(s.wing, route.to, route.name);
     assert.equal(clickWalking(s), false, route.name);
@@ -2913,7 +2913,7 @@ test("T5 saveFail is still set after the loader timer", () => {
   assert.equal(show.includes("saveFailState"), false);
   assert.equal(show.includes("applySaveFail"), false);
   const CLEAR_MS = 6000;
-  let fail: SaveFailState = { fail: QUOTA_SAVE, cue: loc.save.recover.mainNotKept };
+  const fail: SaveFailState = { fail: QUOTA_SAVE, cue: loc.save.recover.mainNotKept };
   let notice = "A loader notice.";
   const at = (ms: number) => {
     if (ms >= CLEAR_MS) notice = "";
@@ -3605,4 +3605,34 @@ test("F-1 a gamepad goat release on an idle frame saves once through the frame c
   assert.equal(s.message, "A slash of light. The goat walks the courtyard.");
   assert.equal(saveFrame(s, store), 1);
   assert.equal(saveFrame(s, store), 0);
+});
+
+// Main-line CHR-40 / DRUIDI-SAVE-006 test, ported by the reconcile. A harvest finishes inside step(), after the
+// save made when the swing started; the finished action must be saved or a reload loses it. Main asked for that
+// save with uiEvent.save; the live line asks through the one frame consumer (takeFrameSave), so there is one save
+// path and exactly one save on the finishing frame.
+test("a finished harvest asks for a save and survives a reload", () => {
+  readSaveFrom(memoryStore());
+  const store = memoryStore();
+  const s = createGame();
+  s.auto = false;
+  const plot = s.plots[2]!;
+  plot.crop = "cabbage";
+  plot.stage = 5;
+  const scythe = s.pack.find((p) => p?.defId === "scythe")!;
+  s.activeId = scythe.id;
+  s.x = plot.x + 20;
+  s.y = plot.y + 4;
+  interact(s, plot.x, plot.y);
+  assert.equal(s.action?.kind, "harvest");
+  writeSave(store, s); // the save that happens when the swing starts
+  let finishingSaves = -1;
+  for (let i = 0; i < 40 && s.action; i++) {
+    const n = saveFrame(s, store);
+    if (!s.action) finishingSaves = n;
+  }
+  assert.equal(s.action, null);
+  assert.equal(s.stats.harvested, 1);
+  assert.equal(finishingSaves, 1);
+  assert.equal(readSaveFrom(store).state.stats.harvested, 1);
 });
