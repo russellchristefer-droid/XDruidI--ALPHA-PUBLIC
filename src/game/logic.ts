@@ -1575,7 +1575,6 @@ function gained(base: string, rose: string, extra: Omit<InteractResult, "msg" | 
 }
 
 function stripSystem(r: InteractResult): InteractResult {
-  if (!r.system) return r;
   const { system: _system, ...rest } = r;
   return rest;
 }
@@ -1652,7 +1651,7 @@ export function resolveAction(s: GameState): Spoken {
     if (!can || defOf(can).tool !== "water") return spoken("Requires the watering can.");
     can.water = defOf(can).waterMax ?? 8;
     if (cost(3, 0.15)) return spoken(s.message);
-    return act.target === "pond" ? "Filled the can at the pond." : "Filled the can at the well.";
+    return spoken(act.target === "pond" ? "Filled the can at the pond." : "Filled the can at the well.");
   }
   if (act.kind === "fish") {
     if (!hasRod(s)) return spoken("Requires the fishing rod.");

@@ -3254,6 +3254,26 @@ test("T14b HUD rewrite keeps the record", () => {
   assert.equal(apply.includes("systemHold"), false);
   assert.match(apply, /cur\.message = r\.msg/);
   assert.match(src, /apply\(commitUse\(cur, x, y\)\)/);
+
+  const flat = stillYard();
+  flat.x = 220;
+  flat.y = 320;
+  flat.skills.foraging = 0;
+  const quiet = makeItem(flat, "loaf");
+  flat.ground.push({ id: quiet.id, item: quiet, x: 220, y: 320 });
+  const event = commitUse(flat, 220, 320);
+  assert.equal(event.msg?.includes("reaches"), false);
+  assert.equal("system" in event, false);
+  const noted = stillYard();
+  noted.x = 240;
+  noted.y = 320;
+  noted.skills.foraging = 0;
+  const quietNote = makeItem(noted, "loaf");
+  noted.ground.push({ id: quietNote.id, item: quietNote, x: 240, y: 320 });
+  applyIntent(noted, { type: "goto", x: 240, y: 320 });
+  assert.equal(noted.message.includes("reaches"), false);
+  assert.ok(noted.uiEvent);
+  assert.equal("system" in noted.uiEvent, false);
 });
 
 test("T15 no text routing", () => {
@@ -3463,6 +3483,23 @@ test("T7 prompt text is 16px and the touch prompt is 14px", () => {
   const touch = css.slice(css.indexOf(".assay.touch .prompt {"), css.indexOf(".assay.touch .hotbar {"));
   assert.match(touch, /font-size:\s*14px/);
   assert.match(touch, /-webkit-line-clamp:\s*2/);
+});
+
+test("a completed fill at the well writes its message", () => {
+  const s = stillYard();
+  step(s, 0.05, idle);
+  s.x = 160;
+  s.y = 82;
+  s.stamina = 100;
+  s.life.thirst = 10;
+  s.life.hunger = 0;
+  const can = handCan(s, 0);
+  applyIntent(s, { type: "goto", x: wellX, y: wellY });
+  assert.equal(s.action?.kind, "fill");
+  for (let i = 0; i < 40 && s.action; i++) step(s, 0.05, idle);
+  assert.equal(typeof s.message, "string");
+  assert.equal(s.message, "Filled the can at the well.");
+  assert.equal(can.water, DEFS.can.waterMax);
 });
 
 
