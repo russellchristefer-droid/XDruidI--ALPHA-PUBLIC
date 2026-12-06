@@ -23,7 +23,7 @@ Every item is categorized as exactly one of:
 - **bug** — reproducible defect in current alpha systems.
 - **enhancement** — request for new behavior or polish within existing pillars.
 - **question** — clarification needed; answered in FAQ or public response.
-- **duplicate** — already tracked; link to original with source attribution.
+- **duplicate** — already tracked; link to the original post (internal triage only); never put a reporter handle next to the link.
 
 Severity: Critical (data loss, unplayable), High (core loop blocked), Medium (notable friction), Low (cosmetic or edge).
 
@@ -31,9 +31,9 @@ Affected system: named from SYSTEM_MAPS.md (yard, farming, animals, inventory, m
 
 ## Rules
 
-- Never promise features, dates, or inclusion. Log the request with source attribution and feed high-value items into the Chief of Staff backlog as explicit work orders.
+- Never promise features, dates, or inclusion. Log the request as an anonymized summary, channel, date, and a link to the original post (internal triage only; never put a reporter handle next to the link), and feed high-value items into the Chief of Staff backlog as explicit work orders.
 - Draft public responses for common questions; maintain the living FAQ.
-- Attribute every item: channel, date observed, reporter if known, quote or summary.
+- Record every item as: an anonymized summary, channel, date observed, and a link to the original post (internal triage only). Never log reporter identity or verbatim quotes, and never put a reporter handle next to the link.
 - Alpha honesty: the game is work in progress; saves are local and may change; PC desktop browser only.
 
 ## Current triage (2026-11-26)
@@ -53,4 +53,4 @@ See docs/FAQ.md for maintained answers. Updates happen in the same slice as new 
 
 ## Feed to Chief of Staff
 
-High-value feedback becomes a GitHub issue or explicit work-order entry with source attribution. Priority is decided by the contract and roster, not by the volume of requests.
+High-value feedback becomes a GitHub issue or explicit work-order entry carrying the anonymized summary, channel, date, and a link to the original post (internal triage only; no reporter handle). Priority is decided by the contract and roster, not by the volume of requests.

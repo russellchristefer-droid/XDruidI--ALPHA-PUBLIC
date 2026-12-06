@@ -1,10 +1,17 @@
 // Privacy-respecting opt-in telemetry for XDruid I.
-// No personal data. Opt-in only. Degrades gracefully if endpoint unreachable.
-// Events stored locally for dashboard; optional POST to TELEMETRY_ENDPOINT.
+// Opt-in only. PRIV-001: in this build nothing is sent from the device, even when the player has opted in.
+// Events are stored locally for the dashboard only. The POST to TELEMETRY_ENDPOINT stays off until
+// TELEMETRY_SEND_ENABLED is changed in code, after /api/telemetry exists and a privacy notice covers it.
 
 const OPT_IN_KEY = "xdruid-telemetry-optin";
 const EVENTS_KEY = "xdruid-telemetry-events";
 const TELEMETRY_ENDPOINT = "https://xdruidi.grok.me/api/telemetry"; // graceful fail if missing
+/** Build-time switch. Off: no fetch or beacon is ever issued. */
+const TELEMETRY_SEND_ENABLED = false;
+
+/** Plain-language notice shown on the title page and the /telemetry page. */
+export const DEVICE_ONLY_NOTE =
+  "This game keeps your saves and a short error log only on this device (browser local storage). Nothing is sent.";
 
 export type TelemetryEvent =
   | { name: "session_start"; t: number }
@@ -71,6 +78,10 @@ function persistEvents() {
 
 async function flushRemote() {
   if (!optedIn || eventBuffer.length === 0) return;
+  if (!TELEMETRY_SEND_ENABLED) {
+    persistEvents();
+    return;
+  }
   const batch = [...eventBuffer];
   try {
     const res = await fetch(TELEMETRY_ENDPOINT, {
