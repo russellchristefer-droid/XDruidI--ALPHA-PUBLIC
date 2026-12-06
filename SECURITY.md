@@ -4,7 +4,7 @@ XDruid I is an alpha browser game. The playable yard is client-side. Treat the r
 
 ## Reporting
 
-Report a security problem privately to the repository owner. Use GitHub private security reporting on this repository if it is enabled. Do not open a public issue that includes a working exploit, a stolen token, or step-by-step attack instructions.
+Report a security problem privately to russell.christefer@gmail.com. The company is XDruid-I ALPHA LLC. Use GitHub private security reporting on this repository if it is enabled. Do not open a public issue that includes a working exploit, a stolen token, or step-by-step attack instructions.
 
 Say what you tried, what you expected, and what happened. Allow a reasonable time to fix it before you describe it in public.
 

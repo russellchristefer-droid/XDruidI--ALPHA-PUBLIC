@@ -2,6 +2,8 @@
 
 XDruid I is a game you play in a web browser. This note is the legal section for the project.
 
+The operator of this game is XDruid-I ALPHA LLC. Christefer Lee Russell-Barnett is the member who runs it. The studio desk is [runescapebannerstudio.grok.me/legal](https://runescapebannerstudio.grok.me/legal). This note is not a law-firm retainer.
+
 ## Privacy
 
 The homestead is stored in the browser on that device (local storage). Playing does not require an account. The save is not uploaded as part of ordinary play. If you use a hosted copy that offers sign-in, that sign-in is separate from the yard save and follows that host's session cookie. Do not put passwords, recovery codes, or private facts in the yard, the pack notes, or the chat.

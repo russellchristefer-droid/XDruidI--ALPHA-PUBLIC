@@ -1,6 +1,8 @@
 # XDruid I
 
 **Stage:** Alpha  
+**Company:** XDruid-I ALPHA LLC  
+**Member:** Christefer Lee Russell-Barnett  
 **Client:** Browser on a personal computer  
 **Sidecars:** SNES LoROM companion, Python desktop companion  
 **Save:** Local to the browser. Not a stable format.
