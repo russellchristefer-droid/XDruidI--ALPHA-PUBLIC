@@ -21,7 +21,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <div style={{ padding: 24, color: "#e07a5f", fontFamily: "monospace", background: "#1a120c" }}>
           <h2>The yard stumbled.</h2>
           <p>{this.state.message}</p>
-          <p>The error was saved on this device. Reload to continue.</p>
+          <p>A defect has been filed. Reload to continue. Your save is intact.</p>
           <button type="button" onClick={() => location.reload()}>
             Reload the homestead
           </button>
