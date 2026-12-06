@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import type { IconRef, GameState, Item, PanelId, EquipSlot, SkillId } from "@/game/content";
 import {
   MASS_CAP,
-  SAVE_KEY,
   WORLD_H,
   WORLD_W,
   FLOOR_H,
@@ -11,6 +10,8 @@ import {
   MEADOW,
   clockLabel,
   createGame,
+  causeLine,
+  faintOverlayLines,
   defOf,
   ensureHealth,
   ensureReaper,
@@ -73,9 +74,18 @@ import {
   totalMass,
   withdraw,
   releaseGoat,
+  dispatch,
+  consumeIntentSave,
+  playerAnimInput,
+  healthCause,
+  mapViewRealm,
+  clearMapView,
+  commitUse,
+  systemNoticeFor,
   type InteractResult,
 } from "@/game/logic";
-import { BAK1, BAK2, loadSave, writeSave, type SaveStore } from "@/game/save";
+import { animSample, wantsQa } from "@/game/player-anim";
+import { archiveMain, applyRecoverPick, hudNotice, pickToast, playEnterBlocked, probeSave, promptClass, readSaveFrom, recoverIsPending, recoverWithChoice, refreshSaveLock, registerSaveFailProbe, saveFailStep, supersedeSave, writeSave, type LoadResult, type SaveFailState, type SaveStore } from "@/game/save";
 import { MapEditor, builderDevAllowed } from "@/components/MapEditor";
 import { loadDevSprites, snapSprite, devSpriteBook, placeBounds, setSpriteGhost, setSpritePick, spriteIndexAt, fitScale, SCALES, type SpriteBook, type SpritePlace } from "@/game/dev-sprites";
 import { liftDevSprite, pinDevAsset, replaceDevPlaced, saveDevSprite } from "@/game/dev-sprite-api";
@@ -103,6 +113,7 @@ declare global {
       getY: () => number;
       setKeys: (codes: string[]) => void;
       setSteer: (v: number) => void;
+      getAnim?: () => { clip: string; facing: string; frame: number; fps: number; pivotX: number };
     };
   }
 }
@@ -198,7 +209,7 @@ function realmNotes(wing: number): string[] {
   if (wing === 1) {
     return [
       "The yard gate on the tile returns home.",
-      "The lotus DNA hole under the pond, on the tile, opens the Mantra hall.",
+      "The lotus ladder under the pond, on the tile, leads down to the Mantra hall.",
       "The tree can be chopped. Clouds are not the floor.",
     ];
   }
@@ -237,31 +248,55 @@ function store(): SaveStore {
     get: (key) => localStorage.getItem(key),
     set: (key, value) => localStorage.setItem(key, value),
     del: (key) => localStorage.removeItem(key),
+    keys: () => Object.keys(localStorage),
   };
 }
 
-/** Loads the save, or starts a new homestead, and tells the player when a save was bad
- * (restored from a backup, or none could be read) instead of starting over silently. */
-/** Save-recovery notice from the last load; shown until the player dismisses it. */
-let loadNotice: string | null = null;
+let storageUnreadable = false;
+let saveFailState: SaveFailState = { fail: "", cue: "" };
 
-function loadOrNew(): GameState {
-  let result: ReturnType<typeof loadSave> | null = null;
-  try {
-    result = loadSave(store());
-  } catch {
-    result = null;
-  }
-  const state = result?.state ?? createGame();
-  if (result?.message) {
-    state.message = result.message;
-    loadNotice = result.message;
-  }
-  return state;
+function applySaveFail(outcome: Parameters<typeof saveFailStep>[1], path: "persist" | "newGame") {
+  const step = saveFailStep(saveFailState, outcome, path);
+  saveFailState = step.next;
+  return step;
 }
 
-function persist(s: GameState) {
-  writeSave(store(), s);
+function saveFailing(): boolean {
+  return saveFailState.fail.length > 0;
+}
+
+function saveFailDisplay(): string {
+  return [saveFailState.fail, saveFailState.cue].filter(Boolean).join(" ");
+}
+
+registerSaveFailProbe(() => saveFailing());
+let recoveryNotice = "";
+
+function readSave(): LoadResult | null {
+  recoveryNotice = "";
+  try {
+    const loaded = readSaveFrom(store());
+    recoveryNotice = loaded.notice;
+    return loaded;
+  } catch {
+    storageUnreadable = true;
+    recoveryNotice = "Couldn't read storage; starting fresh.";
+    return null;
+  }
+}
+
+function persist(s: GameState): string {
+  if (recoverIsPending()) return "";
+  try {
+    const wrote = writeSave(store(), s);
+    const step = applySaveFail(wrote, "persist");
+    if (step.message != null) s.message = step.message;
+    return step.line;
+  } catch {
+    const step = applySaveFail({ thrown: true }, "persist");
+    if (step.message != null) s.message = step.message;
+    return step.line;
+  }
 }
 
 function Icon({ icon, size = 28 }: { icon: IconRef; size?: number }) {
@@ -384,6 +419,13 @@ function needColor(value: number): string {
   return "#7dba5a";
 }
 
+/** Green from 60, amber from 30 through 59, the existing red below 30. */
+export function healthMeterColor(health: number): string {
+  if (health < 30) return "#e07a5f";
+  if (health < 60) return "#e2b657";
+  return "#7dba5a";
+}
+
 function Vital({ label, value, pct, color }: { label: string; value: string; pct: number; color: string }) {
   return (
     <div className="vital">
@@ -429,6 +471,15 @@ export function AssayGame() {
   const [ready, setReady] = useState(false);
   const [err, setErr] = useState("");
   const [screen, setScreen] = useState<"title" | "play">("title");
+  const [canContinue, setCanContinue] = useState(false);
+  const [continueDay, setContinueDay] = useState<number | null>(null);
+  const [recover, setRecover] = useState<ReturnType<typeof recoverWithChoice>>(null);
+  const [recoverAt, setRecoverAt] = useState(0);
+  const recoverRef = useRef<ReturnType<typeof recoverWithChoice>>(null);
+  const recoverAtRef = useRef(0);
+  const [notice, setNotice] = useState("");
+  const [carriesSaveFail, setCarriesSaveFail] = useState(false);
+  const noticeTimer = useRef(0);
   const [panel, setPanel] = useState<PanelId | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [touch, setTouch] = useState(false);
@@ -472,7 +523,7 @@ export function AssayGame() {
 
   const api = useRef({
     onKey: (_code: string) => {},
-    actAt: (_x: number, _y: number) => {},
+    useAt: (_x: number, _y: number) => {},
     toggle: (_p: PanelId) => {},
     apply: (_r: InteractResult) => {},
   });
@@ -532,22 +583,17 @@ export function AssayGame() {
     const giveUp = window.setTimeout(() => {
       if (dead) return;
       if (!sheetsRef.current) sheetsRef.current = {};
-      if (!stateRef.current) {
-        try {
-          stateRef.current = loadOrNew();
-        } catch {
-          stateRef.current = createGame();
-        }
+      if (stateRef.current) {
+        ensureSkills(stateRef.current);
+        ensureHealth(stateRef.current);
+        ensureReaper(stateRef.current);
+        ensureHand(stateRef.current);
+        ensureMaid(stateRef.current);
+        ensureStable(stateRef.current);
+        ensureXiang64(stateRef.current);
+        ensureCourtHerd(stateRef.current);
+        ensureSow(stateRef.current);
       }
-      ensureSkills(stateRef.current);
-      ensureHealth(stateRef.current);
-      ensureReaper(stateRef.current);
-      ensureHand(stateRef.current);
-      ensureMaid(stateRef.current);
-      ensureStable(stateRef.current);
-      ensureXiang64(stateRef.current);
-      ensureCourtHerd(stateRef.current);
-      ensureSow(stateRef.current);
       setReady(true);
     }, 12000);
     const wake = (state: GameState) => {
@@ -567,19 +613,39 @@ export function AssayGame() {
         sheetsRef.current = sheets;
         loadTileLayer();
         loadDevSprites().then((book) => setSprites(book)).catch(() => {});
-        if (!stateRef.current) {
+        if (!stateRef.current && new URLSearchParams(location.search).has("qa")) {
           try {
-            stateRef.current = loadOrNew();
+            const loaded = readSave();
+            if (loaded?.pending || recoverIsPending()) {
+              const view = recoverWithChoice(loaded?.list ?? []);
+              recoverRef.current = view;
+              recoverAtRef.current = 0;
+              setRecover(view);
+              setRecoverAt(0);
+              stateRef.current = null;
+            } else {
+              stateRef.current = loaded?.state ?? createGame();
+              wake(stateRef.current);
+              showNotice(recoveryNotice);
+              screenRef.current = "play";
+              setScreen("play");
+            }
           } catch {
             stateRef.current = createGame();
+            wake(stateRef.current);
+            screenRef.current = "play";
+            setScreen("play");
           }
         }
-        wake(stateRef.current);
-        setReady(true);
-        if (new URLSearchParams(location.search).has("qa")) {
-          screenRef.current = "play";
-          setScreen("play");
+        try {
+          const probe = probeSave(store());
+          setCanContinue(probe.ok);
+          setContinueDay(probe.day);
+        } catch {
+          setCanContinue(false);
+          setContinueDay(null);
         }
+        setReady(true);
       })
       .catch(() => {
         if (!sheetsRef.current) sheetsRef.current = {};
@@ -601,6 +667,10 @@ export function AssayGame() {
       phone.removeEventListener("change", onPhone);
       window.clearTimeout(giveUp);
     };
+  }, []);
+
+  useEffect(() => {
+    if (import.meta.env.DEV || wantsQa(window.location.search)) console.info("title", "mount");
   }, []);
 
   useEffect(() => {
@@ -627,6 +697,7 @@ export function AssayGame() {
         return;
       }
       keysRef.current.add(e.code);
+      if (playEnterBlocked(e.key, false) && !e.altKey && screenRef.current === "play") e.preventDefault();
       if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Tab", "Numpad2", "Numpad4", "Numpad6", "Numpad8"].includes(e.code)) e.preventDefault();
       if (e.repeat) return;
       api.current.onKey(e.code);
@@ -636,6 +707,7 @@ export function AssayGame() {
       const typing = !!target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
       if (typing) return;
       keysRef.current.delete(e.code);
+      if (playEnterBlocked(e.key, false) && screenRef.current === "play") e.preventDefault();
     };
     const blur = () => keysRef.current.clear();
     const side = (e: MouseEvent) => {
@@ -673,14 +745,8 @@ export function AssayGame() {
     }
     const onVis = () => {
       if (document.visibilityState !== "hidden") return;
-      // Save when the tab is hidden or closing, so a reload never loses the last action.
-      if (screenRef.current === "play" && stateRef.current) {
-        try {
-          persist(stateRef.current);
-        } catch {
-          /* writeSave already logged it */
-        }
-      }
+      const playing = stateRef.current;
+      if (playing && screenRef.current === "play") persist(playing);
       let hold = true;
       try {
         hold = localStorage.getItem("xdruid-pc-pause-away") !== "0";
@@ -694,10 +760,16 @@ export function AssayGame() {
     };
     const onFs = () => setFull(!!document.fullscreenElement);
     document.addEventListener("visibilitychange", onVis);
+    const onHide = () => {
+      const playing = stateRef.current;
+      if (playing && screenRef.current === "play") persist(playing);
+    };
+    window.addEventListener("pagehide", onHide);
     document.addEventListener("fullscreenchange", onFs);
     onFs();
     return () => {
       document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pagehide", onHide);
       document.removeEventListener("fullscreenchange", onFs);
     };
   }, []);
@@ -729,11 +801,25 @@ export function AssayGame() {
     let raf = 0;
     let last = performance.now();
     let acc = 0;
+    let titleWatch = 0;
     const coarse = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 800;
     const hudEvery = coarse ? 0.5 : 0.2;
     const frame = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      if (screenRef.current === "title") {
+        titleWatch += dt;
+        if (titleWatch > 0.4) {
+          titleWatch = 0;
+          try {
+            const probe = probeSave(store());
+            setCanContinue(probe.ok);
+            setContinueDay(probe.day);
+          } catch {
+            setCanContinue(false);
+          }
+        }
+      }
       const canvas = canvasRef.current;
       const sheets = sheetsRef.current;
       const s = stateRef.current;
@@ -827,7 +913,7 @@ export function AssayGame() {
               const done = freed("KeyB");
               if (!done && konamiRef.current.length === 0 && panelRef.current) api.current.toggle(panelRef.current);
             }
-            if (hit(0) && !freed("KeyA")) api.current.actAt(facingPoint(s).x, facingPoint(s).y);
+            if (hit(0) && !freed("KeyA")) api.current.useAt(facingPoint(s).x, facingPoint(s).y);
             if (hit(2)) api.current.toggle("pack");
             if (hit(3)) api.current.toggle("body");
             if (hit(4)) selectHotbar(s, s.selected - 1);
@@ -835,14 +921,17 @@ export function AssayGame() {
             if (hit(9)) api.current.toggle("pause");
             for (let i = 0; i < 16; i++) padRef.current[i] = !!gp.buttons[i]?.pressed;
           }
-          if (screenRef.current === "play" && s) {
+          if (screenRef.current === "play" && s && !recoverIsPending()) {
             try {
+              const day = s.day;
               step(s, dt, {
                 mx,
                 my,
                 run,
                 frozen: panelRef.current !== null,
               });
+              if (s.day !== day) persist(s);
+              if (consumeIntentSave()) persist(s);
               setWind(heavyWind(s.time, s.day));
               syncSky(s.weather, s.bolts);
               tollHour(s.time);
@@ -875,6 +964,9 @@ export function AssayGame() {
             },
             setSteer: () => {},
           };
+          if (wantsQa(window.location.search)) {
+            window.__controlsTest.getAnim = () => animSample(playerAnimInput(s));
+          }
         }
       }
       acc += dt;
@@ -908,13 +1000,20 @@ export function AssayGame() {
   };
   api.current.apply = apply;
 
-  const actAt = (x: number, y: number) => {
+  const useAt = (x: number, y: number) => {
     const cur = stateRef.current;
     if (!cur || screenRef.current !== "play") return;
     if (panelRef.current) return;
-    apply(interact(cur, x, y));
+    apply(commitUse(cur, x, y));
   };
-  api.current.actAt = actAt;
+  api.current.useAt = useAt;
+
+  const gotoAt = (x: number, y: number) => {
+    const cur = stateRef.current;
+    if (!cur || screenRef.current !== "play") return;
+    if (panelRef.current) return;
+    dispatch({ type: "goto", x, y });
+  };
 
   const toggle = (p: PanelId) => {
     if (screenRef.current !== "play") {
@@ -926,6 +1025,7 @@ export function AssayGame() {
     setPanel((cur) => {
       const next = cur === p ? null : p;
       panelRef.current = next;
+      if (p === "map" && next === "map") clearMapView();
       return next;
     });
     setMenu(null);
@@ -949,15 +1049,42 @@ export function AssayGame() {
   const quitToTitle = () => {
     const cur = stateRef.current;
     if (cur) persist(cur);
+    stateRef.current = null;
     keysRef.current.clear();
     panelRef.current = null;
     setPanel(null);
     setMenu(null);
     screenRef.current = "title";
     setScreen("title");
+    if (import.meta.env.DEV || wantsQa(window.location.search)) console.info("title", "quit-button");
+    try {
+      const probe = probeSave(store());
+      setCanContinue(probe.ok);
+      setContinueDay(probe.day);
+    } catch {
+      setCanContinue(false);
+      setContinueDay(null);
+    }
   };
 
   api.current.onKey = (code) => {
+    const view = recoverRef.current;
+    if (view) {
+      const selectable = view.rows.filter((row) => row.selectable);
+      if (code === "ArrowUp" || code === "ArrowDown") {
+        if (!selectable.length) return;
+        const dir = code === "ArrowUp" ? -1 : 1;
+        const next = (recoverAtRef.current + dir + selectable.length) % selectable.length;
+        recoverAtRef.current = next;
+        setRecoverAt(next);
+        return;
+      }
+      if (code === "Enter" || code === "NumpadEnter" || code === "KeyE") {
+        const row = selectable[recoverAtRef.current] ?? selectable[0];
+        if (row) confirmRecover(row.key);
+      }
+      return;
+    }
     const cur = stateRef.current;
     if (screenRef.current !== "play" || !cur) {
       if (code === "Escape") setPanel(null);
@@ -992,7 +1119,7 @@ export function AssayGame() {
     }
     if (code === "KeyE" || code === "Space") {
       const p = facingPoint(cur);
-      actAt(p.x, p.y);
+      useAt(p.x, p.y);
       return;
     }
     if (code === "KeyQ") {
@@ -1027,6 +1154,40 @@ export function AssayGame() {
     return { x: (mx - cam.ox) / cam.scale, y: (my - cam.oy) / cam.scale };
   };
 
+  const showNotice = (text: string, opts?: { carriesSaveFail?: boolean }) => {
+    window.clearTimeout(noticeTimer.current);
+    setNotice(text);
+    setCarriesSaveFail(opts?.carriesSaveFail === true && text.length > 0);
+    if (!text) return;
+    noticeTimer.current = window.setTimeout(() => {
+      setNotice("");
+      setCarriesSaveFail(false);
+    }, 6000);
+  };
+
+  const confirmRecover = (key: string) => {
+    if (!recoverRef.current) return;
+    recoverRef.current = null;
+    const loaded = applyRecoverPick(store(), { recoverPick: key });
+    if (loaded.pending || recoverIsPending()) {
+      const again = recoverWithChoice(loaded.list);
+      recoverRef.current = again;
+      setRecover(again);
+      return;
+    }
+    setRecover(null);
+    stateRef.current = loaded.state;
+    recoveryNotice = loaded.notice;
+    const line = persist(loaded.state);
+    showNotice(pickToast(loaded.notice, line), { carriesSaveFail: line.length > 0 && saveFailing() });
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    screenRef.current = "play";
+    panelRef.current = null;
+    setScreen("play");
+    setPanel(null);
+    setWipe(false);
+  };
+
   const start = (fresh: boolean) => {
     try {
       armWind();
@@ -1035,11 +1196,39 @@ export function AssayGame() {
     }
     if (!ready) return;
     if (fresh) {
-      localStorage.removeItem(SAVE_KEY);
-      localStorage.removeItem(BAK1);
-      localStorage.removeItem(BAK2);
-      stateRef.current = createGame();
-    } else if (!stateRef.current) stateRef.current = loadOrNew();
+      archiveMain(store());
+      refreshSaveLock(store());
+      const next = createGame();
+      stateRef.current = next;
+      recoveryNotice = "";
+      showNotice("");
+      try {
+        const wrote = supersedeSave(store(), next);
+        const step = applySaveFail(wrote, "newGame");
+        if (step.message != null) next.message = step.message;
+      } catch {
+        const step = applySaveFail({ thrown: true }, "newGame");
+        if (step.message != null) next.message = step.message;
+      }
+    } else {
+      storageUnreadable = false;
+      const loaded = readSave();
+      if (loaded?.pending || recoverIsPending()) {
+        const view = recoverWithChoice(loaded?.list ?? []);
+        recoverRef.current = view;
+        const selectable = view?.rows.filter((row) => row.selectable) ?? [];
+        const ix = Math.max(0, selectable.findIndex((row) => row.key === view?.preselect));
+        const at = ix < 0 ? 0 : ix;
+        recoverAtRef.current = at;
+        setRecoverAt(at);
+        setRecover(view);
+        stateRef.current = null;
+        return;
+      }
+      stateRef.current = loaded?.state ?? createGame();
+      showNotice(recoveryNotice);
+    }
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     screenRef.current = "play";
     panelRef.current = null;
     setScreen("play");
@@ -1057,6 +1246,26 @@ export function AssayGame() {
     const face = facingPoint(s);
     return promptAt(s, face.x, face.y);
   })();
+
+  const handHud = s
+    ? hudNotice({
+        notice,
+        carriesSaveFail,
+        saveFailText: saveFailDisplay(),
+        message: s.message || prompt || "Walk the yard.",
+        system: systemNoticeFor(s),
+      })
+    : null;
+  const deskHud = s
+    ? hudNotice({
+        notice,
+        carriesSaveFail,
+        saveFailText: saveFailDisplay(),
+        message: s.message,
+        wing: s.wing ?? 0,
+        system: systemNoticeFor(s),
+      })
+    : null;
 
   const mass = s ? totalMass(s) : 0;
   const openPackItem = s?.pack.find((it) => it?.defId === "backpack") ?? s?.body.container ?? null;
@@ -1436,7 +1645,7 @@ export function AssayGame() {
               x: e.clientX,
               y: e.clientY,
               rows: [
-                { label: promptAt(cur, w.x, w.y).replace("  [E]", "") || "Use", run: () => actAt(w.x, w.y) },
+                { label: promptAt(cur, w.x, w.y).replace("  [E]", "") || "Use", run: () => useAt(w.x, w.y) },
                 { label: "Examine", run: () => bump() },
               ],
             });
@@ -1452,7 +1661,7 @@ export function AssayGame() {
                 x: e.clientX,
                 y: e.clientY,
                 rows: [
-                  { label: promptAt(cur, w.x, w.y).replace("  [E]", "") || "Use", run: () => actAt(w.x, w.y) },
+                  { label: promptAt(cur, w.x, w.y).replace("  [E]", "") || "Use", run: () => useAt(w.x, w.y) },
                   { label: "Examine", run: () => bump() },
                 ],
               });
@@ -1463,7 +1672,7 @@ export function AssayGame() {
             (e.currentTarget as HTMLElement).dataset.held = "";
             return;
           }
-          if (e.button === 0) actAt(w.x, w.y);
+          if (e.button === 0) gotoAt(w.x, w.y);
         }}
         onPointerUp={(e) => {
           const el = e.currentTarget as HTMLElement;
@@ -1504,12 +1713,19 @@ export function AssayGame() {
           if (e.pointerType !== "touch" && e.pointerType !== "pen") return;
           if (screenRef.current !== "play" || editorRef.current.open) return;
           const w = worldOf(e.clientX, e.clientY);
-          if (w) actAt(w.x, w.y);
+          if (w) gotoAt(w.x, w.y);
         }}
       />
 
       {screen === "play" && s && (
         <>
+          {(s.faint || (s.faintShow ?? 0) > 0) && (
+            <div className="faint-dim" role="status" aria-live="polite">
+              {faintOverlayLines(s.faintNote).map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </div>
+          )}
           <div className="hud-top">
             <div className="hud-row">
               <div className="panel hud-card">
@@ -1521,7 +1737,7 @@ export function AssayGame() {
                   label="Health"
                   value={String(Math.round(s.health ?? 100))}
                   pct={s.health ?? 100}
-                  color={(s.health ?? 100) < 30 ? "#e07a5f" : "#c4544a"}
+                  color={healthMeterColor(s.health ?? 100)}
                 />
                 <Vital label="Stamina" value={String(Math.round(s.stamina))} pct={s.stamina} color={s.stamina < 20 ? "#e07a5f" : "#7dba5a"} />
                 <Vital
@@ -1536,6 +1752,20 @@ export function AssayGame() {
                   <Need label="Thirst" value={s.life?.thirst ?? 0} />
                   <Need label="Grime" value={s.life?.dirt ?? 0} />
                 </div>
+                {(() => {
+                  const cause = healthCause(s);
+                  return cause === "none" ? null : (
+                    <div className="grace-line">
+                      <span>{causeLine(cause)}</span>
+                    </div>
+                  );
+                })()}
+                {s.life?.wakeGrace && (
+                  <div className="grace-line">
+                    <span className="grace-mark" aria-hidden="true" />
+                    <span>Recovering: eat and drink. You won't collapse again until fed.</span>
+                  </div>
+                )}
                 <Vital
                   label="Mood"
                   value={String(Math.round(s.life?.mood ?? 0))}
@@ -1549,7 +1779,15 @@ export function AssayGame() {
                 <span>
                   {clockLabel(s.time)} · {skyLabel(s)}
                 </span>
-                <span className="hud-sub">{s.cast ? liturgyName(s.cast.spell, s.wing ?? 0) : s.downed ? "Downed" : "Ready"}</span>
+                <span className="hud-sub">
+                  {s.cast
+                    ? liturgyName(s.cast.spell, s.wing ?? 0)
+                    : s.faint || (s.faintShow ?? 0) > 0
+                      ? "Fainted"
+                      : (s.exhaust ?? 0) > 0
+                        ? "Exhausted"
+                        : "Ready"}
+                </span>
               </div>
               <div className="panel hud-card">
                 <div className="hud-head">
@@ -1619,16 +1857,9 @@ export function AssayGame() {
                   type="button"
                   className={`hud-wide${s.auto === false ? "" : " on"}`}
                   onClick={() => {
-                    s.auto = s.auto === false;
-                    if (!s.auto) {
-                      s.life.errand = null;
-                      s.life.route = [];
-                      s.life.chore = "";
-                      s.cast = null;
-                    }
-                    s.message = s.auto ? "Autonomy on. He tends the farm." : "Autonomy off. He waits for you.";
-                    persist(s);
-                    bump();
+                    const cur = stateRef.current;
+                    if (!cur) return;
+                    dispatch({ type: "setAutonomy", on: cur.auto === false });
                   }}
                 >
                   {s.auto === false ? "Autonomy off" : "Autonomy on"}
@@ -1643,40 +1874,27 @@ export function AssayGame() {
             </div>
           </div>
           <div className="hotbar-wrap">
-            {loadNotice && (
-              <div className="prompt" role="alert" style={{ maxWidth: "100%", borderColor: "#e07a5f" }}>
-                {loadNotice}{" "}
-                <button
-                  type="button"
-                  className="slot"
-                  style={{ width: "auto", padding: "2px 8px" }}
-                  onClick={() => {
-                    loadNotice = null;
-                    bump();
-                  }}
-                >
-                  OK
-                </button>
-              </div>
-            )}
             {handheld ? (
-              <div className="prompt">
-                {s.message || prompt || (s.downed ? "Downed. Crawl to the tub." : "Walk the yard.")}
+              <div
+                className={promptClass(handHud?.kind ?? "prompt")}
+                title={handHud && handHud.text.trim() ? handHud.text : undefined}
+                onClick={() => handHud?.kind === "loader" && showNotice("")}
+              >
+                {handHud?.text}
               </div>
             ) : (
               <>
-                {s.message && (
-                  <div className="prompt" style={{ maxWidth: "100%" }}>
-                    {s.message.startsWith("Tomato, cauliflower")
-                      ? s.wing === 1
-                        ? "Amarāvatī. The light here is leased."
-                        : s.wing === -1
-                          ? "The river is the Vaitaraṇī. The sentence is not eternal."
-                          : s.message
-                      : s.message}
+                {deskHud && deskHud.text.trim() && (
+                  <div
+                    className={promptClass(deskHud.kind)}
+                    style={{ maxWidth: "100%" }}
+                    title={deskHud.text}
+                    onClick={() => deskHud.kind === "loader" && showNotice("")}
+                  >
+                    {deskHud.text}
                   </div>
                 )}
-                <div className="prompt">{prompt || (s.downed ? "Downed — crawl to the bathtub  [E]" : " ")}</div>
+                <div className="prompt" title={prompt.trim() ? prompt : undefined}>{prompt || " "}</div>
               </>
             )}
             <div className="hotbar" role="toolbar" aria-label="Hotbar">
@@ -1862,7 +2080,7 @@ export function AssayGame() {
               const cur = stateRef.current;
               if (!cur) return;
               const p = facingPoint(cur);
-              actAt(p.x, p.y);
+              useAt(p.x, p.y);
             }}
           >
             E
@@ -1873,6 +2091,55 @@ export function AssayGame() {
       {screen === "title" && (
         <div className="overlay">
           <div className="panel sheet" style={{ maxWidth: 560 }}>
+            {recover ? (
+              <>
+                <p style={{ margin: 0, letterSpacing: "0.18em", fontSize: 12 }}>ONE YARD</p>
+                <h1 className="title-mark">XDruid I</h1>
+                <p>{recover.title}</p>
+                <div style={{ display: "grid", gap: 6 }}>
+                  {recover.rows.map((row) => {
+                    if (!row.selectable) {
+                      return (
+                        <p key={row.key} style={{ margin: 0, opacity: 0.45 }}>
+                          {row.line}
+                        </p>
+                      );
+                    }
+                    const selectable = recover.rows.filter((item) => item.selectable);
+                    const marked = selectable[recoverAt]?.key === row.key;
+                    return (
+                      <button
+                        key={row.key}
+                        type="button"
+                        className="slot"
+                        style={{
+                          width: "auto",
+                          textAlign: "left",
+                          padding: "8px 12px",
+                          outline: marked ? "2px solid #e8d7a0" : "none",
+                        }}
+                        onClick={() => confirmRecover(row.key)}
+                      >
+                        {row.line}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  className="slot"
+                  style={{ width: "auto", padding: "12px 18px", marginTop: 8 }}
+                  onClick={() => {
+                    const selectable = recover.rows.filter((row) => row.selectable);
+                    const row = selectable[recoverAt] ?? selectable[0];
+                    if (row) confirmRecover(row.key);
+                  }}
+                >
+                  {recover.keep}
+                </button>
+              </>
+            ) : (
+              <>
             <p style={{ margin: 0, letterSpacing: "0.18em", fontSize: 12 }}>ONE YARD</p>
             <h1 className="title-mark">XDruid I</h1>
             <p style={{ marginTop: 0 }}>
@@ -1880,14 +2147,16 @@ export function AssayGame() {
             </p>
             {err && <p>{err}</p>}
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <button className="slot" style={{ width: "auto", padding: "12px 18px" }} disabled={!ready} onClick={() => start(false)}>
-                {ready ? "Play" : "Loading yard…"}
+              <button type="button" className="slot" style={{ width: "auto", padding: "12px 18px" }} disabled={!ready} onClick={() => start(false)}>
+                {!ready ? "Loading yard…" : canContinue ? (continueDay != null ? `Continue · Day ${continueDay}` : "Continue") : "Play"}
               </button>
-              <button className="slot" style={{ width: "auto", padding: "8px 14px" }} onClick={() => setPanel(panel === "controls" ? null : "controls")}>
+              <button type="button" className="slot" style={{ width: "auto", padding: "8px 14px" }} onClick={() => setPanel(panel === "controls" ? null : "controls")}>
                 Options
               </button>
               <SoundControls />
             </div>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -1910,7 +2179,7 @@ export function AssayGame() {
             <p style={{ fontSize: 12 }}>
               Art: Farm Life by sophi-x-x. Animals: Farmstead 01 Byre and Barn. Food and crops: Farm to Table. Used inside this game only, not redistributed as a pack.
             </p>
-            <button className="slot" style={{ width: "auto", padding: "6px 10px" }} onClick={() => setPanel(null)}>
+            <button type="button" className="slot" style={{ width: "auto", padding: "6px 10px" }} onClick={() => setPanel(null)}>
               Close
             </button>
           </div>
@@ -2204,28 +2473,36 @@ export function AssayGame() {
       {screen === "play" && s && panel === "map" && (
         <div className="overlay" onClick={() => { panelRef.current = null; setPanel(null); }}>
           <div className="panel sheet map-sheet" onClick={(e) => e.stopPropagation()}>
-            <h2>{realmTitle(s.wing)}</h2>
+            <h2>{realmTitle(mapViewRealm() ?? s.wing)}</h2>
             <p className="map-now">
               You are in {realmTitle(s.wing)}, at {placeName(s)}.
             </p>
             <div className="land-index" aria-label="Lands">
               {REALM_ORDER.map((wing) => (
-                <span key={wing} className={(s.wing ?? 0) === wing ? "here" : ""}>
+                <button
+                  type="button"
+                  key={wing}
+                  className={(s.wing ?? 0) === wing ? "here" : ""}
+                  onClick={() => {
+                    dispatch({ type: "mapview", realm: wing });
+                    bump();
+                  }}
+                >
                   {realmTitle(wing)}
-                </span>
+                </button>
               ))}
             </div>
             <div
               className="live-map"
-              style={{ aspectRatio: (s.wing ?? 0) === 12 ? `347 / ${FLOOR_H}` : s.wing === 1 || s.wing === -1 ? "347 / 960" : "347 / 528" }}
+              style={{ aspectRatio: (mapViewRealm() ?? s.wing ?? 0) === 12 ? `347 / ${FLOOR_H}` : (mapViewRealm() ?? s.wing) === 1 || (mapViewRealm() ?? s.wing) === -1 ? "347 / 960" : "347 / 528" }}
             >
-              {s.wing === 1 || s.wing === -1 ? (
+              {(mapViewRealm() ?? s.wing) === 1 || (mapViewRealm() ?? s.wing) === -1 ? (
                 <img
-                  src={s.wing === 1 ? `/game/land/svarga.png?v=${ART}` : `/game/land/naraka.png?v=${ART}`}
-                  alt={realmTitle(s.wing)}
+                  src={(mapViewRealm() ?? s.wing) === 1 ? `/game/land/svarga.png?v=${ART}` : `/game/land/naraka.png?v=${ART}`}
+                  alt={realmTitle(mapViewRealm() ?? s.wing)}
                 />
-              ) : s.wing ? (
-                <div className="map-plate">{realmTitle(s.wing)}</div>
+              ) : (mapViewRealm() ?? s.wing) ? (
+                <div className="map-plate">{realmTitle(mapViewRealm() ?? s.wing)}</div>
               ) : (
                 <>
                   <img src={`/game/yard.png?v=${ART}`} alt="The farm" className="live-map-farm" />
@@ -2233,7 +2510,7 @@ export function AssayGame() {
                   <div className="live-map-court" />
                 </>
               )}
-              {(s.wing === 0 || s.wing == null) && (
+              {((mapViewRealm() ?? s.wing) === 0 || (mapViewRealm() ?? s.wing) == null) && (
                 <>
                   <span className="pin naraka" style={{ left: `${(40 / WORLD_W) * 100}%`, top: `${(210 / 528) * 100}%` }}>Naraka</span>
                   <span className="pin svarga" style={{ left: `${(308 / WORLD_W) * 100}%`, top: `${(210 / 528) * 100}%` }}>Svarga</span>
@@ -2242,35 +2519,37 @@ export function AssayGame() {
                   <span className="pin spot" style={{ left: `${(260 / WORLD_W) * 100}%`, top: `${(146 / 528) * 100}%` }}>House</span>
                   <span className="pin spot" style={{ left: `${(268 / WORLD_W) * 100}%`, top: `${(92 / 528) * 100}%` }}>Goat</span>
                   <span className="pin spot" style={{ left: `${(220 / WORLD_W) * 100}%`, top: `${(212 / 528) * 100}%` }}>Xiang Su</span>
-                  {s.cat && (
+                  {(mapViewRealm() ?? s.wing ?? 0) === (s.wing ?? 0) && s.cat && (
                     <span className="pin spot" style={{ left: `${(s.cat.x / WORLD_W) * 100}%`, top: `${(s.cat.y / 528) * 100}%` }}>Cat</span>
                   )}
-                  {s.hand && (
+                  {(mapViewRealm() ?? s.wing ?? 0) === (s.wing ?? 0) && s.hand && (
                     <span className="pin spot" style={{ left: `${(s.hand.x / WORLD_W) * 100}%`, top: `${(s.hand.y / 528) * 100}%` }}>Hand</span>
                   )}
                 </>
               )}
-              {s.wing === 1 && (
+              {(mapViewRealm() ?? s.wing) === 1 && (
                 <>
                   <span className="pin svarga" style={{ left: `${(HEAVEN_GATE.x / WORLD_W) * 100}%`, top: `${(HEAVEN_GATE.y / WORLD_H) * 100}%` }}>Yard</span>
                   <span className="pin seal" style={{ left: `${(MANTRA_DOOR.x / WORLD_W) * 100}%`, top: `${(MANTRA_DOOR.y / WORLD_H) * 100}%` }}>Mantra</span>
                 </>
               )}
-              {s.wing === -1 && (
+              {(mapViewRealm() ?? s.wing) === -1 && (
                 <span className="pin naraka" style={{ left: `${(308 / WORLD_W) * 100}%`, top: `${(210 / WORLD_H) * 100}%` }}>Yard</span>
               )}
-              <span
-                className="pin you"
-                style={{
-                  left: `${(s.x / WORLD_W) * 100}%`,
-                  top: `${(s.y / ((s.wing ?? 0) === 12 ? FLOOR_H : s.wing === 1 || s.wing === -1 ? WORLD_H : 528)) * 100}%`,
-                }}
-              >
-                You
-              </span>
+              {(mapViewRealm() ?? s.wing ?? 0) === (s.wing ?? 0) && (
+                <span
+                  className="pin you"
+                  style={{
+                    left: `${(s.x / WORLD_W) * 100}%`,
+                    top: `${(s.y / ((s.wing ?? 0) === 12 ? FLOOR_H : s.wing === 1 || s.wing === -1 ? WORLD_H : 528)) * 100}%`,
+                  }}
+                >
+                  You
+                </span>
+              )}
             </div>
             <ul>
-              {realmNotes(s.wing ?? 0).map((line) => (
+              {realmNotes(mapViewRealm() ?? s.wing ?? 0).map((line) => (
                 <li key={line}>{line}</li>
               ))}
             </ul>
@@ -2306,7 +2585,7 @@ export function AssayGame() {
               <p>Do not put passwords, keys, or private notes in the yard. Report a security problem in the GitHub repository under Security, not in a public issue with exploit details.</p>
             </details>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <button className="slot" style={{ width: "auto", padding: "6px 10px" }} onClick={() => { panelRef.current = null; setPanel(null); }}>
+              <button type="button" className="slot" style={{ width: "auto", padding: "6px 10px" }} onClick={() => { panelRef.current = null; setPanel(null); }}>
                 {panel === "summary" ? "Keep going" : "Resume"}
               </button>
               {panel === "pause" && (
@@ -2315,6 +2594,7 @@ export function AssayGame() {
                 </button>
               )}
               <button
+                type="button"
                 className="slot"
                 style={{ width: "auto", padding: "6px 10px" }}
                 onClick={() => {

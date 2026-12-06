@@ -44,6 +44,39 @@ export const MASS_RUN = 16;
 export const DAY_SECONDS = 90;
 export const SAVE_KEY = "assay-homestead-v2";
 
+/** Player-facing save recovery. Placeholders stay as {day}, {label}, {hh}, {mm}. */
+export const loc = {
+  save: {
+    recover: {
+      fromBak1: "Your last save couldn't be read. A copy was kept. Loaded backup 1 (day {day}).",
+      fromBak2: "Your last save couldn't be read. A copy was kept. Loaded backup 2 (day {day}).",
+      fromLandmark: "Your last save couldn't be read. A copy was kept. Loaded the landmark save (day {day}).",
+      fromMain: "Save loaded.",
+      title: "Your save couldn't be read. Choose a copy to continue:",
+      optMain: "Last save",
+      optBak1: "Backup 1",
+      optBak2: "Backup 2",
+      optLandmark: "Landmark",
+      row: "{label} — Day {day}, {hh}:{mm}",
+      damagedKept: "damaged, kept",
+      keep: "Keep this one",
+      storeFull: "Storage is full. An older backup was kept as it was.",
+      indexUnreadable: "Your backup list couldn't be read, so your damaged save wasn't replaced. Your other copies are safe.",
+      mainNotKept: "Storage is full. Your damaged save couldn't be copied, so it wasn't replaced. Free some space to keep playing safely.",
+      notKept: {
+        fromBak1: "Your last save couldn't be read, and a copy of it couldn't be confirmed. Loaded backup 1 (day {day}).",
+        fromBak2: "Your last save couldn't be read, and a copy of it couldn't be confirmed. Loaded backup 2 (day {day}).",
+        fromLandmark: "Your last save couldn't be read, and a copy of it couldn't be confirmed. Loaded the landmark save (day {day}).",
+      },
+      noMain: {
+        fromBak1: "No last save was found. Loaded backup 1 (day {day}).",
+        fromBak2: "No last save was found. Loaded backup 2 (day {day}).",
+        fromLandmark: "No last save was found. Loaded the landmark save (day {day}).",
+      },
+    },
+  },
+} as const;
+
 export type Dir = "s" | "n" | "e" | "w";
 export type CropId = "tomato" | "cabbage" | "greens";
 export type ToolId = "water" | "shovel" | "scythe" | "axe" | "hammer" | "rod";
@@ -776,11 +809,13 @@ export function freshHand(): Reaper {
 }
 
 export function ensureHand(s: GameState): void {
-  if (s.handPlace !== 3 || !s.hand || typeof s.hand.x !== "number") {
+  const h0 = s.hand;
+  if (!h0 || typeof h0.x !== "number" || typeof h0.y !== "number") {
     s.hand = freshHand();
     s.handPlace = 3;
     return;
   }
+  if (s.handPlace !== 3) s.handPlace = 3;
   const h = s.hand;
   if (!REAPER_POSES.includes(h.pose)) h.pose = "idle";
   if (!Array.isArray(h.route)) h.route = [];
@@ -844,23 +879,17 @@ export function freshStable(): XiangSu {
 
 export function ensureStable(s: GameState): void {
   const n = s.stable;
-  if (s.stablePlace !== 2 || !n || typeof n.x !== "number" || typeof n.y !== "number") {
+  const onMap = !!n && typeof n.x === "number" && typeof n.y === "number" && n.x >= 36 && n.x <= 310 && n.y >= 56 && n.y <= 490;
+  if (!onMap) {
     s.stable = freshStable();
     s.stablePlace = 2;
     return;
   }
+  s.stablePlace = 2;
   if (!Array.isArray(n.route)) n.route = [];
   if (typeof n.pause !== "number") n.pause = 0.4;
   if (typeof n.poseT !== "number") n.poseT = 0;
   if (n.dir !== "n" && n.dir !== "e" && n.dir !== "s" && n.dir !== "w") n.dir = "s";
-  if (n.y < 56 || n.y > 490 || n.x < 36 || n.x > 310) {
-    const home = freshStable();
-    n.x = home.x;
-    n.y = home.y;
-    n.route = [];
-    n.pause = 0.3;
-    n.dir = "s";
-  }
 }
 
 export function ensureXiang64(s: GameState): void {
@@ -997,6 +1026,8 @@ export type Life = {
   chore: string;
   skip: string;
   skipUntil: number;
+  /** Set after a faint until both hunger and thirst are back to 85 or below. */
+  wakeGrace?: boolean;
 };
 
 export function freshLife(): Life {
@@ -1015,6 +1046,7 @@ export function freshLife(): Life {
     chore: "",
     skip: "",
     skipUntil: 0,
+    wakeGrace: false,
   };
 }
 
@@ -1035,6 +1067,7 @@ export function ensureLife(s: GameState): void {
   if (typeof life.chore !== "string") life.chore = "";
   if (typeof life.skip !== "string") life.skip = "";
   if (typeof life.skipUntil !== "number") life.skipUntil = 0;
+  if (life.wakeGrace !== true) life.wakeGrace = false;
 }
 
 export type Sky = "clear" | "rain" | "storm";
@@ -1102,6 +1135,14 @@ export type GameState = {
   action: Act | null;
   pending: { px: number; py: number } | null;
   message: string;
+  /** Present only while a faint is waiting to resolve. Absent on old saves. */
+  faint: { until: number; cause: string } | null;
+  /** Seconds of the exhaustion slow. Old saves omit it. */
+  exhaust?: number;
+  /** Presentation timer for the faint dim. Not a rule. */
+  faintShow?: number;
+  /** Last faint cause, for the watcher line. */
+  faintNote?: string;
   summary: boolean;
   weather: Sky;
   weatherLeft: number;
@@ -1136,7 +1177,7 @@ export type GameState = {
     name: string;
     moved: boolean;
   } | null;
-  uiEvent?: { panel?: PanelId; save?: boolean; summary?: boolean };
+  uiEvent?: { panel?: PanelId; save?: boolean; summary?: boolean; msg?: string };
   /** The player's house on the mansion land. Raised only after the materials are spent. */
   mansion?: boolean;
   /** 5 = opens on the upper farmland. Older saves are moved there on load. */
@@ -1356,6 +1397,50 @@ export function ensureHealth(s: GameState): void {
   s.health = Math.max(0, Math.min(100, s.health));
 }
 
+/** Yard names used when an old downed save still has a backpack on the ground. */
+export function placeLabel(x: number, y: number, wing = 0): string {
+  if (wing === 1) return "The Tile";
+  if (wing === -1) return "The Court";
+  if (wing === 2 || wing === 3) return "Training Ground";
+  if (wing === 4) return "The Ring";
+  if (wing === 8) return "The Sanctum";
+  if (wing === 9) return "The Stalls";
+  if (wing === 10) return "The Bench";
+  if (wing === 12) return "Open Floor";
+  if (wing === 13) return "The Market";
+  if (wing === 14) return "The Hall";
+  if (wing === 16) return "The Stacks";
+  if (wing === 17) return "The Sky";
+  if (wing === 18) return "The Circle";
+  if (wing === 19) return "The Foundation";
+  if (Math.abs(x - 40) < 36 && y > 150 && y < 236) return "Naraka Gate";
+  if (Math.abs(x - 308) < 36 && y > 150 && y < 236) return "Svarga Gate";
+  if (x >= 240 && x <= 296 && y >= 76 && y <= 108) return "Goat Pen";
+  if (Math.hypot(x - 260, y - 146) < 28) return "House";
+  if (Math.hypot(x - 172, y - 380) < 36) return "Magic Plot";
+  if (y >= 192 && y < 236) return "Sidewalk";
+  if (y < 192) return "Farm";
+  if (y < 528) return "Courtyard";
+  return "Below the Yard";
+}
+
+/** Clears a stale downed flag. A dropped backpack is left where it lies. */
+export function ensureFaint(s: GameState): void {
+  ensureLife(s);
+  if (!s.faint || typeof s.faint.until !== "number" || typeof s.faint.cause !== "string") s.faint = null;
+  if (typeof s.exhaust !== "number") s.exhaust = 0;
+  s.faintShow = 0;
+  delete s.faintNote;
+  if (s.downed) {
+    s.downed = false;
+    const bag = s.ground.find((g) => g.item?.defId === "backpack");
+    if (bag) {
+      const place = placeLabel(bag.x, bag.y, s.wing ?? 0);
+      s.message = `Your backpack lies where you fell, near the ${place} (${Math.round(bag.x)},${Math.round(bag.y)}).`;
+    }
+  }
+}
+
 export type Rect = { x: number; y: number; w: number; h: number };
 
 export const SOLIDS: Rect[] = [
@@ -1387,6 +1472,18 @@ export const SPOTS: { id: string; name: string; kind: string; x: number; y: numb
   { id: "grind", name: "Grindstone", kind: "grind", x: 190, y: 92, w: 36, h: 28 },
   { id: "gate", name: "Fence gate", kind: "gate", x: 176, y: 148, w: 16, h: 40 },
 ];
+
+/** Wells only. Streams and rain wait for WATER-001. Points come from SPOTS, not new coordinates. */
+export type WaterSource = { id: string; realm: number; x: number; y: number; w: number; h: number };
+
+export const WATER_SOURCES: WaterSource[] = SPOTS.filter((sp) => sp.kind === "well").map((sp) => ({
+  id: sp.id,
+  realm: 0,
+  x: sp.x,
+  y: sp.y,
+  w: sp.w,
+  h: sp.h,
+}));
 
 export const COVERS: { id: string; x: number; y: number; foot: number }[] = [
   { id: "tree-nw", x: 0, y: 0, foot: 400 },
@@ -1706,6 +1803,11 @@ let realmWing: -1 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 
 /** Farm collision stays on the homestead. Each other land has its own ground. */
 export function setRealm(wing: -1 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19): void {
   realmWing = wing;
+}
+
+/** The wing `footBlocked` is using. Pathing reads this so the yard meadow clamp stays on the yard. */
+export function realmNow(): number {
+  return realmWing;
 }
 
 function realmFeet(x: number, y: number): boolean {
@@ -2321,6 +2423,8 @@ function jyotishFeet(x: number, y: number): boolean {
 
 /** Lotus ladder-hole on the Svarga tile, under the pond. */
 export const MANTRA_DOOR = { x: 178, y: 340 } as const;
+/** Stable id of the arch under the pond. The point stays MANTRA_DOOR. */
+export const MANTRA_DOOR_ID = "mantra-door";
 export const MANTRA_ARRIVE = { x: 174, y: 118 } as const;
 export const MANTRA_RETURN = { x: 174, y: 86 } as const;
 export const MANTRA_SOLIDS: Rect[] = [{ x: 160, y: 210, w: 28, h: 18 }];
@@ -2419,6 +2523,58 @@ export function clockLabel(time: number): string {
   return `${hh}:${m.toString().padStart(2, "0")} ${ap}`;
 }
 
+export type HealthCause = "fainted" | "wounded" | "thirst" | "hunger" | "none";
+export type CauseLineId = Exclude<HealthCause, "none"> | "wake" | "home";
+
+/** One table. Parsed so the built bundle keeps each sentence a single time. */
+const CAUSE_LINE_JSON =
+  '{"fainted":"Weak after fainting: eat, drink and rest to recover.","wounded":"Wounded: health falling. Rest and tend your wounds.","thirst":"Parched: health falling. Drink soon.","hunger":"Starving: health falling. Eat soon.","wake":"You wake on the spot, weak.","home":"No water here: heading home to drink."}';
+
+export const CAUSE_LINES: Record<CauseLineId, string> = JSON.parse(CAUSE_LINE_JSON);
+
+export function causeLine(id: CauseLineId): string {
+  return CAUSE_LINES[id];
+}
+
+export type FaintNoteId = "thirst" | "hunger" | "harm" | "fallback";
+
+/** Parsed so each faint sentence exists once in the bundle. */
+const FAINT_LINE_JSON =
+  '{"thirst":"He faints from thirst. Time passes…","hunger":"He faints from hunger. Time passes…","harm":"He faints from his wounds. Time passes…","fallback":"He faints. Time passes…"}';
+
+export const FAINT_LINES: Record<FaintNoteId, string> = JSON.parse(FAINT_LINE_JSON);
+
+/** Overlay sentence for a stored faint note. "hunger and thirst" uses the thirst line. */
+export function faintLine(note: string | null | undefined): string {
+  if (note === "hunger and thirst") return FAINT_LINES.thirst;
+  if (note === "thirst" || note === "hunger" || note === "harm") return FAINT_LINES[note];
+  return FAINT_LINES.fallback;
+}
+
+/** The one line the faint overlay renders. The HUD only maps a note to this. */
+export function faintOverlayLines(note: string | null | undefined): string[] {
+  return [faintLine(note)];
+}
+
+export type ClickFailCode = "unreachable" | "noPath" | "noAction" | "gateClosed";
+
+/** One id and one line per click failure. gateClosed has no trigger: no gate has an open/closed flag (TD-040). TD-036 is say(). */
+const CLICK_FAIL_JSON =
+  '{"unreachable":"Can\'t reach that from here.","noPath":"No path there.","noAction":"Nothing to do there.","gateClosed":"The way is closed."}';
+
+export const CLICK_FAIL_ID: Record<ClickFailCode, string> = {
+  unreachable: "click.fail.unreachable",
+  noPath: "click.fail.noPath",
+  noAction: "click.fail.noAction",
+  gateClosed: "click.fail.gateClosed",
+};
+
+export const CLICK_FAIL_LINE: Record<ClickFailCode, string> = JSON.parse(CLICK_FAIL_JSON);
+
+export function clickFail(code: ClickFailCode): { id: string; line: string } {
+  return { id: CLICK_FAIL_ID[code], line: CLICK_FAIL_LINE[code] };
+}
+
 function make(next: { n: number }, defId: string, qty = 1): Item {
   const d = DEFS[defId];
   next.n += 1;
@@ -2515,6 +2671,9 @@ export function createGame(): GameState {
     action: null,
     pending: null,
     message: "Tomato, cauliflower, and peas are growing on the three beds.",
+    faint: null,
+    exhaust: 0,
+    faintShow: 0,
     summary: false,
     weather: "clear",
     weatherLeft: 28 * (DAY_LEN / 720),
@@ -2538,6 +2697,7 @@ export function createGame(): GameState {
     xiang64: freshXiang64(),
     maid: freshMaid(),
     stable: freshStable(),
+    stablePlace: 2,
     farmRack: freshFarmRack(),
   };
 }

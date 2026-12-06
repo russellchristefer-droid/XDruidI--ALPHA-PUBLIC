@@ -194,8 +194,15 @@
   background: #2a2118cc;
   border: 2px solid #c4a574;
   padding: 2px 8px;
-  font-size: 13px;
+  font-size: 16px;
   text-align: center;
+  line-height: 1.25;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  box-sizing: border-box;
 }
 
 .meter {
@@ -237,6 +244,68 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.faint-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(18, 14, 10, 0.72);
+  color: #f3e6c8;
+  text-align: center;
+  pointer-events: none;
+  font-size: 18px;
+}
+
+.faint-dim p {
+  margin: 0;
+}
+
+.grace-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #c4a574;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.grace-mark {
+  position: relative;
+  width: 16px;
+  height: 12px;
+  flex: none;
+}
+
+.grace-mark::before,
+.grace-mark::after {
+  content: "";
+  position: absolute;
+  border: 2px solid #e2b657;
+  box-sizing: border-box;
+}
+
+.grace-mark::before {
+  left: 0;
+  bottom: 0;
+  width: 9px;
+  height: 6px;
+  border-radius: 0 0 6px 6px;
+  border-top: none;
+}
+
+.grace-mark::after {
+  right: 0;
+  bottom: 0;
+  width: 7px;
+  height: 8px;
+  border-radius: 0 0 4px 4px;
+  border-top: none;
 }
 
 .vital {
@@ -324,12 +393,16 @@
   margin: 0 0 8px;
 }
 
-.land-index span {
+.land-index span,
+.land-index button {
+  font: inherit;
   font-size: 11px;
   line-height: 1.3;
   padding: 2px 6px;
   border: 1px solid #6d5840;
   color: #c4a574;
+  background: transparent;
+  cursor: pointer;
 }
 
 .land-index .here {
@@ -857,7 +930,7 @@
 }
 
 .assay.touch .prompt {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.25;
   width: 100%;
   max-width: 100%;
@@ -867,6 +940,13 @@
   -webkit-box-orient: vertical;
   white-space: normal;
   box-sizing: border-box;
+}
+
+.assay .prompt.notice,
+.assay.touch .prompt.notice {
+  -webkit-line-clamp: unset;
+  display: block;
+  overflow: visible;
 }
 
 .assay.touch .hotbar {

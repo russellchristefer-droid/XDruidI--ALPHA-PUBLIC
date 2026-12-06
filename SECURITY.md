@@ -20,6 +20,10 @@ Say what you tried, what you expected, and what happened. Allow a reasonable tim
 - Sign-in, if the host turns it on, uses a session cookie. Do not paste that cookie into chat or issues.
 - Assets are loaded from the same site as the game. The game runs in a desktop browser on a personal computer. A phone or a tablet is asked to open the address there. A link that a phone tries to open as an application is the wrong kind of link.
 
+## Hosting
+
+The live site is [xdruidi.grok.me](https://xdruidi.grok.me). Cloudflare is the edge in front of that host. The page is not kept in that cache (`no-store`; Cloudflare reports DYNAMIC). This project is not a Cloudflare Worker, Pages app, or tunnel. Do not add one, and do not point a second address at the game. `stun:stun.cloudflare.com` is only a WebRTC address, not the host.
+
 ## Hardening already in the client
 
 - Sprite and sound loads that fail do not freeze the title. The game continues without that one file.
