@@ -160,9 +160,6 @@ function Changelog() {
         </ul>
 
         <h2>2026-10-31</h2>
-        <p>
-          These changes are in the code and waiting for review. They reach xdruidi.grok.me only when the owner publishes.
-        </p>
         <h3>Systems</h3>
         <ul>
           <li>
