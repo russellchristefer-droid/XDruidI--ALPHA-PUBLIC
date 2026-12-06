@@ -1,0 +1,32 @@
+# Druidi survival design — pointer
+
+Canonical: `docs/design/SURV-001_REALM_SURVIVAL.md` (SURV-001, Proposed). Mirror: `ship/drafts/SURV-001.md`. Do not edit here.
+
+
+## Clock tier sims
+
+### 2026-12-05 07:24 ET, clock-tier-simulator run 1 (first run)
+Status: Implemented - unverified. Verifier: Needs & Autonomy Tuner, pending.
+Proposed tier table, every row read from code at 092b219 (hours = 6 + time*16, content.ts:2405-2407; DAY_LEN 960 real s for 6 AM-10 PM, content.ts:2403):
+| Tier | Rule | Source |
+|---|---|---|
+| Night | hour >= 20 (time >= 0.875) | content.ts:2409-2411 |
+| Dawn sky wash | hour < 8 | draw.ts:3009 |
+| Dusk sky wash | 17 <= hour < 20 | draw.ts:3010 |
+| Night sky wash | hour >= 20 | draw.ts:3011 |
+| Bird dawn pace | hour < 9 (0.62) | birdsong.ts:231 |
+| Bird dusk pace | 17 <= hour < 20 (0.8) | birdsong.ts:231 |
+| Night birds | hour >= 20, dove only; storm silences all | birdsong.ts:210-213 |
+| Rooster morning | 6 <= hour < 9, not storm | roostersound.ts:24-26 |
+| Bell toll | mark = floor(floor(hour)/6): strikes at 12:00, 18:00 and on waking | audio.ts:968-980 |
+| Time cap | time <= 0.999 (9:59 PM) | logic.ts:2043 |
+| Wake time | time = 0.05 (6:48 AM), day += 1 | logic.ts:1286-1289 |
+| New game | day 1, time 0.08 (7:16 AM), clock 0 | content.ts createGame |
+Sim (seed 7151, dt 0.05, sim/clock-tier-sim.ts): every tier value triggered; 8:00 AM at t=43.25 s, 9:00 AM t=103.20, noon t=283.20, 5:00 PM t=583.25, 6:00 PM t=643.25, 8:00 PM t=764.10, auto-sleep to day 2 6:48 AM at t=764.20. Multi-day 2880 s: days at t=764.20, 1556.30, 2350.10. Open: DEF-CTS-TIME-PAUSE-001, DEF-CTS-NIGHT-BLINK-001, DEF-CTS-FEEDHOUR-UNIT-001. Note: this file's header points to docs/design/SURV-001_REALM_SURVIVAL.md as canonical; this section was appended in the private clone only.
+
+### Clock tier sim 2026-12-06 (run 2, clock-tier-simulator)
+- Lineage: origin/main 10d2d3287bffa040493caac908f8f9a45c7c839d (2026-12-05 baseline was 092b219, a different lineage; RECON-MAIN-001 replayed the live lineage onto main).
+- Rules re-cited on 10d2d32: DAY_LEN 960 content.ts:2507; hourOf = 6 + time*16 content.ts:2509-2511; isNight hour>=20 content.ts:2513-2515; clockLabel content.ts:2517-2524; new game time 0.08 content.ts:2639; dt clamp 0.05 logic.ts:2268; time advance with 0.999 cap logic.ts:2396; sleepNow -> rollDay(s, 0.05) logic.ts:1354-1355; faint skip rollDay logic.ts:1862; rollDay logic.ts:1880-1884; skyWash draw.ts:2972-2978; rooster morning roostersound.ts:24-26; tollHour audio.ts:968-970. Documented tier table: UNKNOWN (only the proposed table from 2026-12-05 on branch b0b4096).
+- Sim seed 7151, `node --experimental-strip-types sim/clock-tier-sim.ts 7151 960 0.05` exit 0, md5 f7cd8877fafd8227220ce223c2766114 (rerun identical). Transitions: 8 AM 43.25 s, 9 AM 103.20, 12 PM 283.20, 5 PM 583.25, 6 PM 643.25, 8 PM night 763.25, day 2 at 6:48 AM 768.70. All tier values triggered. Multi-day 2880 s exit 0: day changes 768.70, 1566.20, 2362.25.
+- Drift vs 2026-12-05: night onset -0.85 s; day roll +4.50 s; night tier visible 5.45 s (was 0.10 s); day lengths +5.45 / +2.30 s. See DEF-CTS-NIGHTBED-DRIFT-001.
+- Save round-trip (writeSave l.423 / readSaveFrom l.730, in-memory store): time, clock, day equal.
