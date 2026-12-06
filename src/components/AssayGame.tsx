@@ -83,6 +83,7 @@ import {
   commitUse,
   systemNoticeFor,
   type InteractResult,
+  watcherLine,
 } from "@/game/logic";
 import { animSample, wantsQa } from "@/game/player-anim";
 import { archiveMain, applyRecoverPick, hudNotice, pickToast, playEnterBlocked, probeSave, promptClass, readSaveFrom, recoverIsPending, recoverWithChoice, refreshSaveLock, registerSaveFailProbe, saveFailStep, supersedeSave, writeSave, type LoadResult, type SaveFailState, type SaveStore } from "@/game/save";
@@ -1778,6 +1779,9 @@ export function AssayGame() {
                 <span>{placeName(s)}</span>
                 <span>
                   {clockLabel(s.time)} · {skyLabel(s)}
+                </span>
+                <span className="hud-sub" title={watcherLine(s)}>
+                  {watcherLine(s)}
                 </span>
                 <span className="hud-sub">
                   {s.cast

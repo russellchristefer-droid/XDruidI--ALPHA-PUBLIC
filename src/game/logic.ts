@@ -557,6 +557,17 @@ export function watcherLine(s: GameState): string {
   if (totalMass(s) >= MASS_RUN) return "Burden limit. You cannot run.";
   const dry = s.plots.find((p) => p.kind === "bed" && p.stage > 0 && p.stage < 5 && !p.watered);
   if (dry) return `${dry.name} wants water.`;
+  if (s.auto === false) return "Autonomy off. He waits for you.";
+  if (s.cross) return `Crossing to ${s.cross.name}.`;
+  const errand = s.life?.errand;
+  if (errand === "drink") return "Thirst is high. He is going for water.";
+  if (errand === "wash") return "He is grimy. He is going to the pond.";
+  if (errand === "rest") return isNight(s.time) ? "It is night. He is going to the house." : "He is worn out. He is going to the fire.";
+  if (errand === "svarga" || s.life?.chore === "svarga") return "He walks toward Svarga.";
+  if (errand === "eat") return "He is hungry. He is looking for food.";
+  if (errand === "look") return "He is looking over the yard.";
+  if (s.life?.chore === "magic" || s.cast) return "He is practicing.";
+  if ((s.wing ?? 0) === 2) return "He is training in the Skill Grove.";
   return "The yard is quiet.";
 }
 
@@ -2315,6 +2326,7 @@ export function step(s: GameState, dt: number, input: Input) {
         s.pending = null;
         sayResult(s, interact(s, p.px, p.py));
       }
+      s.uiEvent = { ...s.uiEvent, save: true };
     }
   } else {
     let mx = input.mx;
