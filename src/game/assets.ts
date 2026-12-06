@@ -118,6 +118,7 @@ const URLS: Record<string, string> = {
   landTilled: art("/game/land/tilled.png"),
   landWater: art("/game/land/water.png"),
   svarga: art("/game/land/svarga.png"),
+  courtTiles: art("/game/land/court-tiles.png"),
   naraka: art("/game/land/naraka.png"),
   grove: art("/game/land/grove.png"),
   portalSvarga: art("/game/portal/svarga.png"),
@@ -162,7 +163,7 @@ const URLS: Record<string, string> = {
 
 export const ASSET_GROUPS: { id: string; label: string; keys: string[] }[] = [
   { id: "world", label: "World", keys: ["yard", "meadow", "path", "occlude", "house", "rocks", "meadowDress"] },
-  { id: "land", label: "Land", keys: ["landGrass", "landSoil", "landTilled", "landWater", "farmExtend", "svarga", "naraka", "grove", "portalSvarga", "portalNaraka", "heavenIsle", "hellIsle", "vimana", "space"] },
+  { id: "land", label: "Land", keys: ["landGrass", "landSoil", "landTilled", "landWater", "farmExtend", "svarga", "courtTiles", "naraka", "grove", "portalSvarga", "portalNaraka", "heavenIsle", "hellIsle", "vimana", "space"] },
   { id: "angels", label: "Angels", keys: ["seraphimIdle", "seraphimWalk", "seraphimFly", "seraphimAttack", "archangelFly", "archangelAttack", "cherubFly", "cherubShoot", "cherubArrow"] },
   { id: "demons", label: "Demons", keys: ["demonMage"] },
   {
@@ -274,6 +275,7 @@ const NEXT = [
   "stableIdle",
   "stableWalk",
   "svarga",
+  "courtTiles",
   "naraka",
   "fireball",
   "nova",

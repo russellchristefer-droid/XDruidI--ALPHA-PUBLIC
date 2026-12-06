@@ -1,75 +1,100 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createGame } from "./content.ts";
-import { loadSave, writeSave, type SaveStore } from "./save.ts";
-import { ensureCreatureMemory } from "./content.ts";
+import { createGame, ensureCreatureMemory, SAVE_KEY } from "./content.ts";
+import { checksum, encodeState, readSaveFrom, writeSave, QUARANTINE, QUARANTINE_INDEX, type SaveStore } from "./save.ts";
+
+// Main-line MEMORY-001 save tests, ported to the live save system (owner ruling 2026-12-05 9:02 PM ET:
+// rebuild main on the live game's code). Live behaviour is asserted where main and live differ.
 
 function memoryStore(): SaveStore & { bag: Map<string, string> } {
   const bag = new Map<string, string>();
-  return { bag, get: (k) => bag.get(k) ?? null, set: (k, v) => void bag.set(k, v), del: (k) => void bag.delete(k) };
+  return {
+    bag,
+    get: (k) => bag.get(k) ?? null,
+    set: (k, v) => void bag.set(k, v),
+    del: (k) => void bag.delete(k),
+    keys: () => [...bag.keys()],
+  };
 }
 
-/** Representative historical save: version 1 envelope, minimal fields, no CreatureMemory. */
+function freshSession() {
+  readSaveFrom(memoryStore()); // clear any recovery lock left by an earlier test (module session state)
+}
+
+/** A real v1 envelope written before MEMORY-001: no creature memory, valid checksum. */
 function historicalBaselineSave(): string {
   const s = createGame();
-  // Strip optional memory to simulate pre-MEMORY-001 save
-  for (const a of s.animals) delete (a as any).memory;
-  if (s.cat) delete (s.cat as any).memory;
-  // Ensure other optionals present or absent as in early alpha
-  delete (s as any).farmRack;
-  return JSON.stringify({
-    version: 1,
-    sum: "placeholder", // will be recomputed or bypassed in test via direct state
-    state: s,
-  });
+  for (const a of s.animals) delete (a as { memory?: unknown }).memory;
+  if (s.cat) delete (s.cat as { memory?: unknown }).memory;
+  const body = JSON.stringify(s);
+  return JSON.stringify({ version: 1, sum: checksum(body), state: s });
 }
 
-test("historical v1 baseline (pre-memory) loads losslessly and gains defaults", () => {
+test("historical v1 baseline (pre-memory) loads losslessly through the live loader and gains defaults", () => {
+  freshSession();
   const store = memoryStore();
   const raw = historicalBaselineSave();
-  // Force a valid checksum by re-encoding after strip, but for harness we inject state directly via decode path simulation
-  const state = JSON.parse(raw).state;
-  // Manually accept and finishLoad equivalent
-  ensureCreatureMemory(state);
-  assert.ok(state.animals.every((a: any) => a.memory && typeof a.memory.bond === "number"));
-  assert.ok(state.cat?.memory);
-  assert.equal(state.version, 1);
-  assert.equal(state.pack.length, 28);
-  // Lossless: original day, purse, etc. preserved
-  assert.equal(typeof state.day, "number");
-  assert.equal(typeof state.purse, "number");
+  const before = JSON.parse(raw).state;
+  store.set(SAVE_KEY, raw);
+  const r = readSaveFrom(store);
+  assert.equal(r.source, "main");
+  assert.equal(r.recovered, false);
+  assert.equal(r.state.version, 1);
+  assert.equal(r.state.pack.length, 28);
+  assert.equal(r.state.day, before.day);
+  assert.equal(r.state.purse, before.purse);
+  assert.deepEqual(r.state.pack, before.pack);
+  assert.ok(r.state.animals.every((a) => a.memory && typeof a.memory.bond === "number"));
+  assert.ok(r.state.cat?.memory);
+  // The load does not rewrite or quarantine the stored copy.
+  assert.equal(store.get(SAVE_KEY), raw);
+  assert.equal([...store.bag.keys()].some((k) => k.startsWith(QUARANTINE)), false);
 });
 
-test("current save round-trips through encode/decode and remains reversible", () => {
+test("ensureCreatureMemory is additive and idempotent", () => {
+  const s = createGame();
+  s.animals[0].memory = { bond: 55, interactions: 9, lastClock: 3, closeApproach: 20, toolReaction: "wary", moodEcho: 0.4 };
+  ensureCreatureMemory(s);
+  ensureCreatureMemory(s);
+  assert.equal(s.animals[0].memory?.bond, 55);
+  assert.equal(s.animals[0].memory?.toolReaction, "wary");
+});
+
+test("current save round-trips through encode/decode and keeps creature memory", () => {
+  freshSession();
   const store = memoryStore();
   const original = createGame();
   original.day = 42;
   original.purse = 100;
-  writeSave(store, original);
-  const loaded = loadSave(store).state!;
-  assert.equal(loaded.day, 42);
-  assert.equal(loaded.purse, 100);
-  assert.equal(loaded.version, 1);
-  // Memory present
-  assert.ok(loaded.animals[0]?.memory);
+  assert.equal(writeSave(store, original).ok, true);
+  const r = readSaveFrom(store);
+  assert.equal(r.source, "main");
+  assert.equal(r.state.day, 42);
+  assert.equal(r.state.purse, 100);
+  assert.equal(r.state.version, 1);
+  assert.ok(r.state.animals[0]?.memory);
+  assert.equal(encodeState(r.state).length > 0, true);
 });
 
-test("backup rotation is restorable and checksummed", () => {
+test("backup rotation is restorable and checksummed (live: player picks, bad main kept aside)", () => {
+  freshSession();
   const store = memoryStore();
   for (let d = 1; d <= 3; d++) {
     const s = createGame();
     s.day = d;
-    writeSave(store, s);
+    assert.equal(writeSave(store, s).ok, true);
   }
-  // Corrupt main, recover from bak1
-  const mainRaw = store.bag.get("assay-homestead-v2")!;
-  const env = JSON.parse(mainRaw);
-  env.state.day = 999;
-  store.bag.set("assay-homestead-v2", JSON.stringify(env));
-  const r = loadSave(store);
-  assert.equal(r.status, "recovered");
-  assert.equal(r.state?.day, 2); // previous
-  // Checksum verified implicitly by successful load
+  const env = JSON.parse(store.bag.get(SAVE_KEY)!);
+  env.state.day = 999; // checksum no longer matches
+  const bad = JSON.stringify(env);
+  store.bag.set(SAVE_KEY, bad);
+  const r = readSaveFrom(store);
+  assert.equal(r.recovered, true);
+  assert.equal(r.source, "bak1");
+  assert.equal(r.state.day, 2);
+  assert.equal(r.pending, true);
+  assert.equal(store.bag.get(SAVE_KEY), bad, "the bad main copy is not deleted");
+  const kept = [...store.bag.entries()].filter(([k]) => k.startsWith(`${QUARANTINE}-`) && k !== QUARANTINE_INDEX).map(([, v]) => v);
+  assert.ok(kept.includes(bad));
+  freshSession();
 });
-
-// Additional representative loads can be added as more historical fixtures are captured.

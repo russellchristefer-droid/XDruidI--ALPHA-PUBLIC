@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getStoredEvents, clearStoredEvents, setTelemetryOptIn, isTelemetryOptedIn, type TelemetryEvent } from "@/game/telemetry";
+import { DEVICE_ONLY_NOTE, getStoredEvents, clearStoredEvents, setTelemetryOptIn, isTelemetryOptedIn, type TelemetryEvent } from "@/game/telemetry";
 
 export function TelemetryDashboard() {
   const [events, setEvents] = useState<TelemetryEvent[]>([]);
@@ -22,7 +22,8 @@ export function TelemetryDashboard() {
   return (
     <div style={{ padding: 16, fontFamily: "system-ui", maxWidth: 800, margin: "0 auto", color: "#e8dcc8", background: "#1a1612" }}>
       <h1>XDruid Telemetry Dashboard (local)</h1>
-      <p>Opt-in only. No personal data. Events stay in this browser unless the optional endpoint is configured.</p>
+      <p>{DEVICE_ONLY_NOTE}</p>
+      <p>Opt-in only. In this build nothing is sent from your device: events are kept in this browser only, whether or not the box below is ticked.</p>
       <label>
         <input
           type="checkbox"

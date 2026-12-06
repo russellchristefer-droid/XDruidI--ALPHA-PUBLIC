@@ -2,7 +2,8 @@ import { ARMOUR_DOOR, ARMOUR_PLOTS, ARMOUR_RETURN, CHAR_FOOT_Y, CHAR_H, CHAR_W, 
 import { devSpriteLayers } from "./dev-sprites.ts";
 import type { Sheets } from "./assets.ts";
 import { birdGlow } from "./birdsong.ts";
-import { TOOL_ANIM, findItem, ringFoes } from "./logic.ts";
+import { findItem, playerAnimInput, ringFoes } from "./logic.ts";
+import { describeClip, playerPivotX, visibleFrame } from "./player-anim.ts";
 import { drawEastGate } from "./paint/eastGate.ts";
 import { drawWestGate } from "./paint/westGate.ts";
 import { drawMosaicFloors } from "./paint/mosaicFloor.ts";
@@ -50,46 +51,10 @@ function blit(
   ctx.restore();
 }
 
-function heldTool(s: GameState): string | null {
-  const it = findItem(s, s.activeId);
-  const tool = it ? defOf(it).tool : null;
-  if (tool === "water") return "water";
-  if (tool === "shovel") return "shovel";
-  if (tool === "scythe") return "scythe";
-  if (tool === "axe") return "axe";
-  if (tool === "hammer") return "hammer";
-  return null;
-}
-
 function charPose(s: GameState): { sheet: string; frames: number; col: number } {
-  const act = s.action;
-  if (act) {
-    const spec = TOOL_ANIM[act.kind];
-    if (spec) {
-      const col = Math.min(spec.frames - 1, Math.floor((act.elapsed / Math.max(0.05, act.dur)) * spec.frames));
-      return { sheet: spec.sheet, frames: spec.frames, col };
-    }
-    return { sheet: "handsidle", frames: 2, col: Math.floor(s.clock * 6) % 2 };
-  }
-  if (s.cast && s.cast.t >= 0 && s.cast.t <= 0.46) {
-    if (s.speed > 1) return { sheet: "handsUpWalk", frames: 8, col: Math.floor(s.clock * 10) % 8 };
-    return { sheet: "handsUpIdle", frames: 2, col: Math.floor(s.clock * 1.6) % 2 };
-  }
-  const hands = !!s.body.hands;
-  if (s.speed > 1) {
-    return {
-      sheet: hands ? "handswalk" : "walk",
-      frames: 8,
-      col: Math.floor(s.clock * 10) % 8,
-    };
-  }
-  const held = heldTool(s);
-  if (held && !hands) return { sheet: held, frames: 1, col: 0 };
-  return {
-    sheet: hands ? "handsidle" : "idle",
-    frames: 2,
-    col: Math.floor(s.clock * 1.6) % 2,
-  };
+  const input = playerAnimInput(s);
+  const pose = describeClip(input);
+  return { sheet: pose.sheet, frames: pose.frames, col: visibleFrame(input) };
 }
 
 function drawFlower(ctx: CanvasRenderingContext2D, img: HTMLImageElement, f: GameState["flowers"][number], clock: number): void {
@@ -141,7 +106,7 @@ function paintPlayer(ctx: CanvasRenderingContext2D, sheets: Sheets, s: GameState
   const sheet = picked && picked.width > 0 ? picked : sheets[pose.sheet];
   if (!sheet) return;
   const { row, flip } = rowOf(s.dir);
-  const footX = row === 1 ? 37 : 35;
+  const footX = playerPivotX(s.dir);
   ctx.save();
   if (s.downed) ctx.translate(0, 4);
   const court = key.startsWith("court");
@@ -5263,42 +5228,109 @@ function ensureJyotish(): HTMLCanvasElement | null {
 }
 
 let mantraPlate: HTMLCanvasElement | null = null;
+let mantraBakeQueued = false;
+/** Total cost of the one off-hot-path bake. Cap is 50 ms (AC9). */
+let mantraBakeMs = 0;
 
-function ensureMantra(): HTMLCanvasElement | null {
+/**
+ * Wing 18 plate. Measured on court-tiles.png at full 347px (corner crops, 5px ruler):
+ * top corner scrolls end at y65, so Bt=66; bottom scrolls begin at y228 (Bb).
+ * Clean band is y66–227 inclusive (162 rows). Autocorrelation bottomed at lag 23,
+ * and 162 % 23 = 1, so 23 is not a cell boundary here. The lower floor uses all 162.
+ */
+function ensureMantra(sheets?: Sheets): HTMLCanvasElement | null {
   if (mantraPlate) return mantraPlate;
   if (typeof document === "undefined") return null;
+  const tiles = sheets?.courtTiles;
+  const svarga = sheets?.svarga;
+  if (!tiles || tiles.naturalWidth === 0 || !svarga || svarga.naturalWidth === 0) return null;
+  const t0 = typeof performance !== "undefined" ? performance.now() : 0;
   const canvas = document.createElement("canvas");
   canvas.width = WORLD_W;
   canvas.height = 528;
   const g = canvas.getContext("2d");
   if (!g) return null;
   g.imageSmoothingEnabled = false;
-  g.fillStyle = "#1c1014";
-  g.fillRect(0, 0, WORLD_W, 528);
-  for (let y = 36; y < 504; y++) {
-    for (let x = 16; x < 332; x++) {
-      const tx = Math.floor(x / 8);
-      const ty = Math.floor(y / 4);
-      const lx = x % 8;
-      const ly = y % 4;
-      let color = (tx + ty) % 2 === 0 ? "#3a2830" : "#2a1c24";
-      if (ly === 0 && lx > 0 && lx < 3) color = "#5a3844";
-      if (ly === 3 && lx >= 5) color = "#1a1014";
-      if (Math.abs(x - 174) < 22 && Math.abs(y - 220) < 10) color = ly === 0 ? "#f0a0b8" : "#c06080";
-      g.fillStyle = color;
-      g.fillRect(x, y, 1, 1);
-    }
-  }
+  // Pool underside. src (0,260,347,40) → dest (0,0,347,40), rows 0–39.
+  g.drawImage(svarga, 0, 260, WORLD_W, 40, 0, 0, WORLD_W, 40);
+  // Mosaic once. src (0,0,347,296) → dest (0,40,347,296), rows 40–335.
+  g.drawImage(tiles, 0, 0, WORLD_W, 296, 0, 40, WORLD_W, 296);
+  // Lower hall, the whole clean band, then its first 30 rows. Seam at y498 joins src 227 → src 66.
+  g.drawImage(tiles, 0, 66, WORLD_W, 162, 0, 336, WORLD_W, 162);
+  g.drawImage(tiles, 0, 66, WORLD_W, 30, 0, 498, WORLD_W, 30);
+  // Side margins, drawn over the floor edges. Same source column, stacked with no vertical gap.
+  g.drawImage(svarga, 0, 180, 16, 160, 0, 40, 16, 160);
+  g.drawImage(svarga, 0, 180, 16, 160, 0, 200, 16, 160);
+  g.drawImage(svarga, 0, 180, 16, 168, 0, 360, 16, 168);
+  g.drawImage(svarga, 331, 180, 16, 160, WORLD_W - 16, 40, 16, 160);
+  g.drawImage(svarga, 331, 180, 16, 160, WORLD_W - 16, 200, 16, 160);
+  g.drawImage(svarga, 331, 180, 16, 168, WORLD_W - 16, 360, 16, 168);
+  paintMantraFurnishing(g);
+  mantraPlate = canvas;
+  mantraBakeMs = (typeof performance !== "undefined" ? performance.now() : 0) - t0;
+  return canvas;
+}
+
+/** Bake cost in ms, 0 until the idle pre-bake (or the entry fallback) has finished. */
+export function mantraPlateBakeMs(): number {
+  return mantraBakeMs;
+}
+
+/** Stone slab and metal bell. Same footprints as the old checker marks. No new solids. */
+function paintMantraFurnishing(g: CanvasRenderingContext2D) {
+  // Coloured shadows, flat steps, directly under the slab. Lapis then vermilion.
+  g.fillStyle = "#243e78";
+  g.fillRect(152, 230, 44, 3);
+  g.fillStyle = "#8c2f2a";
+  g.fillRect(156, 233, 36, 2);
+  // Slab: x152 y210, 44×20 (the old pink mark at 174±22, 220±10).
+  g.fillStyle = "#a88848";
+  g.fillRect(152, 228, 44, 2);
+  g.fillStyle = "#e6d2a4";
+  g.fillRect(152, 210, 44, 18);
+  g.fillStyle = "#fff6d0";
+  g.fillRect(154, 212, 40, 3);
+  g.fillStyle = "#8a6230";
+  g.fillRect(152, 224, 44, 4);
   for (const bell of MANTRA_SOLIDS) {
-    g.fillStyle = "#6a4030";
+    g.fillStyle = "#5c3d18";
     g.fillRect(bell.x, bell.y + 8, bell.w, bell.h - 8);
     g.fillStyle = "#e2b657";
-    g.fillRect(bell.x + bell.w / 2 - 3, bell.y, 6, 10);
+    g.fillRect(bell.x + 2, bell.y + 8, bell.w - 4, bell.h - 10);
     g.fillStyle = "#fff6d0";
+    g.fillRect(bell.x + bell.w / 2 - 3, bell.y, 6, 10);
+    g.fillStyle = "#fffef4";
     g.fillRect(bell.x + bell.w / 2 - 1, bell.y, 2, 4);
+    g.fillStyle = "#8a6230";
+    g.fillRect(bell.x, bell.y + bell.h - 2, bell.w, 2);
   }
-  mantraPlate = canvas;
-  return canvas;
+}
+
+/** After the yard is on screen. Idle, so the first farm frame is not waiting on it. */
+function scheduleMantraBake(sheets: Sheets) {
+  if (mantraPlate || mantraBakeQueued) return;
+  const tiles = sheets.courtTiles;
+  const svarga = sheets.svarga;
+  if (!tiles || tiles.naturalWidth === 0 || !svarga || svarga.naturalWidth === 0) return;
+  mantraBakeQueued = true;
+  const run = () => {
+    mantraBakeQueued = false;
+    ensureMantra(sheets);
+  };
+  if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout: 800 });
+  else setTimeout(run, 32);
+}
+
+/** Breath on the pool band only. A few pixels, clock-driven, not stored. */
+function paintPoolBreath(ctx: CanvasRenderingContext2D, clock: number) {
+  for (let i = 0; i < 10; i++) {
+    const n = Math.imul(i + 3, 1103515245) >>> 0;
+    if (((Math.floor(clock * 2) + i) & 3) > 1) continue;
+    const x = (n + Math.floor(clock * 5)) % WORLD_W;
+    const y = (n >>> 8) % 36;
+    ctx.fillStyle = i % 2 === 0 ? "#f7fffd" : "#d7efe8";
+    ctx.fillRect(x, y, 1, 1);
+  }
 }
 
 export function drawWorld(
@@ -5528,8 +5560,9 @@ export function drawWorld(
     return;
   }
   if (wing === 18) {
-    const hall = ensureMantra();
+    const hall = ensureMantra(sheets);
     if (hall) ctx.drawImage(hall, 0, 0);
+    paintPoolBreath(ctx, s.clock);
     paintDnaHole(ctx, MANTRA_RETURN.x, MANTRA_RETURN.y, s.clock, "lotus");
     if (sheets.idle) {
       drawCastRite(ctx, sheets, s);
@@ -5579,6 +5612,7 @@ export function drawWorld(
   const plate = farmPlate(sheets, farmSeed(s));
   if (plate) ctx.drawImage(plate, 0, 0);
   else if (yard && yard.naturalWidth > 0) ctx.drawImage(yard, 0, 0, WORLD_W, PLATE, 0, 0, WORLD_W, PLATE);
+  scheduleMantraBake(sheets);
   drawMosaicFloors(ctx, s.clock, s.wet, yard, sheets.svarga, sheets.naraka);
   paintDnaHole(ctx, DESCENT_DOOR.x, DESCENT_DOOR.y, s.clock);
   paintDnaHole(ctx, TECH_DOOR.x, TECH_DOOR.y, s.clock, "blue");
