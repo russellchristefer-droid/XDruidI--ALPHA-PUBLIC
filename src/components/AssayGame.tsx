@@ -75,7 +75,7 @@ import {
   withdraw,
   releaseGoat,
   dispatch,
-  consumeIntentSave,
+  takeFrameSave,
   playerAnimInput,
   healthCause,
   mapViewRealm,
@@ -924,15 +924,13 @@ export function AssayGame() {
           }
           if (screenRef.current === "play" && s && !recoverIsPending()) {
             try {
-              const day = s.day;
               step(s, dt, {
                 mx,
                 my,
                 run,
                 frozen: panelRef.current !== null,
               });
-              if (s.day !== day) persist(s);
-              if (consumeIntentSave()) persist(s);
+              const saveDue = takeFrameSave(s);
               setWind(heavyWind(s.time, s.day));
               syncSky(s.weather, s.bolts);
               tollHour(s.time);
@@ -942,6 +940,7 @@ export function AssayGame() {
                 s.uiEvent = undefined;
                 api.current.apply(ev);
               }
+              if (saveDue) persist(s);
               const tool = findItem(s, s.activeId);
               drawWorld(ctx, s, sheets, hoverRef.current, !!tool && defOf(tool).tool === "shovel");
             } catch (err) {

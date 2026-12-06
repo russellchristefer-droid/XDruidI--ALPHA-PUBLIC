@@ -2213,6 +2213,22 @@ export function consumeIntentSave(): boolean {
   return due;
 }
 
+/**
+ * The one end-of-frame save consumer: true at most once per frame however many sources asked (the flag, or a
+ * uiEvent that still carries save from a result). Takes the save bit off the uiEvent so the hand-off does not save
+ * again; the rest of the event (msg, panel, summary) still goes to the screen. A double save rotated the backups
+ * twice and left .bak1 equal to the main copy (QA F-1).
+ */
+export function takeFrameSave(s: GameState): boolean {
+  let due = consumeIntentSave();
+  if (s.uiEvent?.save) {
+    const { save: _save, ...rest } = s.uiEvent;
+    s.uiEvent = rest;
+    due = true;
+  }
+  return due;
+}
+
 export function playerAnimInput(s: GameState): AnimInput {
   const it = findItem(s, s.activeId);
   const tool = it ? defOf(it).tool : null;
@@ -2236,7 +2252,17 @@ function closeStep(s: GameState, dt: number) {
   }
 }
 
+/**
+ * One frame of simulation. Every save the frame needs (an intent, a finished timed action, a day roll) ends up in the
+ * one out-of-state flag; the frame loop takes it once via takeFrameSave() (DEF-T16-DOUBLE-ROTATE-001).
+ */
 export function step(s: GameState, dt: number, input: Input) {
+  const day = s.day;
+  stepFrame(s, dt, input);
+  if (s.day !== day) intentNeedsSave = true;
+}
+
+function stepFrame(s: GameState, dt: number, input: Input) {
   noteClickRealm(s);
   drainIntents(s);
   const stepDt = Math.min(0.05, Math.max(0, dt));

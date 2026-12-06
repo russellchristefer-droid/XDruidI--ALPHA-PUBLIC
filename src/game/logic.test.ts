@@ -40,6 +40,7 @@ import {
 } from "./logic.ts";
 import { itemMass as massOf } from "./content.ts";
 import { dispatch, consumeIntentSave } from "./logic.ts";
+import { takeFrameSave } from "./logic.ts";
 import { BAK1, BAK2, LANDMARK, QUARANTINE, QUARANTINE_INDEX, MIGRATIONS, archiveMain, checksum, encodeState, migrateChain, playEnterBlocked, preferNotice, probeSave, readSaveFrom, refreshSaveLock, savesLocked, supersedeSave, takeLoadNotice, writeSave, applyRecoverPick, listValidBackups, recoverWithChoice, recoverIsPending, saveLoad, saveFailText, saveCueText, saveFailStep, pickToast, hudNotice, promptClass, registerSaveFailProbe, saveFailingProbe, type Migration, type SaveStore, type SaveFailState } from "./save.ts";
 import { SAVE_KEY, STABLE_HOME, loc } from "./content.ts";
 
@@ -3502,6 +3503,73 @@ test("a completed fill at the well writes its message", () => {
   assert.equal(can.water, DEFS.can.waterMax);
 });
 
+// DEF-T16-DOUBLE-ROTATE-001 (QA F-1). One frame, exactly as the frame loop runs it (AssayGame.tsx): step, the one
+// end-of-frame save consumer, then the uiEvent hand-off, whose apply() also saves when the event still carries save.
+function saveFrame(s: ReturnType<typeof createGame>, store: SaveStore): number {
+  let saves = 0;
+  step(s, 0.05, idle);
+  if (takeFrameSave(s)) {
+    writeSave(store, s);
+    saves++;
+  }
+  if (s.uiEvent) {
+    const ev = s.uiEvent;
+    s.uiEvent = undefined;
+    if (ev.save) {
+      writeSave(store, s);
+      saves++;
+    }
+  }
+  return saves;
+}
 
+function wellYard() {
+  const s = stillYard();
+  s.x = 160;
+  s.y = 82;
+  s.life.thirst = 85;
+  s.life.hunger = 0;
+  s.stamina = 40;
+  handCan(s, 0);
+  return s;
+}
 
+test("F-1 a timed action and a queued use finishing in one frame save once and keep the oldest backup", () => {
+  const store = memoryStore();
+  const s = wellYard();
+  consumeIntentSave();
+  writeSave(store, s);
+  const seeded = store.get(SAVE_KEY);
+  const first = commitUse(s, wellX, wellY);
+  assert.equal(s.action?.kind, "fill");
+  assert.equal(first.save, true);
+  writeSave(store, s);
+  assert.equal(commitUse(s, wellX, wellY).msg, "Next action queued.");
+  let finishSaves = -1;
+  for (let i = 0; i < 200 && finishSaves < 0; i++) {
+    const n = saveFrame(s, store);
+    if (!s.action) finishSaves = n;
+    else assert.equal(n, 0, `frame ${i} saved mid-action`);
+  }
+  assert.equal(s.message, "He drinks at the well.");
+  assert.equal(finishSaves, 1);
+  assert.notEqual(store.get(BAK1), store.get(SAVE_KEY));
+  assert.equal(store.get(BAK2), seeded);
+});
 
+test("F-1 a single timed action still saves exactly once, and an idle frame does not save", () => {
+  const store = memoryStore();
+  const s = wellYard();
+  consumeIntentSave();
+  commitUse(s, wellX, wellY);
+  assert.equal(s.action?.kind, "fill");
+  let total = 0;
+  let frames = 0;
+  while (s.action && frames < 200) {
+    total += saveFrame(s, store);
+    frames++;
+  }
+  assert.equal(s.action, null);
+  assert.equal(total, 1);
+  assert.equal(saveFrame(s, store), 0);
+});
