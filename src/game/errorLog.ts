@@ -1,7 +1,8 @@
 /** Structured error log for XDruid I.
  * Captures stack, safe game-state snapshot, reproduction context.
- * Every logged error automatically files a defect via telemetry.
- * No personal data.
+ * Local only: records hold the page path (no query, hash or origin) and no user-agent.
+ * Legacy records that carry a user-agent or a full URL are sanitized on read and on the next write.
+ * PRIV-001: nothing here leaves the device (telemetry sending is disabled in this build).
  */
 import { track } from "./telemetry.ts";
 import { captureToSentry } from "../lib/sentry/index.ts";
@@ -19,12 +20,41 @@ export type ErrorRecord = {
   stack?: string;
   stateSnapshot?: StateSnapshot;
   context: string;
-  userAgent?: string;
-  url?: string;
+  /** location.pathname only. */
+  path?: string;
 };
 
 const LOG_KEY = "xdruid-error-log";
 const MAX = 50;
+
+/** Path only: drop origin, query and hash from a URL or path (legacy `url` values were full hrefs). */
+function pathOnly(v: unknown): string | undefined {
+  if (typeof v !== "string" || !v) return undefined;
+  try {
+    return new URL(v, "http://local.invalid").pathname;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Remove userAgent and the full url from a stored record, keeping everything else. */
+function sanitizeRecord(r: unknown): { rec: ErrorRecord; changed: boolean } {
+  if (!r || typeof r !== "object") return { rec: r as ErrorRecord, changed: false };
+  const { userAgent, url, ...rest } = r as ErrorRecord & { userAgent?: unknown; url?: unknown };
+  if (userAgent === undefined && url === undefined) return { rec: rest as ErrorRecord, changed: false };
+  const path = rest.path ?? pathOnly(url);
+  return { rec: (path === undefined ? rest : { ...rest, path }) as ErrorRecord, changed: true };
+}
+
+function sanitizeAll(list: unknown[]): { recs: ErrorRecord[]; changed: boolean } {
+  let changed = false;
+  const recs = list.map((r) => {
+    const x = sanitizeRecord(r);
+    if (x.changed) changed = true;
+    return x.rec;
+  });
+  return { recs, changed };
+}
 
 function safeSnapshot(s: GameState | null | undefined): StateSnapshot | undefined {
   if (!s) return undefined;
@@ -50,11 +80,10 @@ export function logError(err: unknown, context: string, state?: GameState | null
     stack: err instanceof Error ? err.stack : undefined,
     stateSnapshot: safeSnapshot(state),
     context,
-    userAgent: typeof navigator !== "undefined" ? navigator.userAgent : undefined,
-    url: typeof location !== "undefined" ? location.href : undefined,
+    path: typeof location !== "undefined" ? location.pathname : undefined,
   };
   try {
-    const existing = JSON.parse(localStorage.getItem(LOG_KEY) || "[]") as ErrorRecord[];
+    const existing = sanitizeAll(JSON.parse(localStorage.getItem(LOG_KEY) || "[]") as unknown[]).recs;
     const next = [...existing, rec].slice(-MAX);
     localStorage.setItem(LOG_KEY, JSON.stringify(next));
   } catch {
@@ -73,7 +102,15 @@ export function logError(err: unknown, context: string, state?: GameState | null
 
 export function getErrorLog(): ErrorRecord[] {
   try {
-    return JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
+    const { recs, changed } = sanitizeAll(JSON.parse(localStorage.getItem(LOG_KEY) || "[]") as unknown[]);
+    if (changed) {
+      try {
+        localStorage.setItem(LOG_KEY, JSON.stringify(recs));
+      } catch {
+        /* quota: the sanitized copy is still returned */
+      }
+    }
+    return recs;
   } catch {
     return [];
   }

@@ -90,6 +90,7 @@ import { animSample, wantsQa } from "@/game/player-anim";
 import { archiveMain, applyRecoverPick, hudNotice, pickToast, playEnterBlocked, probeSave, promptClass, readSaveFrom, recoverIsPending, recoverWithChoice, refreshSaveLock, registerSaveFailProbe, saveFailStep, supersedeSave, writeSave, type LoadResult, type SaveFailState, type SaveStore } from "@/game/save";
 import { MapEditor, builderDevAllowed } from "@/components/MapEditor";
 import { loadDevSprites, snapSprite, devSpriteBook, placeBounds, setSpriteGhost, setSpritePick, spriteIndexAt, fitScale, SCALES, type SpriteBook, type SpritePlace } from "@/game/dev-sprites";
+import { DEVICE_ONLY_NOTE } from "@/game/telemetry";
 import { liftDevSprite, pinDevAsset, replaceDevPlaced, saveDevSprite } from "@/game/dev-sprite-api";
 import { assetFile } from "@/game/assets";
 import { copyText } from "@/game/copy-text";
@@ -2158,6 +2159,7 @@ export function AssayGame() {
               </button>
               <SoundControls />
             </div>
+            <p style={{ fontSize: 12, opacity: 0.7, marginBottom: 0 }}>{DEVICE_ONLY_NOTE}</p>
               </>
             )}
           </div>

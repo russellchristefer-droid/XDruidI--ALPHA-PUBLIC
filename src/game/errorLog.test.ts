@@ -48,3 +48,57 @@ test("every logged error files a defect record", () => {
   assert.equal(log[0].context, "context");
   assert.match(log[0].message, /boom/);
 });
+
+// PRIV-001: device-only error log.
+test("records carry the pathname only and no user-agent", () => {
+  (globalThis as { location?: unknown }).location = {
+    href: "https://xdruidi.grok.me/play/yard?token=abc&x=1#frag",
+    pathname: "/play/yard",
+    search: "?token=abc&x=1",
+    hash: "#frag",
+    origin: "https://xdruidi.grok.me",
+  };
+  clearErrorLog();
+  const rec = logError(new Error("priv"), "priv-unit");
+  assert.equal(rec.path, "/play/yard");
+  const raw = store["xdruid-error-log"];
+  assert.ok(!/userAgent|"url"|token=abc|#frag|xdruidi\.grok\.me/.test(raw), raw);
+  assert.ok(!raw.includes(String(navigator.userAgent)));
+  const stored = getErrorLog()[0] as Record<string, unknown>;
+  assert.equal("userAgent" in stored, false);
+  assert.equal("url" in stored, false);
+  assert.equal(stored.path, "/play/yard");
+});
+
+test("legacy records are sanitized on read and on the next write, none are dropped", () => {
+  const legacy = [
+    { t: 1, message: "old-a", context: "c1", userAgent: "Mozilla/5.0 Legacy", url: "https://xdruidi.grok.me/a/b?q=1#h" },
+    { t: 2, message: "old-b", context: "c2", stack: "Error: x\n at f", userAgent: "UA2" },
+    { t: 3, message: "old-c", context: "c3", url: "not a url \u0000" },
+    { t: 4, message: "clean", context: "c4", path: "/ok" },
+  ];
+  store["xdruid-error-log"] = JSON.stringify(legacy);
+  const read = getErrorLog();
+  assert.equal(read.length, 4);
+  assert.deepEqual(read.map((r) => r.message), ["old-a", "old-b", "old-c", "clean"]);
+  assert.equal(read[0].path, "/a/b");
+  assert.equal(read[1].stack, "Error: x\n at f");
+  assert.equal(read[3].path, "/ok");
+  assert.ok(!/userAgent|"url"|Legacy|UA2|q=1|#h/.test(store["xdruid-error-log"]), "read rewrites a sanitized log");
+  // next write path: legacy log written back unsanitized, then logError
+  store["xdruid-error-log"] = JSON.stringify(legacy);
+  logError("fresh", "c5");
+  const after = getErrorLog();
+  assert.equal(after.length, 5);
+  assert.deepEqual(after.slice(0, 4).map((r) => r.message), ["old-a", "old-b", "old-c", "clean"]);
+  assert.ok(!/userAgent|"url"|Legacy|UA2|q=1|#h/.test(store["xdruid-error-log"]));
+});
+
+test("the 50-record cap and the storage key are kept", () => {
+  clearErrorLog();
+  for (let i = 0; i < 55; i++) logError(`e${i}`, "cap");
+  const log = getErrorLog();
+  assert.equal(log.length, 50);
+  assert.equal(log[0].message, "e5");
+  assert.ok("xdruid-error-log" in store);
+});
