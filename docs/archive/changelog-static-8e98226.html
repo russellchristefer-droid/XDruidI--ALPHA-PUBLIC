@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XDruid I — Changelog</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #2c1810; background: #f8f4e9; }
+    h1 { font-size: 1.8rem; border-bottom: 2px solid #8b5a2b; padding-bottom: 0.5rem; }
+    h2 { font-size: 1.3rem; margin-top: 2rem; color: #5c3a1e; }
+    h3 { font-size: 1.1rem; margin-top: 1.5rem; color: #6b4423; }
+    .entry { margin: 0.8rem 0; padding: 0.6rem 0.8rem; background: #fff; border-left: 3px solid #c9a87c; }
+    .date { font-weight: bold; color: #5c3a1e; }
+    .theme { display: inline-block; font-size: 0.75rem; padding: 0.1rem 0.4rem; background: #e8d5b5; border-radius: 3px; margin-right: 0.4rem; }
+    a { color: #8b5a2b; }
+    .note { font-size: 0.9rem; color: #666; margin-top: 2rem; }
+  </style>
+</head>
+<body>
+  <h1>XDruid I — What Changed</h1>
+  <p>Plain-language notes for returning visitors. Newest first. Each change links to the work order that produced it.</p>
+
+  <h2>2026-12-03</h2>
+
+  <h3>Systems</h3>
+  <div class="entry">
+    <span class="date">2026-12-03</span>
+    <span class="theme">systems</span>
+    Ownership of the professional development standard reaffirmed and locked. The pure TypeScript engine in src/game/ (logic, content, draw, save) remains the single implementation. Live yard stays runnable. Definition of Done enforced. <a href="#PROCESS-006">PROCESS-006</a>
+  </div>
+  <div class="entry">
+    <span class="date">2026-12-03</span>
+    <span class="theme">systems</span>
+    Documentation knowledge base ownership reaffirmed. docs/ stays complete and current: architecture, system maps, content registry, save format, extension API, style guides. A new developer can understand the whole game from the docs alone. <a href="#DOCS-008">DOCS-008</a>
+  </div>
+
+  <h2>2026-12-02</h2>
+
+  <h3>Systems</h3>
+  <div class="entry">
+    <span class="date">2026-12-02</span>
+    <span class="theme">systems</span>
+    Full ownership of the professional development standard locked after four-location read. Definition-of-done checklist established. Roster discipline and debt tracking formalized. The workflow is binary and would survive exacting webmaster scrutiny. <a href="#PROCESS-005">PROCESS-005</a>
+  </div>
+
+  <h2>2026-11-29</h2>
+
+  <h3>Systems</h3>
+  <div class="entry">
+    <span class="date">2026-11-29</span>
+    <span class="theme">systems</span>
+    Performance budgets ownership locked. Pipeline and release management ownership reaffirmed. Gated build (typecheck, lint, tests, production build, size budgets) must pass before anything reaches live. <a href="#PERF-001">PERF-001</a> <a href="#PIPELINE-001">PIPELINE-001</a>
+  </div>
+  <div class="entry">
+    <span class="date">2026-11-29</span>
+    <span class="theme">systems</span>
+    Public changelog page created in source (this page). Live publication awaits owner. <a href="#REL-003">REL-003</a>
+  </div>
+
+  <h2>Earlier</h2>
+
+  <h3>Realism</h3>
+  <div class="entry">
+    <span class="date">2026-10-28</span>
+    <span class="theme">realism</span>
+    Initial elevation to god-tier professional standard and hyper-realism mandate: perfect pixel-grid integrity, nearest-neighbor only, material-accurate response, cause-and-effect from timing, lighting, weather, and persistent consequence. <a href="#PROCESS-001">PROCESS-001</a>
+  </div>
+
+  <h3>Content</h3>
+  <div class="entry">
+    <span class="date">ongoing</span>
+    <span class="theme">content</span>
+    Farm Life pack (sophi-x-x) remains the sole art source. 16×16 PNG, commercial-ok, no raw redistribute. Gaps (winter tiles, interiors, combat animations, human NPCs, livestock beyond pack animals) stay in the Gap Register and never block logic. Code overlays preferred before new art.
+  </div>
+
+  <h3>Fixes</h3>
+  <div class="entry">
+    <span class="date">2026-11-29</span>
+    <span class="theme">fixes</span>
+    Error boundaries, asset fallbacks, structured error log, and save recovery in place. Old saves migrate safely. Animals retain typed persistent memory across sessions. <a href="#ERR-001">ERR-001</a> <a href="#SAVE-005">SAVE-005</a> <a href="#MEMORY-001">MEMORY-001</a>
+  </div>
+
+  <p class="note">East house / mansion mention kept only when relevant: the mansion rises after 6 branches and 2 repair kits via the Egyptian gate. No unrelated east-house claims appear here.</p>
+  <p class="note">History is never removed. Newest entries always go at the top. This page is the visible proof of continuous development.</p>
+</body>
+</html>

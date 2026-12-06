@@ -16,7 +16,7 @@ Public changelog: https://xdruidi.grok.me/changelog (plain language, newest firs
 - Game engine: pure TypeScript in `src/game/` (logic.ts, content.ts, draw.ts, save.ts, audio.ts, telemetry.ts, modding.ts, etc.).
 - Rendering: canvas-based pixel drawing (draw.ts is large).
 - Persistence: browser localStorage under key `assay-homestead-v2`, with checksum, backups, and quarantine.
-- Telemetry: opt-in local event tracking in `src/game/telemetry.ts` (sessions, actions, portals, skills, save/load, perf). Dashboard at `/telemetry`. No personal data. Degrades if remote endpoint missing.
+- Telemetry: opt-in local event tracking in `src/game/telemetry.ts` (sessions, actions, portals, skills, save/load, perf). Dashboard at `/telemetry`. PRIV-001: device-only in this build; nothing is sent (the send is disabled by a build-time constant).
 - Sidecars: SNES LoROM (`snes/xdruid.sfc`) and Python desktop window (`python/xdruid.py`). Neither is the browser game.
 - Art: Farm Life pixel pack by sophi-x-x (16×16 grid, 32×32 display). Credit required in spirit; do not redistribute raw files.
 - Extension: versioned registry in `src/game/modding.ts`; drop typed definitions into `mods/` (see MODDING.md and EXTENSION_API.md).

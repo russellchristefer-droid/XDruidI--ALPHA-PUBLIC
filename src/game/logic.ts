@@ -1,9 +1,11 @@
 import { soundState } from "./audio.ts";
+import { saveFailingProbe } from "./save.ts";
 import { tickBirdsong } from "./birdsong.ts";
 import { mewNow, tickCatVoice } from "./catsound.ts";
 import { tickRooster } from "./roostersound.ts";
 import { tickCow } from "./cowsound.ts";
 import { tickGoat } from "./goatsound.ts";
+import { advancePlayerAnim, TOOL_ANIM, type AnimInput } from "./player-anim.ts";
 import { catClip, catIdleIds, catMoveId, type CatLook } from "./paint/blackCat.ts";
 import {
   DEFS,
@@ -126,6 +128,13 @@ import {
   itemMass,
   placeFarmer,
   setRealm,
+  realmNow,
+  causeLine,
+  faintLine,
+  clickFail,
+  WATER_SOURCES,
+  MANTRA_DOOR_ID,
+  type HealthCause,
   SPELLS,
   liturgyName,
   SPELL_COST,
@@ -149,7 +158,7 @@ import {
 import { assetUseAt } from "./dev-sprites.ts";
 
 export type Input = { mx: number; my: number; run: boolean; frozen: boolean };
-export type InteractResult = { msg?: string; panel?: PanelId; save?: boolean; summary?: boolean };
+export type InteractResult = { msg?: string; panel?: PanelId; save?: boolean; summary?: boolean; system?: boolean };
 
 export type Target = {
   id: string;
@@ -164,6 +173,22 @@ export type Target = {
 const REACH = 36;
 const CONTACT_AT = 0.62;
 const TOOL_FPS = 8;
+/** Health at or under this faints. It is not a death. */
+export const FAINT_HP = 10;
+export const FAINT_HOURS = 4;
+/** 4 of the 16 waking hours in hourOf. One step, not 240 simulated ones. DAY_LEN is 960s. */
+export const FAINT_SKIP = FAINT_HOURS / 16;
+export const FAINT_DRIFT_MUL = 0.25;
+export const FAINT_DRIFT_SEC = 240;
+export const WAKE_HP = 25;
+export const WAKE_STAMINA = 30;
+export const EXHAUST_SPEED_MUL = 0.7;
+export const EXHAUST_SEC = 30;
+export const WAKE_GRACE_NEED = 85;
+export const WAKE_GRACE_HP_FLOOR = 25;
+export const WAKE_GRACE_STAMINA_MUL = 0.5;
+/** Deferred until RESPECT-001. A faint does not write pāpa. */
+export const FAINT_PAPA = 0;
 let jog = false;
 
 function gait(speed: number): number {
@@ -172,16 +197,7 @@ function gait(speed: number): number {
 }
 
 /** Farm Life tool strips: 80×112 frames, rows down / side / up. `hit` is the strike frame. */
-export const TOOL_ANIM: Record<string, { sheet: string; frames: number; hit: number }> = {
-  water: { sheet: "water", frames: 8, hit: 4 },
-  fill: { sheet: "water", frames: 8, hit: 4 },
-  till: { sheet: "shovel", frames: 7, hit: 2 },
-  harvest: { sheet: "scythe", frames: 5, hit: 3 },
-  clear: { sheet: "scythe", frames: 5, hit: 3 },
-  chop: { sheet: "axe", frames: 6, hit: 4 },
-  repair: { sheet: "hammer", frames: 6, hit: 4 },
-  sharpen: { sheet: "hammer", frames: 6, hit: 4 },
-};
+export { TOOL_ANIM };
 
 export type RingFoe = { x: number; y: number; hp: number; hurt: number; wait: number };
 
@@ -240,7 +256,10 @@ function stepRing(s: GameState, dt: number): void {
       if (!footBlocked(f.x, ny)) f.y = ny;
     }
   }
-  if (biting) s.health = Math.max(20, s.health - dt * 6);
+  if (biting) {
+    s.health = Math.max(20, s.health - dt * 6);
+    markWound(s);
+  }
 }
 
 function craftPlotAt(wing: number, x: number, y: number) {
@@ -512,7 +531,9 @@ export function contactFail(s: GameState): string | null {
 }
 
 export function watcherLine(s: GameState): string {
-  if (s.downed) return "Downed. Crawl to the tub.";
+  if (s.faint) return `Fainted from ${s.faint.cause}.`;
+  if (s.message.startsWith("You wake on the spot")) return `Fainted from ${s.faintNote ?? "harm"}.`;
+  if ((s.exhaust ?? 0) > 0) return "Exhausted. He slows to a stop to catch his breath.";
   if (s.action) {
     const verb: Record<string, string> = {
       water: "Pouring",
@@ -536,6 +557,17 @@ export function watcherLine(s: GameState): string {
   if (totalMass(s) >= MASS_RUN) return "Burden limit. You cannot run.";
   const dry = s.plots.find((p) => p.kind === "bed" && p.stage > 0 && p.stage < 5 && !p.watered);
   if (dry) return `${dry.name} wants water.`;
+  if (s.auto === false) return "Autonomy off. He waits for you.";
+  if (s.cross) return `Crossing to ${s.cross.name}.`;
+  const errand = s.life?.errand;
+  if (errand === "drink") return "Thirst is high. He is going for water.";
+  if (errand === "wash") return "He is grimy. He is going to the pond.";
+  if (errand === "rest") return isNight(s.time) ? "It is night. He is going to the house." : "He is worn out. He is going to the fire.";
+  if (errand === "svarga" || s.life?.chore === "svarga") return "He walks toward Svarga.";
+  if (errand === "eat") return "He is hungry. He is looking for food.";
+  if (errand === "look") return "He is looking over the yard.";
+  if (s.life?.chore === "magic" || s.cast) return "He is practicing.";
+  if ((s.wing ?? 0) === 2) return "He is training in the Skill Grove.";
   return "The yard is quiet.";
 }
 
@@ -902,12 +934,9 @@ function verb(s: GameState, t: Target): string {
     if (tk === "water") return `Water ${p.crop}`;
     return `Tend ${p.crop}`;
   }
-  if (t.kind === "well") return toolKind(s) === "water" ? "Draw well" : "Wash at well";
+  if (t.kind === "well") return wellLabel(s);
   if (t.kind === "pond") return hasRod(s) ? "Cast into the pond" : toolKind(s) === "water" ? "Draw pond" : "Farm pond";
-  if (t.kind === "tub") {
-    if (s.downed) return "Climb into the tub";
-    return isNight(s.time) ? "Sleep until dawn" : "Wash in the tub";
-  }
+  if (t.kind === "tub") return isNight(s.time) ? "Sleep until dawn" : "Wash in the tub";
   if (t.kind === "fire") return "Cook at campfire";
   if (t.kind === "hearth") return "Sit by the fire";
   if (t.kind === "shed") return "Open the house stores";
@@ -1056,6 +1085,7 @@ export function examineAt(s: GameState, px: number, py: number): string {
     const d = defOf(g.item);
     return `${d.name}. Floor ${g.item.floor}. Weight ${itemMass(g.item).toFixed(1)}. Left where it fell.`;
   }
+  if (t.kind === "well") return `Well. ${wellLabel(s)}.`;
   return `${t.name}. ${SPOTS.find((sp) => sp.id === t.id)?.kind === "well" ? "Water, a wash, a small second wind." : ""}`.trim();
 }
 
@@ -1127,9 +1157,11 @@ export function interact(s: GameState, px: number, py: number): InteractResult {
     foe.hurt = 0.18;
     if (foe.hp <= 0) {
       foe.wait = 8;
-      return { msg: `The shade breaks.${grant(s, "combat", 12)}` };
+      const rose = grant(s, "combat", 12);
+      return gained("The shade breaks.", rose);
     }
-    return { msg: `You strike the shade.${grant(s, "combat", 4)}` };
+    const rose = grant(s, "combat", 4);
+    return gained("You strike the shade.", rose);
   }
   if ((s.wing ?? 0) >= 5 && (s.wing ?? 0) <= 11) {
     if (!inReach(s, px, py)) return { msg: "Too far." };
@@ -1215,7 +1247,8 @@ function raiseMansion(s: GameState): InteractResult {
   if (!spendDef(s, "branch", 6) || !spendDef(s, "kit", 2)) return { msg: "The materials will not leave the pack." };
   s.mansion = true;
   setMansionUp(true);
-  return { msg: `The house rises on the sand.${grant(s, "construction", 40)}`, save: true };
+  const rose = grant(s, "construction", 40);
+  return gained("The house rises on the sand.", rose, { save: true });
 }
 
 function usePlot(s: GameState, id: string): InteractResult {
@@ -1248,16 +1281,50 @@ function usePlot(s: GameState, id: string): InteractResult {
 }
 
 function useWell(s: GameState): InteractResult {
-  const it = active(s);
-  if (it && defOf(it).tool === "water") {
-    if ((it.water ?? 0) >= (defOf(it).waterMax ?? 0)) {
-      s.stamina = Math.min(100, s.stamina + 6);
-      return { msg: "The can is full. You drink a little.", save: true };
-    }
-    return { ...startAct(s, "fill", "well"), save: true };
+  const branch = wellBranch(s);
+  if (branch === "fill") return { ...startAct(s, "fill", "well"), save: true };
+  if (branch === "drink") {
+    drinkAt(s, "well");
+    return { msg: s.message, save: true };
+  }
+  if (branch === "sip") {
+    s.stamina = Math.min(100, s.stamina + 6);
+    return { msg: "The can is full. You drink a little.", save: true };
   }
   s.stamina = Math.min(100, s.stamina + 8);
   return { msg: "You wash at the well. A little stamina returns.", save: true };
+}
+
+export type WellBranch = "fill" | "drink" | "sip" | "wash";
+
+/** The well click order. Fill still needs the can selected. Read by the click resolver and by inspect. */
+export function wellBranch(s: GameState): WellBranch {
+  ensureLife(s);
+  const it = active(s);
+  const thirst = s.life.thirst ?? 0;
+  const can = !!it && defOf(it).tool === "water";
+  const max = can ? (defOf(it!).waterMax ?? 0) : 0;
+  const full = can && max > 0 && (it!.water ?? 0) >= max;
+  if (can && !full && thirst <= 85) return "fill";
+  if (thirst >= 30) return "drink";
+  if (can && full) return "sip";
+  return "wash";
+}
+
+export function wellLabel(s: GameState): "Fill" | "Drink" | "Sip" | "Wash" {
+  const branch = wellBranch(s);
+  if (branch === "fill") return "Fill";
+  if (branch === "drink") return "Drink";
+  if (branch === "sip") return "Sip";
+  return "Wash";
+}
+
+/** One drink. The errand and a well click both end here. Thirst −50, stamina +6. */
+export function drinkAt(s: GameState, sourceId: string): void {
+  ensureLife(s);
+  s.life.thirst = Math.max(0, s.life.thirst - 50);
+  s.stamina = Math.min(100, s.stamina + 6);
+  s.message = "He drinks at the well.";
 }
 
 function usePond(s: GameState): InteractResult {
@@ -1280,13 +1347,12 @@ function useTub(s: GameState): InteractResult {
   s.stamina = Math.min(100, s.stamina + 12);
   ensureHealth(s);
   s.health = Math.min(100, s.health + 6);
-  return { msg: `A wash in the old tub. Stamina eases back.${grant(s, "healing", 6)}`, save: true };
+  const rose = grant(s, "healing", 6);
+  return gained("A wash in the old tub. Stamina eases back.", rose, { save: true });
 }
 
 function sleepNow(s: GameState): InteractResult {
-  applyDawn(s);
-  s.day += 1;
-  s.time = 0.05;
+  rollDay(s, 0.05);
   s.stamina = Math.max(s.stamina, 78);
   s.downed = false;
   ensureHealth(s);
@@ -1297,12 +1363,11 @@ function sleepNow(s: GameState): InteractResult {
   const dead = s.plots.filter((p) => p.kind === "bed" && p.stage < 0).length;
   const note = dead ? ` ${dead} bed${dead === 1 ? "" : "s"} gave out.` : " The beds held.";
   const learned = grant(s, "healing", 10) + grant(s, "survival", 8);
-  return {
-    msg: `Dawn of day ${s.day}.${note}${learned}`,
+  return gained(`Dawn of day ${s.day}.${note}`, learned, {
     save: true,
     summary,
     panel: summary ? "summary" : undefined,
-  };
+  });
 }
 
 function useFire(s: GameState): InteractResult {
@@ -1358,7 +1423,8 @@ function useAnimal(s: GameState, id: string): InteractResult {
     }
     s.life.face = "love";
     s.life.emote = 1.6;
-    return { msg: first ? `The sow is trained. She follows.${grant(s, "husbandry", 16)}` : "The sow follows." };
+    const rose = first ? grant(s, "husbandry", 16) : "";
+    return gained(first ? "The sow is trained. She follows." : "The sow follows.", rose);
   }
   if (a.kind === "goat" && !produceItem(s)) {
     s.stamina = Math.min(100, s.stamina + 3);
@@ -1380,7 +1446,8 @@ function petCat(s: GameState): InteractResult {
     s.cat.memory.closeApproach = Math.max(8, s.cat.memory.closeApproach - 1);
   }
   mewNow(s, Math.random() < 0.5 ? "long" : "trill");
-  return { msg: `The cat allows it. A little of the day comes back.${grant(s, "husbandry", 8)}` };
+  const rose = grant(s, "husbandry", 8);
+  return gained("The cat allows it. A little of the day comes back.", rose);
 }
 
 function greetReaper(s: GameState): InteractResult {
@@ -1395,7 +1462,8 @@ function greetReaper(s: GameState): InteractResult {
   r.pause = 1.5;
   r.greet = 1.8;
   r.route = [];
-  return { msg: `The masked wizard lifts both hands. He is a friend of the courtyard.${grant(s, "ritual", 4)}` };
+  const rose = grant(s, "ritual", 4);
+  return gained("The masked wizard lifts both hands. He is a friend of the courtyard.", rose);
 }
 
 function greetHand(s: GameState): InteractResult {
@@ -1410,11 +1478,13 @@ function greetHand(s: GameState): InteractResult {
   h.pause = 1.6;
   h.greet = 1.6;
   h.route = [];
-  return { msg: `The field hand nods. He works the beds and leaves the seal to you.${grant(s, "farming", 4)}` };
+  const rose = grant(s, "farming", 4);
+  return gained("The field hand nods. He works the beds and leaves the seal to you.", rose);
 }
 
 function greetXiang(s: GameState): InteractResult {
-  return { msg: `Xiang Su keeps the sidewalk. She lets him pass.${grant(s, "ritual", 2)}` };
+  const rose = grant(s, "ritual", 2);
+  return gained("Xiang Su keeps the sidewalk. She lets him pass.", rose);
 }
 
 function greetMaid(s: GameState): InteractResult {
@@ -1427,7 +1497,8 @@ function greetMaid(s: GameState): InteractResult {
   else m.dir = dy >= 0 ? "s" : "n";
   m.route = [];
   m.pause = 1.8;
-  return { msg: `The milkmaid keeps the cow. The pail can wait.${grant(s, "farming", 3)}` };
+  const rose = grant(s, "farming", 3);
+  return gained("The milkmaid keeps the cow. The pail can wait.", rose);
 }
 
 function onStable(s: GameState, px: number, py: number): boolean {
@@ -1446,7 +1517,8 @@ function greetStable(s: GameState): InteractResult {
   else n.dir = dy >= 0 ? "s" : "n";
   n.route = [];
   n.pause = 1.8;
-  return { msg: `The stable hand keeps the trough and the lanes.${grant(s, "husbandry", 3)}` };
+  const rose = grant(s, "husbandry", 3);
+  return gained("The stable hand keeps the trough and the lanes.", rose);
 }
 
 function pickFlower(s: GameState, id: string): InteractResult {
@@ -1460,7 +1532,8 @@ function pickFlower(s: GameState, id: string): InteractResult {
   giveItem(s, item);
   f.bloom = 0;
   f.grow = 14 + unitRand(s) * 6;
-  return { msg: `Picked the ${f.name.toLowerCase()}. It will bloom again.${grant(s, "herbalism", 12)}${grant(s, "foraging", 4)}`, save: true };
+  const rose = grant(s, "herbalism", 12) + grant(s, "foraging", 4);
+  return gained(`Picked the ${f.name.toLowerCase()}. It will bloom again.`, rose, { save: true });
 }
 
 function stepFlowers(s: GameState, dt: number) {
@@ -1485,7 +1558,7 @@ function pickup(s: GameState, id: string): InteractResult {
   s.ground.splice(idx, 1);
   giveItem(s, g.item);
   const rose = grant(s, "foraging", 8);
-  return { msg: `Picked up ${defOf(g.item).name}.${rose}` };
+  return gained(`Picked up ${defOf(g.item).name}.`, rose);
 }
 
 function grant(s: GameState, id: SkillId, amount: number): string {
@@ -1497,9 +1570,52 @@ function grant(s: GameState, id: SkillId, amount: number): string {
   return "";
 }
 
-export function resolveAction(s: GameState): string {
+type SystemHold = { kind: "system"; msg: string };
+let systemHold: SystemHold | null = null;
+
+export function systemNoticeFor(s: { message: string }): boolean {
+  return systemHold !== null && s.message === systemHold.msg;
+}
+
+function markSystem(msg: string, system: boolean) {
+  if (system) systemHold = { kind: "system", msg };
+}
+
+function gained(base: string, rose: string, extra: Omit<InteractResult, "msg" | "system"> = {}): InteractResult {
+  return { ...extra, msg: `${base}${rose}`, system: rose.length > 0 };
+}
+
+function stripSystem(r: InteractResult): InteractResult {
+  const { system: _system, ...rest } = r;
+  return rest;
+}
+
+function sayResult(s: GameState, r: InteractResult) {
+  if (r.msg) {
+    s.message = r.msg;
+    markSystem(r.msg, r.system === true);
+  }
+  s.uiEvent = stripSystem(r);
+}
+
+export function commitUse(s: GameState, x: number, y: number): InteractResult {
+  const r = interact(s, x, y);
+  if (r.msg) {
+    s.message = r.msg;
+    markSystem(r.msg, r.system === true);
+  }
+  return stripSystem(r);
+}
+
+type Spoken = { msg: string; system: boolean };
+
+function spoken(msg: string, system = false): Spoken {
+  return { msg, system };
+}
+
+export function resolveAction(s: GameState): Spoken {
   const act = s.action;
-  if (!act) return s.message;
+  if (!act) return spoken(s.message);
   if (act.kind === "drill") {
     const plot =
       GROVE_PLOTS.find((p) => p.id === act.target) ??
@@ -1511,50 +1627,61 @@ export function resolveAction(s: GameState): string {
       MARKET_PLOTS.find((p) => p.id === act.target) ??
       ENCHANT_PLOTS.find((p) => p.id === act.target) ??
       WILDS_PLOTS.find((p) => p.id === act.target);
-    if (!plot || plot.skill === "magic") return "Magic is trained on the courtyard seal.";
+    if (!plot || plot.skill === "magic") return spoken("Magic is trained on the courtyard seal.");
     s.stamina = Math.max(0, s.stamina - 2);
-    return `He works the ${plot.name.toLowerCase()}.${grant(s, plot.skill, 8)}`;
+    if (s.stamina <= 0) {
+      exhaust(s);
+      return spoken(s.message);
+    }
+    const rose = grant(s, plot.skill, 8);
+    return spoken(`He works the ${plot.name.toLowerCase()}.${rose}`, rose.length > 0);
   }
   const tool = active(s);
   const cost = (stam: number, floorLoss: number) => {
     s.stamina = Math.max(0, s.stamina - stam);
     wear(tool, floorLoss);
-    if (s.stamina <= 0) down(s);
+    if (s.stamina <= 0) {
+      exhaust(s);
+      return true;
+    }
+    return false;
   };
   if (act.kind === "water") {
     const p = s.plots.find((pl) => pl.id === act.target);
     const can = tool;
-    if (!p || !can || (can.water ?? 0) <= 0) return "The can is empty.";
-    if (!p.crop || p.stage <= 0) return "Nothing there to water.";
+    if (!p || !can || (can.water ?? 0) <= 0) return spoken("The can is empty.");
+    if (!p.crop || p.stage <= 0) return spoken("Nothing there to water.");
     can.water = (can.water ?? 0) - 1;
     p.watered = true;
-    cost(5, 0.35);
-    return `Watered the ${p.crop}. Can ${can.water}/${defOf(can).waterMax}.${grant(s, "farming", 8)}`;
+    if (cost(5, 0.35)) return spoken(s.message);
+    const rose = grant(s, "farming", 8);
+    return spoken(`Watered the ${p.crop}. Can ${can.water}/${defOf(can).waterMax}.${rose}`, rose.length > 0);
   }
   if (act.kind === "fill") {
     const can = tool;
-    if (!can || defOf(can).tool !== "water") return "Requires the watering can.";
+    if (!can || defOf(can).tool !== "water") return spoken("Requires the watering can.");
     can.water = defOf(can).waterMax ?? 8;
-    cost(3, 0.15);
-    return act.target === "pond" ? "Filled the can at the pond." : "Filled the can at the well.";
+    if (cost(3, 0.15)) return spoken(s.message);
+    return spoken(act.target === "pond" ? "Filled the can at the pond." : "Filled the can at the well.");
   }
   if (act.kind === "fish") {
-    if (!hasRod(s)) return "Requires the fishing rod.";
+    if (!hasRod(s)) return spoken("Requires the fishing rod.");
     const id = POND_FISH[Math.floor(unitRand(s) * POND_FISH.length)] ?? "fish";
     const fish = makeItem(s, id);
-    if (!hasRoom(s, fish)) return "Pack is full.";
+    if (!hasRoom(s, fish)) return spoken("Pack is full.");
     giveItem(s, fish);
     ensureFishing(s);
     s.fishing += 1;
     s.catchFlash = 0.8;
-    cost(6, 0.2);
-    return `Caught a ${defOf(fish).name.toLowerCase()}. Fishing ${s.fishing}.${grant(s, "fishing", 14)}`;
+    if (cost(6, 0.2)) return spoken(s.message);
+    const rose = grant(s, "fishing", 14);
+    return spoken(`Caught a ${defOf(fish).name.toLowerCase()}. Fishing ${s.fishing}.${rose}`, rose.length > 0);
   }
   if (act.kind === "harvest") {
     const p = s.plots.find((pl) => pl.id === act.target);
-    if (!p || !p.crop || p.stage < 5) return "Not ready to harvest.";
+    if (!p || !p.crop || p.stage < 5) return spoken("Not ready to harvest.");
     const item = makeItem(s, p.crop);
-    if (!hasRoom(s, item)) return "Pack is full.";
+    if (!hasRoom(s, item)) return spoken("Pack is full.");
     giveItem(s, item);
     p.crop = null;
     p.stage = 0;
@@ -1562,32 +1689,35 @@ export function resolveAction(s: GameState): string {
     p.wilt = 0;
     p.revealed = true;
     s.stats.harvested += 1;
-    cost(6, 0.4);
-    return `Harvested ${defOf(item).name}. Floor ${item.floor}.${grant(s, "farming", 16)}`;
+    if (cost(6, 0.4)) return spoken(s.message);
+    const rose = grant(s, "farming", 16);
+    return spoken(`Harvested ${defOf(item).name}. Floor ${item.floor}.${rose}`, rose.length > 0);
   }
   if (act.kind === "clear") {
     const p = s.plots.find((pl) => pl.id === act.target);
-    if (!p) return "Nothing to clear.";
+    if (!p) return spoken("Nothing to clear.");
     p.crop = null;
     p.stage = 0;
     p.wilt = 0;
     p.watered = false;
     p.revealed = true;
-    cost(4, 0.3);
-    return `Cleared the spent bed.${grant(s, "farming", 6)}`;
+    if (cost(4, 0.3)) return spoken(s.message);
+    const rose = grant(s, "farming", 6);
+    return spoken(`Cleared the spent bed.${rose}`, rose.length > 0);
   }
   if (act.kind === "till") {
     const p = s.plots.find((pl) => pl.id === act.target);
-    if (!p) return "No dirt there.";
+    if (!p) return spoken("No dirt there.");
     p.tilled = true;
     p.revealed = true;
-    cost(7, 0.45);
-    return `Tilled a patch. It will take a seed.${grant(s, "farming", 8)}`;
+    if (cost(7, 0.45)) return spoken(s.message);
+    const rose = grant(s, "farming", 8);
+    return spoken(`Tilled a patch. It will take a seed.${rose}`, rose.length > 0);
   }
   if (act.kind === "plant") {
     const p = s.plots.find((pl) => pl.id === act.target);
     const seed = seedItem(s);
-    if (!p || !seed) return "No seeds in the pack.";
+    if (!p || !seed) return spoken("No seeds in the pack.");
     const crop = defOf(seed).crop as CropId;
     if (seed.qty > 1) seed.qty -= 1;
     else removeItem(s, seed.id);
@@ -1597,22 +1727,24 @@ export function resolveAction(s: GameState): string {
     p.wilt = 0;
     p.tilled = true;
     p.revealed = true;
-    cost(4, 0);
-    return `Planted ${crop}.${grant(s, "farming", 8)}`;
+    if (cost(4, 0)) return spoken(s.message);
+    const rose = grant(s, "farming", 8);
+    return spoken(`Planted ${crop}.${rose}`, rose.length > 0);
   }
   if (act.kind === "chop") {
     const b = s.branches.find((br) => br.id === act.target);
-    if (!b || !b.left) return "The branch is already taken.";
+    if (!b || !b.left) return spoken("The branch is already taken.");
     const item = makeItem(s, "branch");
-    if (!hasRoom(s, item)) return "Pack is full.";
+    if (!hasRoom(s, item)) return spoken("Pack is full.");
     b.left = false;
     giveItem(s, item);
-    cost(8, 0.5);
-    return `Chopped a branch. The trees around the fence stay up.${grant(s, "woodcraft", 14)}`;
+    if (cost(8, 0.5)) return spoken(s.message);
+    const rose = grant(s, "woodcraft", 14);
+    return spoken(`Chopped a branch. The trees around the fence stay up.${rose}`, rose.length > 0);
   }
   if (act.kind === "cook") {
     const raw = produceItem(s);
-    if (!raw) return "Need raw produce to cook.";
+    if (!raw) return spoken("Need raw produce to cook.");
     if (raw.qty > 1) raw.qty -= 1;
     else removeItem(s, raw.id);
     const loaf = makeItem(s, "loaf");
@@ -1621,32 +1753,35 @@ export function resolveAction(s: GameState): string {
     }
     s.stats.cooked += 1;
     s.stamina = Math.min(100, s.stamina + 8);
-    cost(4, 0);
-    return `Cooked a hearth loaf at the campfire.${grant(s, "cooking", 16)}`;
+    if (cost(4, 0)) return spoken(s.message);
+    const rose = grant(s, "cooking", 16);
+    return spoken(`Cooked a hearth loaf at the campfire.${rose}`, rose.length > 0);
   }
   if (act.kind === "sharpen") {
     const it = findItem(s, act.target);
-    if (!it) return "The tool is gone.";
+    if (!it) return spoken("The tool is gone.");
     it.quality = Math.min(100, it.quality + 5);
     wear(it, 1.2);
-    cost(10, 0);
-    return `Sharpened. Quality ${Math.round(it.quality)}. Floor ${it.floor.toFixed(1)}.${grant(s, "construction", 8)}`;
+    if (cost(10, 0)) return spoken(s.message);
+    const rose = grant(s, "construction", 8);
+    return spoken(`Sharpened. Quality ${Math.round(it.quality)}. Floor ${it.floor.toFixed(1)}.${rose}`, rose.length > 0);
   }
   if (act.kind === "repair") {
     const st = structure(s, act.target);
     const kit = s.pack.find((p) => p?.defId === "kit");
-    if (!st || !kit) return "Requires a repair kit.";
+    if (!st || !kit) return spoken("Requires a repair kit.");
     removeItem(s, kit.id);
     st.quality = Math.min(100, st.quality + 28);
     st.floor = st.floorMax;
     if (st.id === "gate") s.stats.gateRepaired = true;
-    cost(8, 0.5);
-    return `${st.name} repaired. Quality ${Math.round(st.quality)}. Floor restored.${grant(s, "construction", 18)}`;
+    if (cost(8, 0.5)) return spoken(s.message);
+    const rose = grant(s, "construction", 18);
+    return spoken(`${st.name} repaired. Quality ${Math.round(st.quality)}. Floor restored.${rose}`, rose.length > 0);
   }
   if (act.kind === "feed") {
     const a = s.animals.find((an) => an.id === act.target);
     const raw = produceItem(s);
-    if (!a || !raw) return "Nothing to feed.";
+    if (!a || !raw) return spoken("Nothing to feed.");
     if (raw.qty > 1) raw.qty -= 1;
     else removeItem(s, raw.id);
     a.fed = true;
@@ -1660,38 +1795,110 @@ export function resolveAction(s: GameState): string {
       }
       a.memory.closeApproach = Math.max(12, a.memory.closeApproach - 2);
     }
-    cost(3, 0);
-    return `Fed the ${a.name.toLowerCase()}. Check back after dawn.${grant(s, "husbandry", 12)}`;
+    if (cost(3, 0)) return spoken(s.message);
+    const rose = grant(s, "husbandry", 12);
+    return spoken(`Fed the ${a.name.toLowerCase()}. Check back after dawn.${rose}`, rose.length > 0);
   }
   if (act.kind === "collect") {
     const a = s.animals.find((an) => an.id === act.target);
-    if (!a || !a.ready) return "Nothing ready.";
+    if (!a || !a.ready) return spoken("Nothing ready.");
     const def = a.kind === "cow" ? "milk" : "egg";
     const item = makeItem(s, def);
-    if (!hasRoom(s, item)) return "Pack is full.";
+    if (!hasRoom(s, item)) return spoken("Pack is full.");
     a.ready = false;
     giveItem(s, item);
-    cost(3, 0);
-    return `Collected ${defOf(item).name}.${grant(s, "husbandry", 10)}${grant(s, "tracking", 6)}`;
+    if (cost(3, 0)) return spoken(s.message);
+    const rose = grant(s, "husbandry", 10) + grant(s, "tracking", 6);
+    return spoken(`Collected ${defOf(item).name}.${rose}`, rose.length > 0);
   }
-  return "Done.";
+  return spoken("Done.");
 }
 
-function down(s: GameState) {
-  if (s.downed) return;
-  s.downed = true;
-  s.stamina = 14;
-  const idx = s.pack.findIndex((it) => it?.defId === "backpack");
-  let bag: Item | null = null;
-  if (idx >= 0) bag = s.pack[idx] ?? null;
-  else if (s.body.container?.defId === "backpack") bag = s.body.container;
-  if (bag) {
-    takeItem(s, bag.id);
-    unlink(s, bag.id);
-    s.ground.push({ id: uid(s), item: bag, x: s.x, y: s.y + 6 });
-  }
+function exhaust(s: GameState) {
+  s.action = null;
+  s.pending = null;
+  s.downed = false;
+  if ((s.exhaust ?? 0) > 0) return;
   wear(active(s), 2);
-  s.message = "Downed. The backpack drops. Crawl to the bathtub.";
+  s.exhaust = EXHAUST_SEC;
+  s.message = "Exhausted. He slows to a stop to catch his breath.";
+}
+
+function faintCause(s: GameState): string {
+  const hunger = s.life.hunger > WAKE_GRACE_NEED;
+  const thirst = s.life.thirst > WAKE_GRACE_NEED;
+  if (hunger && thirst) return "hunger and thirst";
+  if (hunger) return "hunger";
+  if (thirst) return "thirst";
+  return "harm";
+}
+
+function faintBlocked(s: GameState): boolean {
+  return !!s.life.wakeGrace && faintCause(s) !== "harm";
+}
+
+function startFaint(s: GameState) {
+  s.action = null;
+  s.pending = null;
+  s.speed = 0;
+  s.downed = false;
+  s.faint = { until: s.clock, cause: faintCause(s) };
+  s.message = faintLine(undefined);
+}
+
+function driftFaint(s: GameState) {
+  const scale = FAINT_DRIFT_MUL * FAINT_DRIFT_SEC;
+  const life = s.life;
+  life.hunger = Math.min(100, life.hunger + 0.7 * scale);
+  life.thirst = Math.min(100, life.thirst + 0.85 * scale);
+  life.dirt = Math.min(100, life.dirt + 0.28 * scale);
+  if (s.weather !== "clear") life.dirt = Math.max(0, life.dirt - 0.35 * scale);
+}
+
+/** The 4-hour skip. The day rolls once, through rollDay. It is not a sleep. */
+function finishFaint(s: GameState) {
+  const cause = s.faint?.cause ?? faintCause(s);
+  const next = s.time + FAINT_SKIP;
+  if (next > 0.999) rollDay(s, 0.05 + (next - 0.999));
+  else s.time = next;
+  driftFaint(s);
+  s.health = WAKE_HP;
+  s.stamina = WAKE_STAMINA;
+  s.life.wakeGrace = s.life.hunger > WAKE_GRACE_NEED || s.life.thirst > WAKE_GRACE_NEED;
+  s.faint = null;
+  s.faintNote = cause;
+  s.faintShow = 2.2;
+  s.downed = false;
+  s.action = null;
+  s.pending = null;
+  s.speed = 0;
+  s.message = causeLine("wake");
+  s.uiEvent = { save: true };
+}
+
+/** One dawn. Sleep and a faint that crosses the day both call this, and nothing else rolls the day. */
+function rollDay(s: GameState, time: number) {
+  applyDawn(s);
+  s.day += 1;
+  s.time = time;
+}
+
+/** Hold a saved faint, or faint immediately when health is already at the floor. */
+function resolvePendingFaint(s: GameState): boolean {
+  if (s.faint) {
+    s.speed = 0;
+    s.action = null;
+    s.pending = null;
+    if (s.faint.until > s.clock) return true;
+    finishFaint(s);
+    return true;
+  }
+  if (s.health <= FAINT_HP && !faintBlocked(s)) {
+    startFaint(s);
+    finishFaint(s);
+    return true;
+  }
+  return false;
 }
 
 export function applyDawn(s: GameState) {
@@ -1728,7 +1935,12 @@ export function onQ(s: GameState): string {
   if (!it) return "That item is gone.";
   const d = defOf(it);
   if (d.kind === "note") return "A note is paper. You cannot use it.";
-  if (d.kind === "food" || d.kind === "product") return eat(s, it);
+  if (d.kind === "food" || d.kind === "product") {
+    const ate = eat(s, it);
+    s.message = ate.msg;
+    markSystem(ate.msg, ate.system);
+    return ate.msg;
+  }
   if (s.activeId === id) {
     s.activeId = null;
     return `Active tool off. ${d.name} stays in the pack.`;
@@ -1737,7 +1949,7 @@ export function onQ(s: GameState): string {
   return `Active: ${d.name}.`;
 }
 
-function eat(s: GameState, it: Item): string {
+export function eat(s: GameState, it: Item): Spoken {
   const d = defOf(it);
   ensureLife(s);
   ensureHealth(s);
@@ -1753,7 +1965,7 @@ function eat(s: GameState, it: Item): string {
   if (d.stack && it.qty > 1) it.qty -= 1;
   else removeItem(s, it.id);
   const learned = grant(s, "healing", 8) + (empty ? grant(s, "survival", 6) : "");
-  return `Ate ${d.name}. Stamina ${Math.round(s.stamina)}.${learned}`;
+  return spoken(`Ate ${d.name}. Stamina ${Math.round(s.stamina)}.${learned}`, learned.length > 0);
 }
 
 export function onF(s: GameState): string {
@@ -1935,14 +2147,143 @@ function moveAxis(s: GameState, dx: number, dy: number) {
   else if (canStep(s, s.x, ny)) s.y = ny;
 }
 
+export type Intent =
+  | { type: "setAutonomy"; on: boolean }
+  | { type: "goto"; x: number; y: number }
+  | { type: "mapview"; realm: number };
+
+const intentQueue: Intent[] = [];
+let intentNeedsSave = false;
+let heldNotice = "";
+let mapRealm: number | null = null;
+
+/** The realm the Map tab is showing. Not saved. Not the realm he is standing in. One copy. */
+export function mapViewRealm(): number | null {
+  return mapRealm;
+}
+
+export function clearMapView(): void {
+  mapRealm = null;
+}
+
+/** The Autonomy button, a click, and a map row send this and do not write the yard themselves. */
+export function dispatch(intent: Intent) {
+  if (intent.type === "mapview") {
+    mapRealm = intent.realm;
+    return;
+  }
+  intentQueue.push(intent);
+}
+
+export function applyIntent(state: GameState, intent: Intent) {
+  if (intent.type === "mapview") {
+    mapRealm = intent.realm;
+    return;
+  }
+  if (intent.type === "goto") {
+    beginGoto(state, intent.x, intent.y);
+    return;
+  }
+  if (intent.type !== "setAutonomy") return;
+  state.auto = intent.on;
+  if (!state.auto) {
+    state.life.errand = null;
+    state.life.route = [];
+    state.life.chore = "";
+    state.cast = null;
+  }
+  state.message = state.auto ? "Autonomy on. He tends the farm." : "Autonomy off. He waits for you.";
+}
+
+function drainIntents(s: GameState) {
+  if (!intentQueue.length) return;
+  let sim = false;
+  for (const intent of intentQueue.splice(0)) {
+    applyIntent(s, intent);
+    if (intent.type !== "mapview") sim = true;
+  }
+  if (!sim) return;
+  intentNeedsSave = true;
+  heldNotice = s.message;
+}
+
+export function consumeIntentSave(): boolean {
+  const due = intentNeedsSave;
+  intentNeedsSave = false;
+  return due;
+}
+
+/**
+ * The one end-of-frame save consumer: true at most once per frame however many sources asked (the flag, or a
+ * uiEvent that still carries save from a result). Takes the save bit off the uiEvent so the hand-off does not save
+ * again; the rest of the event (msg, panel, summary) still goes to the screen. A double save rotated the backups
+ * twice and left .bak1 equal to the main copy (QA F-1).
+ */
+export function takeFrameSave(s: GameState): boolean {
+  let due = consumeIntentSave();
+  if (s.uiEvent?.save) {
+    const { save: _save, ...rest } = s.uiEvent;
+    s.uiEvent = rest;
+    due = true;
+  }
+  return due;
+}
+
+export function playerAnimInput(s: GameState): AnimInput {
+  const it = findItem(s, s.activeId);
+  const tool = it ? defOf(it).tool : null;
+  const held = tool === "water" || tool === "shovel" || tool === "scythe" || tool === "axe" || tool === "hammer" ? tool : null;
+  return {
+    dir: s.dir,
+    speed: s.speed,
+    downed: s.downed,
+    hands: !!s.body.hands,
+    action: s.action ? { kind: s.action.kind, elapsed: s.action.elapsed, dur: s.action.dur } : null,
+    cast: !!(s.cast && s.cast.t >= 0 && s.cast.t <= 0.46),
+    tool: held,
+  };
+}
+
+function closeStep(s: GameState, dt: number) {
+  advancePlayerAnim(playerAnimInput(s), dt);
+  if (heldNotice) {
+    s.message = heldNotice;
+    heldNotice = "";
+  }
+}
+
+/**
+ * One frame of simulation. Every save the frame needs (an intent, a finished timed action, a day roll) ends up in the
+ * one out-of-state flag; the frame loop takes it once via takeFrameSave() (DEF-T16-DOUBLE-ROTATE-001).
+ */
 export function step(s: GameState, dt: number, input: Input) {
+  const day = s.day;
+  stepFrame(s, dt, input);
+  if (s.day !== day) intentNeedsSave = true;
+}
+
+function stepFrame(s: GameState, dt: number, input: Input) {
+  noteClickRealm(s);
+  drainIntents(s);
   const stepDt = Math.min(0.05, Math.max(0, dt));
   s.clock += stepDt;
   if (s.catchFlash) s.catchFlash = Math.max(0, s.catchFlash - stepDt);
+  if ((s.exhaust ?? 0) > 0) {
+    s.exhaust = Math.max(0, (s.exhaust ?? 0) - stepDt);
+    if (s.exhaust < 1e-6) s.exhaust = 0;
+  }
+  if ((s.faintShow ?? 0) > 0) s.faintShow = Math.max(0, (s.faintShow ?? 0) - stepDt);
   jog = input.run && !s.downed;
   ensureMagic(s);
   ensureSkills(s);
+  ensureLife(s);
   ensureHealth(s);
+  if (!input.frozen && !s.cross && resolvePendingFaint(s)) {
+    clickWalks.delete(s);
+    s.speed = 0;
+    closeStep(s, stepDt);
+    return;
+  }
   ensureReaper(s);
   ensureHand(s);
   if (input.frozen || s.cross) s.speed = 0;
@@ -1956,8 +2297,10 @@ export function step(s: GameState, dt: number, input: Input) {
     s.speed = 0;
     s.cross.t += stepDt;
     if (!s.cross.moved && s.cross.t >= 0.42) {
+      const before = s.wing ?? 0;
       s.wing = s.cross.wing;
       setRealm(s.wing);
+      if ((s.wing ?? 0) !== before) dropClickWalk(s);
       s.x = s.cross.x;
       s.y = s.cross.y;
       s.dir = s.cross.dir;
@@ -1972,14 +2315,18 @@ export function step(s: GameState, dt: number, input: Input) {
     }
     if (s.cross.t >= 0.85) {
       const learned = grant(s, "exploration", 16) + grant(s, "tracking", 8);
-      s.message = `You step through to ${s.cross.name}.${learned}`;
+      const arrived = `You step through to ${s.cross.name}.${learned}`;
+      s.message = arrived;
+      markSystem(arrived, learned.length > 0);
       s.cross = null;
       s.uiEvent = { save: true };
     }
+    closeStep(s, stepDt);
     return;
   }
   if (input.frozen) {
     s.speed = 0;
+    closeStep(s, stepDt);
     return;
   }
   const swinging = s.action !== null;
@@ -1996,19 +2343,18 @@ export function step(s: GameState, dt: number, input: Input) {
       }
     }
     if (s.action && s.action.elapsed >= s.action.dur) {
-      const msg = resolveAction(s);
+      const spokenAct = resolveAction(s);
       s.action = null;
-      s.message = msg;
-      // The result lands here, after the save made when the swing started, so ask the
-      // screen to save again or a reload loses the harvest (DRUIDI-SAVE-006).
-      s.uiEvent = { ...s.uiEvent, save: true };
+      s.message = spokenAct.msg;
+      markSystem(spokenAct.msg, spokenAct.system);
       if (s.pending) {
         const p = s.pending;
         s.pending = null;
-        const r = interact(s, p.px, p.py);
-        if (r.msg) s.message = r.msg;
-        s.uiEvent = { ...r, save: true };
+        sayResult(s, interact(s, p.px, p.py));
       }
+      // Ask the screen to save after the result lands, without leaving a uiEvent on state (T16).
+      // Same out-of-state flag the intent path uses; the frame loop drains it via consumeIntentSave().
+      intentNeedsSave = true;
     }
   } else {
     let mx = input.mx;
@@ -2024,25 +2370,33 @@ export function step(s: GameState, dt: number, input: Input) {
     const jogging = jog;
     const onCourt = (s.wing ?? 0) === 0 && s.y >= 232 && s.y < 528 && s.x >= 8 && s.x < 344;
     const wetDrag = onCourt && s.wet > 0.12 ? 1 - Math.min(0.22, s.wet * 0.22) : 1;
-    const speed = (s.downed ? 22 : jogging ? 112 : crawl ? 36 : 64) * wetDrag;
+    if (s.stamina <= 0) exhaust(s);
+    const tired = (s.exhaust ?? 0) > 0 ? EXHAUST_SPEED_MUL : 1;
+    const regen = s.life.wakeGrace ? WAKE_GRACE_STAMINA_MUL : 1;
+    const speed = (s.downed ? 22 : jogging ? 112 : crawl ? 36 : 64) * wetDrag * tired;
     if (mag > 0.08) {
+      clickWalks.delete(s);
       if (Math.abs(mx) > Math.abs(my)) s.dir = mx > 0 ? "e" : "w";
       else s.dir = my > 0 ? "s" : "n";
       moveAxis(s, mx * speed * stepDt, my * speed * stepDt);
       s.x = Math.max(8, Math.min(WORLD_W - 8, s.x));
       s.speed = speed;
       if (jogging) s.stamina = Math.max(8, s.stamina - stepDt * 2);
-      else s.stamina = Math.min(100, s.stamina + stepDt * 3);
+      else s.stamina = Math.min(100, s.stamina + stepDt * 3 * regen);
     } else {
-      s.speed = 0;
-      s.stamina = Math.min(100, s.stamina + stepDt * 8);
+      const xBefore = s.x;
+      const yBefore = s.y;
+      stepClick(s, stepDt);
+      const moved = s.x !== xBefore || s.y !== yBefore;
+      if (!moved) s.speed = 0;
+      s.stamina = Math.min(100, s.stamina + stepDt * (moved ? 3 : 8) * regen);
     }
-    if (s.stamina <= 0) down(s);
   }
   if ((s.wing ?? 0) === 4 && !s.cross) stepRing(s, stepDt);
   s.time = Math.min(0.999, s.time + stepDt / DAY_LEN);
   stepWeather(s, stepDt);
   if (!swinging) tendSelf(s, stepDt, input);
+  const atFloor = s.health <= FAINT_HP;
   const wing = s.wing ?? 0;
   setRealm(0);
   stepCritters(s, stepDt);
@@ -2059,6 +2413,117 @@ export function step(s: GameState, dt: number, input: Input) {
     tickCow(s);
     tickGoat(s);
   }
+  if (atFloor || s.health <= FAINT_HP) resolvePendingFaint(s);
+  closeStep(s, stepDt);
+}
+
+const WOUND_SEC = 60;
+const wounds = new WeakMap<GameState, number>();
+const errandRun = new WeakMap<GameState, { posted: boolean; id: string; x: number; y: number }>();
+
+/** The only wound writer. Called from the ghoul bite. */
+function markWound(s: GameState) {
+  wounds.set(s, s.clock + WOUND_SEC);
+}
+
+export function healthCause(s: GameState): HealthCause {
+  if (s.life?.wakeGrace) return "fainted";
+  const until = wounds.get(s);
+  if (until != null && s.clock < until) return "wounded";
+  const hungerV = s.life?.hunger ?? 0;
+  const thirstV = s.life?.thirst ?? 0;
+  const hunger = hungerV > WAKE_GRACE_NEED;
+  const thirst = thirstV > WAKE_GRACE_NEED;
+  if (thirst && (!hunger || thirstV >= hungerV)) return "thirst";
+  if (hunger) return "hunger";
+  return "none";
+}
+
+export function drinkAim(s: GameState): { id: string; x: number; y: number } | null {
+  const run = errandRun.get(s);
+  return run ? { id: run.id, x: run.x, y: run.y } : null;
+}
+
+function messageLocked(s: GameState): boolean {
+  const cur = s.message ?? "";
+  return saveFailingProbe() || cur.includes("hit a snag");
+}
+
+function wellStand(): { id: string; x: number; y: number } | null {
+  const well = SPOTS.find((sp) => sp.id === "well");
+  if (!well) return null;
+  const cx = well.x + well.w / 2;
+  const cy = well.y + well.h / 2;
+  const open = footBlocked(cx, cy) ? nearestOpen(cx, cy) : { x: cx, y: cy };
+  return { id: "well", x: open?.x ?? cx, y: open?.y ?? cy };
+}
+
+type HomePortal = {
+  id: string;
+  x: number;
+  y: number;
+  wing: GameState["wing"];
+  landX: number;
+  landY: number;
+  dir: GameState["dir"];
+  name: string;
+};
+
+/** The existing return door for a realm that has no well. Landings come from sideGate. */
+function homePortal(wing: number): HomePortal | null {
+  const id = EXIT_ID[wing];
+  const anchor = exitAnchor(wing);
+  if (!id || !anchor) return null;
+  const gate = sideGate({ wing: wing as GameState["wing"], x: anchor.x, y: anchor.y } as GameState);
+  if (!gate) return null;
+  return { id, x: gate.x, y: gate.y, wing: gate.wing, landX: gate.landX, landY: gate.landY, dir: gate.dir, name: gate.name };
+}
+
+const EXIT_ID: Record<number, string> = {
+  1: "heaven-gate",
+  [-1]: "naraka-exit",
+  2: "grove-return",
+  3: "combat-return",
+  4: "ring-return",
+  5: "armour-return",
+  6: "weapon-return",
+  7: "quarry-return",
+  8: "sanctum-return",
+  9: "market-return",
+  10: "enchant-return",
+  11: "wilds-return",
+  12: "descent-return",
+  13: "tech-return",
+  14: "medic-return",
+  15: "bio-return",
+  16: "library-return",
+  17: "jyotish-return",
+  18: "mantra-return",
+  19: "mansion-return",
+};
+
+function exitAnchor(wing: number): { x: number; y: number } | null {
+  if (wing === 1) return HEAVEN_GATE;
+  if (wing === -1) return SVARGA_GATE;
+  if (wing === 2) return GROVE_RETURN;
+  if (wing === 3) return COMBAT_RETURN;
+  if (wing === 4) return RING_RETURN;
+  if (wing === 5) return ARMOUR_RETURN;
+  if (wing === 6) return WEAPON_RETURN;
+  if (wing === 7) return QUARRY_RETURN;
+  if (wing === 8) return SANCTUM_RETURN;
+  if (wing === 9) return MARKET_RETURN;
+  if (wing === 10) return ENCHANT_RETURN;
+  if (wing === 11) return WILDS_RETURN;
+  if (wing === 12) return DESCENT_RETURN;
+  if (wing === 13) return TECH_RETURN;
+  if (wing === 14) return MEDIC_RETURN;
+  if (wing === 15) return BIO_RETURN;
+  if (wing === 16) return LIBRARY_RETURN;
+  if (wing === 17) return JYOTISH_RETURN;
+  if (wing === 18) return MANTRA_RETURN;
+  if (wing === 19) return MANSION_RETURN;
+  return null;
 }
 
 function tendSelf(s: GameState, dt: number, input: Input) {
@@ -2074,9 +2539,10 @@ function tendSelf(s: GameState, dt: number, input: Input) {
     Math.min(100, 100 - life.hunger * 0.35 - life.thirst * 0.35 - life.dirt * 0.2 - Math.max(0, 40 - s.stamina) * 0.45),
   );
   ensureHealth(s);
-  const strain = (life.hunger > 85 ? 1 : 0) + (life.thirst > 85 ? 1 : 0);
-  if (s.downed) s.health = Math.max(8, s.health - dt * 0.4);
-  else if (strain > 0) s.health = Math.max(0, s.health - dt * 2 * strain);
+  if (life.wakeGrace && life.hunger <= WAKE_GRACE_NEED && life.thirst <= WAKE_GRACE_NEED) life.wakeGrace = false;
+  const strain = (life.hunger > WAKE_GRACE_NEED ? 1 : 0) + (life.thirst > WAKE_GRACE_NEED ? 1 : 0);
+  const floor = life.wakeGrace ? WAKE_GRACE_HP_FLOOR : FAINT_HP;
+  if (strain > 0) s.health = Math.max(floor, s.health - dt * 2 * strain);
   else if (life.hunger < 45 && life.thirst < 45 && s.stamina > 25) s.health = Math.min(100, s.health + dt * 1.4);
   if (s.weather !== "clear" && life.hunger < 70) grant(s, "survival", dt * 0.35);
   if (life.emote > 0) life.emote = Math.max(0, life.emote - dt);
@@ -2094,6 +2560,7 @@ function tendSelf(s: GameState, dt: number, input: Input) {
     if (life.chore === "magic") life.chore = "";
   }
   if (steered || s.action || input.frozen || s.downed) return;
+  if (clickWalks.has(s)) return;
   if (s.auto === false) {
     s.speed = 0;
     s.cast = null;
@@ -2115,6 +2582,47 @@ function tendSelf(s: GameState, dt: number, input: Input) {
     life.face = "need";
   }
 
+  if (life.thirst > 84) {
+    const wing = s.wing ?? 0;
+    const well = wing === 0 ? wellStand() : null;
+    const portal = well ? null : homePortal(wing);
+    const aim = well ?? (portal ? { id: portal.id, x: portal.x, y: portal.y } : null);
+    life.errand = "drink";
+    if (life.emote <= 0) life.face = "need";
+    if (aim) {
+      const prior = errandRun.get(s);
+      const same = prior?.id === aim.id;
+      let posted = same ? prior.posted : false;
+      if (!well && !posted && !messageLocked(s)) {
+        s.message = causeLine("home");
+        posted = true;
+      }
+      errandRun.set(s, { posted, id: aim.id, x: aim.x, y: aim.y });
+      if (Math.hypot(aim.x - s.x, aim.y - s.y) < 12) {
+        if (well) {
+          drinkAt(s, "well");
+          life.face = "heart";
+          life.emote = 2.2;
+          life.errand = null;
+          life.route = [];
+          errandRun.delete(s);
+          return;
+        }
+        if (portal && !s.cross) {
+          s.speed = 0;
+          life.route = [];
+          s.cross = { t: 0, wing: portal.wing, x: portal.landX, y: portal.landY, dir: portal.dir, name: portal.name, moved: false };
+          return;
+        }
+      }
+      if (followGoal(s, dt, aim.x, aim.y, 32) === "stuck") {
+        life.route = [];
+        life.pause = 0.6;
+      }
+    }
+    return;
+  }
+
   if ((s.wing ?? 0) === 1) {
     returnFromSvarga(s, dt);
     return;
@@ -2131,25 +2639,6 @@ function tendSelf(s: GameState, dt: number, input: Input) {
     return;
   }
   const night = isNight(s.time);
-  if (life.thirst > 84) {
-    life.errand = "drink";
-    if (life.emote <= 0) life.face = "need";
-    if (Math.hypot(150 - s.x, 120 - s.y) < 12) {
-      life.thirst = Math.max(0, life.thirst - 50);
-      s.stamina = Math.min(100, s.stamina + 6);
-      s.message = "He drinks at the well.";
-      life.face = "heart";
-      life.emote = 2.2;
-      life.errand = null;
-      life.route = [];
-      return;
-    }
-    if (followGoal(s, dt, 150, 120, 32) === "stuck") {
-      life.route = [];
-      life.pause = 0.6;
-    }
-    return;
-  }
   if (night) {
     const bedX = 118;
     const bedY = 70;
@@ -2158,7 +2647,15 @@ function tendSelf(s: GameState, dt: number, input: Input) {
     if (Math.hypot(bedX - s.x, bedY - s.y) < 16) {
       s.cast = null;
       const slept = sleepNow(s);
-      s.message = `He lies down in the house. ${slept.msg ?? "Dawn comes."}`;
+      const dawn = `He lies down in the house. ${slept.msg ?? "Dawn comes."}`;
+      s.uiEvent = {
+        save: slept.save,
+        summary: slept.summary,
+        panel: slept.panel,
+        msg: dawn,
+      };
+      s.message = dawn;
+      markSystem(dawn, slept.system === true);
       life.face = "heart";
       life.emote = 2.2;
       life.errand = null;
@@ -2262,7 +2759,9 @@ function trainGrove(s: GameState, dt: number) {
   s.speed = 0;
   if (life.skipUntil > s.clock) return;
   const note = grant(s, plot.skill, 6);
-  s.message = `He practices at the ${plot.name.toLowerCase()}.${note}`;
+  const practiced = `He practices at the ${plot.name.toLowerCase()}.${note}`;
+  s.message = practiced;
+  markSystem(practiced, true);
   life.skipUntil = s.clock + 2.6;
   groveTurn = (groveTurn + 1) % plots.length;
 }
@@ -2404,9 +2903,13 @@ function trainMagic(s: GameState, dt: number): boolean {
     life.face = "happy";
     life.emote = 1.3;
     life.pause = 0.12;
-    s.message = onPlot
-      ? `He practices ${name} on the courtyard, the magic plot. Magic ${s.magic}. Mana ${Math.round(s.mana)}.${learned}`
-      : `The working fades. Magic is only trained on the courtyard.`;
+    if (onPlot) {
+      const practiced = `He practices ${name} on the courtyard, the magic plot. Magic ${s.magic}. Mana ${Math.round(s.mana)}.${learned}`;
+      s.message = practiced;
+      markSystem(practiced, true);
+    } else {
+      s.message = "The working fades. Magic is only trained on the courtyard.";
+    }
     return true;
   }
   if (life.chore !== "magic") return false;
@@ -2547,7 +3050,10 @@ function tendFarm(s: GameState, dt: number): boolean {
     else if (Math.abs(dy) > 1) s.dir = dy > 0 ? "s" : "n";
     const result = interact(s, job.x, job.y);
     if (s.action) s.message = job.say;
-    else if (result.msg) s.message = result.msg;
+    else if (result.msg) {
+      s.message = result.msg;
+      markSystem(result.msg, result.system === true);
+    }
     life.route = [];
     if (!s.action) {
       life.skip = job.id;
@@ -2658,9 +3164,9 @@ function pickRoam(s: GameState) {
   life.route = [];
 }
 
-/** Meadow travel stays on the dirt path. The yard still walks around walls. */
-function autoBlocked(x: number, y: number): boolean {
-  if (y >= 520) return true;
+/** Meadow travel stays on the dirt path. Other realms use their own feet, not the yard's south clamp. */
+export function autoBlocked(x: number, y: number): boolean {
+  if (realmNow() === 0 && y >= 520) return true;
   return footBlocked(x, y);
 }
 
@@ -2673,7 +3179,7 @@ function axisElbow(x0: number, y0: number, x1: number, y1: number): number[] | n
   return null;
 }
 
-export function autoRoute(x0: number, y0: number, x1: number, y1: number, axis = false): number[] {
+export function autoRoute(x0: number, y0: number, x1: number, y1: number, axis = false, thin = true): number[] {
   const cols = Math.ceil(347 / PATH_G);
   const rows = Math.ceil(960 / PATH_G);
   const key = (x: number, y: number) => y * cols + x;
@@ -2780,6 +3286,7 @@ export function autoRoute(x0: number, y0: number, x1: number, y1: number, axis =
     pts.push((chain[i]! % cols) * PATH_G, ((chain[i]! / cols) | 0) * PATH_G);
   }
   pts.push(x1, y1);
+  if (!thin) return pts;
   return thinRoute(pts, axis);
 }
 
@@ -2846,18 +3353,23 @@ function followGoal(s: GameState, dt: number, x: number, y: number, speed: numbe
     life.ty = gy;
     life.route = Math.hypot(gx - s.x, gy - s.y) < 8 ? [] : autoRoute(s.x, s.y, gx, gy);
   }
+  return driveRoute(s, life, gx, gy, dt, speed);
+}
+
+/** The one route walker. Autonomy stores the route on life. A click stores it on the order. */
+function driveRoute(s: GameState, hold: { route: number[] }, gx: number, gy: number, dt: number, speed: number): "walk" | "arrive" | "stuck" {
   let guard = 0;
-  while (life.route.length >= 2 && guard++ < 6) {
-    const wx = life.route[0]!;
-    const wy = life.route[1]!;
+  while (hold.route.length >= 2 && guard++ < 6) {
+    const wx = hold.route[0]!;
+    const wy = hold.route[1]!;
     if (autoBlocked(wx, wy)) {
-      life.route = life.route.slice(2);
+      hold.route = hold.route.slice(2);
       continue;
     }
     if (Math.hypot(wx - s.x, wy - s.y) < 4) {
       s.x = wx;
       s.y = wy;
-      life.route = life.route.slice(2);
+      hold.route = hold.route.slice(2);
       continue;
     }
     const dx = wx - s.x;
@@ -2874,10 +3386,10 @@ function followGoal(s: GameState, dt: number, x: number, y: number, speed: numbe
     else if (!autoBlocked(nx, s.y) && Math.abs(nx - s.x) > 0.4) s.x = nx;
     else if (!autoBlocked(s.x, ny) && Math.abs(ny - s.y) > 0.4) s.y = ny;
     else if (slipCorner(s, dx, dy)) {
-      life.route = [];
+      hold.route = [];
     } else {
       unstick(s);
-      life.route = [];
+      hold.route = [];
       return "stuck";
     }
     s.speed = gait(speed);
@@ -2907,6 +3419,257 @@ function followGoal(s: GameState, dt: number, x: number, y: number, speed: numbe
     }
   }
   return "stuck";
+}
+
+type ClickKind = "object" | "gate" | "tile" | "none";
+
+type ClickWalk = {
+  kind: ClickKind;
+  id: string;
+  actX: number;
+  actY: number;
+  gx: number;
+  gy: number;
+  route: number[];
+};
+
+const clickWalks = new WeakMap<GameState, ClickWalk>();
+const clickRealm = new WeakMap<GameState, number>();
+let clickPaths = 0;
+
+/** A wing change this walk did not make (autonomy, errand, ring) drops the order. The walk's own gate already cleared it. */
+function dropClickWalk(s: GameState) {
+  clickWalks.delete(s);
+  clickRealm.set(s, s.wing ?? 0);
+}
+
+function noteClickRealm(s: GameState) {
+  const wing = s.wing ?? 0;
+  const prev = clickRealm.get(s);
+  if (prev !== undefined && prev !== wing) clickWalks.delete(s);
+  clickRealm.set(s, wing);
+}
+
+export function clickWalking(s: GameState): boolean {
+  return clickWalks.has(s);
+}
+
+/** How many path searches the last clicks spent. A click searches once, not once a frame. */
+export function takeClickPaths(): number {
+  const n = clickPaths;
+  clickPaths = 0;
+  return n;
+}
+
+const ENTRY_ID: Record<number, string> = {
+  [-1]: "naraka-gate",
+  1: "svarga-gate",
+  2: "grove-door",
+  3: "combat-door",
+  4: "ring-door",
+  5: "armour-door",
+  6: "weapon-door",
+  7: "quarry-door",
+  8: "sanctum-door",
+  9: "market-door",
+  10: "enchant-door",
+  11: "wilds-door",
+  12: "descent-door",
+  13: "tech-door",
+  14: "medic-door",
+  15: "bio-door",
+  16: "library-door",
+  17: "jyotish-door",
+  18: MANTRA_DOOR_ID,
+  19: "mansion-door",
+};
+
+function gateKnownFrom(wing: number, id: string): boolean {
+  if (wing === 0) return Object.values(ENTRY_ID).includes(id);
+  if (wing === 1) return id === MANTRA_DOOR_ID || id === "heaven-gate";
+  return EXIT_ID[wing] === id;
+}
+
+function stableGateId(fromWing: number, gate: SideGate): string {
+  if (fromWing === 1 && gate.wing === 18) return MANTRA_DOOR_ID;
+  if (fromWing === 1 && gate.wing === 0) return "heaven-gate";
+  if (fromWing === 18 && gate.wing === 1) return EXIT_ID[18] ?? "mantra-return";
+  if (fromWing !== 0 && fromWing !== 1 && gate.wing !== fromWing) return EXIT_ID[fromWing] ?? ENTRY_ID[gate.wing] ?? "gate";
+  if (fromWing === 0) return ENTRY_ID[gate.wing] ?? "gate";
+  return EXIT_ID[fromWing] ?? "gate";
+}
+
+export type ClickHit = { kind: ClickKind; id: string; x: number; y: number; realm: number };
+
+export type ClickResolved =
+  | { ok: true; hit: ClickHit; route: number[]; standX: number; standY: number }
+  | { ok: false; fail: { id: string; line: string } };
+
+function inferClick(s: GameState, x: number, y: number): ClickHit {
+  const wing = s.wing ?? 0;
+  const gate = sideGate({ wing, x, y } as GameState);
+  if (gate) return { kind: "gate", id: stableGateId(wing, gate), x: gate.x, y: gate.y, realm: wing };
+  const water = WATER_SOURCES.find((w) => w.realm === wing && x >= w.x && x <= w.x + w.w && y >= w.y && y <= w.y + w.h);
+  if (water) return { kind: "object", id: water.id, x: water.x + water.w / 2, y: water.y + water.h / 2, realm: wing };
+  if (wing === 0) {
+    const t = pickTarget(s, x, y);
+    if (t) return { kind: "object", id: t.id, x: t.x + t.w / 2, y: t.y + t.h / 2, realm: wing };
+  }
+  if (wing === 2) {
+    const plot = grovePlotAt(x, y);
+    if (plot) return { kind: "object", id: plot.id, x: plot.x + plot.w / 2, y: plot.y + plot.h / 2, realm: wing };
+  }
+  if (wing === 3) {
+    const plot = combatPlotAt(x, y);
+    if (plot) return { kind: "object", id: plot.id, x: plot.x + plot.w / 2, y: plot.y + plot.h / 2, realm: wing };
+  }
+  if (wing >= 5 && wing <= 11) {
+    const plot = craftPlotAt(wing, x, y);
+    if (plot) return { kind: "object", id: plot.id, x: plot.x + plot.w / 2, y: plot.y + plot.h / 2, realm: wing };
+  }
+  return { kind: "tile", id: "tile", x, y, realm: wing };
+}
+
+function sameGate(a: SideGate, b: SideGate): boolean {
+  return a.x === b.x && a.y === b.y && a.wing === b.wing;
+}
+
+/** Nearest open 8px cell in this gate's own zone, or null. The zone test is sideGate, not a copied radius. */
+function gateStandCell(s: GameState, gate: SideGate): { x: number; y: number } | null {
+  if (!autoBlocked(gate.x, gate.y)) return { x: gate.x, y: gate.y };
+  const cols = Math.ceil(347 / PATH_G);
+  const rows = Math.ceil(960 / PATH_G);
+  const cellX = Math.max(0, Math.min(cols - 1, Math.round(gate.x / PATH_G)));
+  const cellY = Math.max(0, Math.min(rows - 1, Math.round(gate.y / PATH_G)));
+  const wing = s.wing ?? 0;
+  let best: { x: number; y: number; dGate: number; dDruid: number } | null = null;
+  for (let dy = -6; dy <= 6; dy++) {
+    for (let dx = -6; dx <= 6; dx++) {
+      const cx = cellX + dx;
+      const cy = cellY + dy;
+      if (cx < 0 || cy < 0 || cx >= cols || cy >= rows) continue;
+      const x = cx * PATH_G;
+      const y = cy * PATH_G;
+      if (autoBlocked(x, y)) continue;
+      const at = sideGate({ wing, x, y } as GameState);
+      if (!at || !sameGate(at, gate)) continue;
+      const dGate = Math.hypot(x - gate.x, y - gate.y);
+      const dDruid = Math.hypot(x - s.x, y - s.y);
+      if (!best || dGate < best.dGate - 1e-6 || (Math.abs(dGate - best.dGate) <= 1e-6 && dDruid < best.dDruid - 1e-6)) {
+        best = { x, y, dGate, dDruid };
+      }
+    }
+  }
+  return best ? { x: best.x, y: best.y } : null;
+}
+
+/** Path once. The walk goal is the last open point, never a solid. Empty means no path. */
+function planStand(x0: number, y0: number, x1: number, y1: number): { route: number[]; x: number; y: number } | null {
+  clickPaths += 1;
+  const route = autoRoute(x0, y0, x1, y1, false, false);
+  if (!route.length) return null;
+  const open: number[] = [];
+  for (let i = 0; i < route.length; i += 2) {
+    const x = route[i]!;
+    const y = route[i + 1]!;
+    if (autoBlocked(x, y)) break;
+    open.push(x, y);
+  }
+  if (open.length < 2) return null;
+  return { route: open, x: open[open.length - 2]!, y: open[open.length - 1]! };
+}
+
+export function resolveClick(
+  s: GameState,
+  x: number,
+  y: number,
+  over?: { realm?: number; kind?: ClickKind; id?: string },
+): ClickResolved {
+  const wing = s.wing ?? 0;
+  setRealm(wing);
+  if (over?.kind === "none") return { ok: false, fail: clickFail("noAction") };
+  if (over?.realm != null && over.realm !== wing) return { ok: false, fail: clickFail("unreachable") };
+  if (over?.kind === "gate" && over.id && !gateKnownFrom(wing, over.id)) return { ok: false, fail: clickFail("unreachable") };
+  const hit = over?.kind && over.kind !== "tile" && over.id
+    ? { kind: over.kind, id: over.id, x, y, realm: wing }
+    : inferClick(s, x, y);
+  if (hit.kind === "none") return { ok: false, fail: clickFail("noAction") };
+  if (hit.realm !== wing) return { ok: false, fail: clickFail("unreachable") };
+  let goalX = hit.x;
+  let goalY = hit.y;
+  if (hit.kind === "gate") {
+    const gate = sideGate({ wing, x: hit.x, y: hit.y } as GameState);
+    if (gate) {
+      const stand = gateStandCell(s, gate);
+      if (!stand) return { ok: false, fail: clickFail("noPath") };
+      goalX = stand.x;
+      goalY = stand.y;
+    }
+  }
+  const planned = planStand(s.x, s.y, goalX, goalY);
+  if (!planned) return { ok: false, fail: clickFail("noPath") };
+  return { ok: true, hit, route: planned.route, standX: planned.x, standY: planned.y };
+}
+
+function beginGoto(s: GameState, x: number, y: number) {
+  const wing = s.wing ?? 0;
+  setRealm(wing);
+  const gate = sideGate({ wing, x, y } as GameState);
+  if (gate) {
+    const here = sideGate(s);
+    if (here && here.x === gate.x && here.y === gate.y) {
+      clickWalks.delete(s);
+      sayResult(s, interact(s, gate.x, gate.y));
+      return;
+    }
+  } else if (Math.hypot(s.x - x, s.y - y) <= REACH) {
+    clickWalks.delete(s);
+    sayResult(s, interact(s, x, y));
+    return;
+  }
+  const resolved = resolveClick(s, x, y);
+  if (!resolved.ok) {
+    clickWalks.delete(s);
+    s.message = resolved.fail.line;
+    return;
+  }
+  clickWalks.set(s, {
+    kind: resolved.hit.kind,
+    id: resolved.hit.id,
+    actX: resolved.hit.x,
+    actY: resolved.hit.y,
+    gx: resolved.standX,
+    gy: resolved.standY,
+    route: resolved.route,
+  });
+}
+
+function finishClick(s: GameState, order: ClickWalk) {
+  clickWalks.delete(s);
+  s.speed = 0;
+  if (order.kind === "tile") return;
+  if (Math.hypot(s.x - order.actX, s.y - order.actY) > REACH) {
+    s.message = clickFail("noPath").line;
+    return;
+  }
+  sayResult(s, interact(s, order.actX, order.actY));
+}
+
+function stepClick(s: GameState, dt: number) {
+  const order = clickWalks.get(s);
+  if (!order || s.action || s.cross) return;
+  setRealm(s.wing ?? 0);
+  const status = driveRoute(s, order, order.gx, order.gy, dt, 64);
+  if (status === "stuck") {
+    clickWalks.delete(s);
+    s.speed = 0;
+    if (order.kind !== "tile" && Math.hypot(s.x - order.actX, s.y - order.actY) <= REACH) finishClick(s, order);
+    else s.message = clickFail("noPath").line;
+    return;
+  }
+  const atAct = order.kind !== "gate" && order.kind !== "tile" && Math.hypot(s.x - order.actX, s.y - order.actY) <= REACH;
+  const atStand = Math.hypot(s.x - order.gx, s.y - order.gy) < 8;
+  if (status === "arrive" || atAct || atStand) finishClick(s, order);
 }
 
 function faceFor(s: GameState): Life["face"] {
@@ -3886,6 +4649,15 @@ export function releaseGoat(s: GameState): string {
   g.dir = "s";
   cutGoat(s, g.x, g.y);
   return "A slash of light. The goat walks the courtyard.";
+}
+
+/**
+ * The gamepad Konami release, called from the frame loop: the release and its notice happen here, and the save goes
+ * through the frame's one consumer (takeFrameSave) instead of a direct mid-frame save (DEF-T16-DOUBLE-ROTATE-001).
+ */
+export function freeGoat(s: GameState): void {
+  s.message = releaseGoat(s);
+  intentNeedsSave = true;
 }
 
 export function bedsAlive(s: GameState): number {
