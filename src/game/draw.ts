@@ -1,5 +1,5 @@
 import { ARMOUR_DOOR, ARMOUR_PLOTS, ARMOUR_RETURN, CHAR_FOOT_Y, CHAR_H, CHAR_W, COMBAT_DOOR, COMBAT_PLOTS, COMBAT_RETURN, DEFS, DESCENT_DOOR, DESCENT_RETURN, TECH_DOOR, TECH_RETURN, TECH_SOLIDS, MEDIC_DOOR, MEDIC_RETURN, MEDIC_SOLIDS, BIO_DOOR, BIO_RETURN, BIO_SOLIDS, LIBRARY_DOOR, LIBRARY_RETURN, LIBRARY_SOLIDS, JYOTISH_DOOR, JYOTISH_RETURN, JYOTISH_SOLIDS, MANTRA_DOOR, MANTRA_RETURN, MANTRA_SOLIDS, MANSION_DOOR, MANSION_RETURN, ENCHANT_DOOR, ENCHANT_PLOTS, ENCHANT_RETURN, FISH_WATER, FLOOR_H, GOAT_PEN, GROVE_DOOR, GROVE_PLOTS, GROVE_RETURN, HEAVEN_GATE, MARKET_DOOR, MARKET_PLOTS, MARKET_RETURN, MEADOW, QUARRY_DOOR, QUARRY_PLOTS, QUARRY_RETURN, REAPER_FRAMES, RING_DOOR, RING_RETURN, RING_STONES, SANCTUM_DOOR, SANCTUM_PLOTS, SANCTUM_RETURN, SEAM_ROCKS, TILE, VISIT_DOOR, WEAPON_DOOR, WEAPON_PLOTS, WEAPON_RETURN, WILDS_DOOR, WILDS_PLOTS, WILDS_RETURN, WORLD_H, WORLD_W, floorEdge, defOf, type Bird, type Dir, type GameState, type Plot, type ReaperPose, type SpellId } from "./content.ts";
-import { fitSprite, type SpriteFitMode } from "./spriteFit.ts";
+import { fitSprite, lastStripFrame, stationCropRects, type SpriteFitMode } from "./spriteFit.ts";
 import { devSpriteLayers } from "./dev-sprites.ts";
 import type { Sheets } from "./assets.ts";
 import { birdGlow } from "./birdsong.ts";
@@ -4232,6 +4232,9 @@ function sitSprite(
   g.drawImage(img, sx, sy, srcW, srcH, dx, dy, dw, dh);
 }
 
+/** Crop strip frame width, from DRUIDI_ASSET_MANIFEST.md (greens/tomato/cabbage: 32 px frames). */
+const CROP_FRAME_W = 32;
+
 function paintGrovePlots(g: CanvasRenderingContext2D, sheets: Sheets): void {
   const bed = (x: number, y: number, w: number, h: number, img?: HTMLImageElement) => {
     tileFill(g, img, x + 1, y + 1, w - 2, h - 2);
@@ -4252,9 +4255,18 @@ function paintGrovePlots(g: CanvasRenderingContext2D, sheets: Sheets): void {
       for (let row = y + 6; row < y + h - 3; row += 5) g.fillRect(x + 3, row, w - 6, 1);
       g.fillStyle = YARD_LIGHT;
       for (let row = y + 5; row < y + h - 3; row += 5) g.fillRect(x + 3, row, w - 6, 1);
-      sitSprite(g, sheets.greens, x + 4, y, 24, h, 0, 0, 16, 16);
-      sitSprite(g, sheets.tomato, x + 32, y, 24, h, 0, 0, 16, 16);
-      sitSprite(g, sheets.cabbage, x + 58, y, 24, h, 0, 0, 16, 16);
+      // ART-GRID-002: whole ripe crop frames at 1x (manifest frame 32 wide, pivot (16, frameH-1)),
+      // replacing a 16x16 cut at (0,0) that held 0/0/7 opaque pixels.
+      const crops = [sheets.greens, sheets.tomato, sheets.cabbage];
+      const ready = crops.every((img) => !!img && img.width >= CROP_FRAME_W);
+      if (ready) {
+        const rects = stationCropRects(x, y, w, h, CROP_FRAME_W, crops.map((img) => img!.height));
+        crops.forEach((img, i) => {
+          const r = rects[i]!;
+          const frame = lastStripFrame(img!.width, CROP_FRAME_W);
+          g.drawImage(img!, frame * CROP_FRAME_W, 0, CROP_FRAME_W, r.dh, r.dx, r.dy, r.dw, r.dh);
+        });
+      }
     } else if (id === "g-herb") {
       bed(x, y, w, h, sheets.landSoil);
       for (let i = 0; i < 6; i++) sitSprite(g, sheets.flowers, x + (i % 3) * 26, y + Math.floor(i / 3) * 14, 26, 16, (i % 3) * 16, Math.floor(i / 3) * 16, 16, 16);

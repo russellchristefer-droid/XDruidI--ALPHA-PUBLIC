@@ -29,3 +29,35 @@ export function fitSprite(
   const dh = Math.max(1, Math.round(srcH * scale));
   return { dx: x + Math.round((w - dw) / 2), dy: y + h - dh - 1, dw, dh };
 }
+
+/**
+ * ART-GRID-002. Where whole crop frames land in a grove station plot (the
+ * Tilled Bed). Frames are drawn at 1x, never scaled. Each of `count` frames
+ * gets an equal slot across the plot; the frame's pivot sits at the slot's
+ * centre column and on the row 1 px above the plot's bottom edge.
+ * Pivot is (frameW / 2, frameH - 1), the manifest pivot for crops/greens.png
+ * and crops/tomato.png (32x64, pivot (16,63)) and crops/cabbage.png (32x32,
+ * pivot (16,31)), and the same pivot drawPlotCrop uses. Draw only: nothing
+ * here feeds collision, interaction or navigation.
+ */
+export function stationCropRects(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  frameW: number,
+  frameHs: readonly number[],
+): SpriteRect[] {
+  const count = frameHs.length;
+  const pivotX = Math.floor(frameW / 2);
+  const footY = y + h - 2;
+  return frameHs.map((frameH, i) => {
+    const cx = x + Math.floor(((i + 0.5) * w) / count);
+    return { dx: cx - pivotX, dy: footY - (frameH - 1), dw: frameW, dh: frameH };
+  });
+}
+
+/** Last frame of a left-to-right stage strip (ripe stage), as drawPlotCrop clamps the stage. */
+export function lastStripFrame(imgW: number, frameW: number): number {
+  return Math.max(0, Math.floor(imgW / frameW) - 1);
+}

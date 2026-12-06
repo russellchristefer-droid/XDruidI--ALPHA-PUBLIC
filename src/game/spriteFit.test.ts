@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { GROVE_PLOTS, GROVE_SOLIDS } from "./content.ts";
-import { fitSprite } from "./spriteFit.ts";
+import { fitSprite, lastStripFrame, stationCropRects } from "./spriteFit.ts";
 
 const plot = (id: string) => {
   const p = GROVE_PLOTS.find((q) => q.id === id);
@@ -65,4 +65,23 @@ test("visual change leaves collision and interaction geometry untouched", () => 
   assert.equal(GROVE_PLOTS.length, 14);
   assert.deepEqual(GROVE_SOLIDS[6], { x: 250, y: 216, w: 24, h: 16 });
   assert.deepEqual(GROVE_SOLIDS[2], { x: 44, y: 268, w: 52, h: 28 });
+});
+
+test("ART-GRID-002: Tilled Bed crop frames sit at 1x with manifest pivots on integer pixels", () => {
+  // g-farm plot (content.ts GROVE_PLOTS): x 40, y 64, w 88, h 36; greens 32x64, tomato 32x64, cabbage 32x32
+  const rects = stationCropRects(40, 64, 88, 36, 32, [64, 64, 32]);
+  assert.equal(rects.length, 3);
+  for (const r of rects) {
+    for (const v of [r.dx, r.dy, r.dw, r.dh]) assert.ok(Number.isInteger(v));
+    assert.equal(r.dw, 32);
+    assert.equal(r.dy + r.dh - 1, 64 + 36 - 2); // pivot row = foot row, 1 px above plot bottom edge
+  }
+  assert.deepEqual(rects.map((r) => r.dh), [64, 64, 32]);
+  assert.deepEqual(rects.map((r) => r.dx + 16), [54, 84, 113]); // pivot columns: equal slots across the bed
+});
+
+test("ART-GRID-002: last strip frame is the ripe stage and never negative", () => {
+  assert.equal(lastStripFrame(192, 32), 5);
+  assert.equal(lastStripFrame(32, 32), 0);
+  assert.equal(lastStripFrame(10, 32), 0);
 });
