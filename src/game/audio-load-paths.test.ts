@@ -32,3 +32,22 @@ test("literal load paths are registered exactly", () => {
 test("no audio.ts load path points into mods/ (owner hold GAP-AUDIO-CHANT-01)", () => {
   assert.equal(/mods\/sounds/.test(src), false);
 });
+
+/**
+ * AUDIO-REG-003 (audio-lead, 2026-12-07): reverse check. Registered files that no audio.ts load
+ * path can reach are served but never played. Template segments match broadly, so this is an
+ * upper bound on reachability. The known set is pinned so a new unreached file fails loudly and
+ * gets recorded in docs/DRUIDI_AUDIO_MANIFEST.md instead of silently shipping.
+ */
+const loadRes = loads.map(toRe);
+const unreached = files.filter((f) => !loadRes.some((re) => re.test(f)));
+const KNOWN_UNREACHED: readonly string[] = ["/game/audio/rooster.mp3"];
+
+test("registered files unreached by any audio.ts load path match the recorded set", () => {
+  assert.deepEqual([...unreached].sort(), [...KNOWN_UNREACHED].sort());
+});
+
+test("every recorded unreached file is still a registered row", () => {
+  for (const f of KNOWN_UNREACHED) assert.ok(files.includes(f), f);
+});
+
