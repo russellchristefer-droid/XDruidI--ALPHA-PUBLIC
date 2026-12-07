@@ -30,3 +30,8 @@ Sim (seed 7151, dt 0.05, sim/clock-tier-sim.ts): every tier value triggered; 8:0
 - Sim seed 7151, `node --experimental-strip-types sim/clock-tier-sim.ts 7151 960 0.05` exit 0, md5 f7cd8877fafd8227220ce223c2766114 (rerun identical). Transitions: 8 AM 43.25 s, 9 AM 103.20, 12 PM 283.20, 5 PM 583.25, 6 PM 643.25, 8 PM night 763.25, day 2 at 6:48 AM 768.70. All tier values triggered. Multi-day 2880 s exit 0: day changes 768.70, 1566.20, 2362.25.
 - Drift vs 2026-12-05: night onset -0.85 s; day roll +4.50 s; night tier visible 5.45 s (was 0.10 s); day lengths +5.45 / +2.30 s. See DEF-CTS-NIGHTBED-DRIFT-001.
 - Save round-trip (writeSave l.423 / readSaveFrom l.730, in-memory store): time, clock, day equal.
+
+### 2026-12-07 07:24 ET, run 3 (clock-tier-simulator)
+- Lineage origin/main 10d2d32 (unchanged since run 2). Seed 7151, dt 0.05: day sim exit 0, multi-day sim exit 0; output identical to 2026-12-06 (md5 f7cd8877). Night onset 763.25 s, day rolls at 768.70 / 1566.20 / 2362.25 s (6:48 AM wake). Every tier value triggered. No drift on the same lineage; the 2026-12-06 drift is attributed to the lineage change.
+- Persistence: new clone test src/game/clock-save.test.ts locks clock round-trip through the save format at five tier points plus a stepped rollover (6/6 pass). Status: Implemented - unverified.
+
