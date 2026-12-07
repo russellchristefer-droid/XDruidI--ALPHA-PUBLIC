@@ -1,5 +1,5 @@
 import { ARMOUR_DOOR, ARMOUR_PLOTS, ARMOUR_RETURN, CHAR_FOOT_Y, CHAR_H, CHAR_W, COMBAT_DOOR, COMBAT_PLOTS, COMBAT_RETURN, DEFS, DESCENT_DOOR, DESCENT_RETURN, TECH_DOOR, TECH_RETURN, TECH_SOLIDS, MEDIC_DOOR, MEDIC_RETURN, MEDIC_SOLIDS, BIO_DOOR, BIO_RETURN, BIO_SOLIDS, LIBRARY_DOOR, LIBRARY_RETURN, LIBRARY_SOLIDS, JYOTISH_DOOR, JYOTISH_RETURN, JYOTISH_SOLIDS, MANTRA_DOOR, MANTRA_RETURN, MANTRA_SOLIDS, MANSION_DOOR, MANSION_RETURN, ENCHANT_DOOR, ENCHANT_PLOTS, ENCHANT_RETURN, FISH_WATER, FLOOR_H, GOAT_PEN, GROVE_DOOR, GROVE_PLOTS, GROVE_RETURN, HEAVEN_GATE, MARKET_DOOR, MARKET_PLOTS, MARKET_RETURN, MEADOW, QUARRY_DOOR, QUARRY_PLOTS, QUARRY_RETURN, REAPER_FRAMES, RING_DOOR, RING_RETURN, RING_STONES, SANCTUM_DOOR, SANCTUM_PLOTS, SANCTUM_RETURN, SEAM_ROCKS, TILE, VISIT_DOOR, WEAPON_DOOR, WEAPON_PLOTS, WEAPON_RETURN, WILDS_DOOR, WILDS_PLOTS, WILDS_RETURN, WORLD_H, WORLD_W, floorEdge, defOf, type Bird, type Dir, type GameState, type Plot, type ReaperPose, type SpellId } from "./content.ts";
-import { fitSprite, lastStripFrame, stationCropRects, type SpriteFitMode } from "./spriteFit.ts";
+import { fitSprite, GROVE_STATION_CUTS, lastStripFrame, stationCropRects, type SheetCut, type SpriteFitMode } from "./spriteFit.ts";
 import { devSpriteLayers } from "./dev-sprites.ts";
 import type { Sheets } from "./assets.ts";
 import { birdGlow } from "./birdsong.ts";
@@ -4269,7 +4269,7 @@ function paintGrovePlots(g: CanvasRenderingContext2D, sheets: Sheets): void {
       }
     } else if (id === "g-herb") {
       bed(x, y, w, h, sheets.landSoil);
-      for (let i = 0; i < 6; i++) sitSprite(g, sheets.flowers, x + (i % 3) * 26, y + Math.floor(i / 3) * 14, 26, 16, (i % 3) * 16, Math.floor(i / 3) * 16, 16, 16);
+      GROVE_STATION_CUTS.herbFlowers.forEach((c: SheetCut, i: number) => sitSprite(g, sheets.flowers, x + (i % 3) * 26, y + Math.floor(i / 3) * 14, 26, 16, c.sx, c.sy, c.sw, c.sh));
     } else if (id === "g-herd" || id === "g-fish" || id === "g-heal") {
       pool(x, y, w, h);
       if (id === "g-herd") {
@@ -4279,7 +4279,8 @@ function paintGrovePlots(g: CanvasRenderingContext2D, sheets: Sheets): void {
         g.fillRect(x, y, w, 1);
       }
     } else if (id === "g-build" || id === "g-track") {
-      sitSprite(g, sheets.rocks, x, y, w, h, id === "g-track" ? 48 : 0, 0, 48, 48);
+      const c = id === "g-track" ? GROVE_STATION_CUTS.trackRocks : GROVE_STATION_CUTS.buildRocks;
+      sitSprite(g, sheets.rocks, x, y, w, h, c.sx, c.sy, c.sw, c.sh);
       yardLip(g, x, y, w, h);
     } else if (id === "g-explore") {
       g.fillStyle = YARD_IVORY;
@@ -4293,7 +4294,8 @@ function paintGrovePlots(g: CanvasRenderingContext2D, sheets: Sheets): void {
     } else if (id === "g-wood") {
       sitSprite(g, sheets.treeStump, x, y, w, h, 0, 0, 0, 0, "legacy-fit");
     } else if (id === "g-cook") {
-      sitSprite(g, sheets.campfire, x, y, w, h, 0, 56, 48, 40);
+      const c = GROVE_STATION_CUTS.cookFire;
+      sitSprite(g, sheets.campfire, x, y, w, h, c.sx, c.sy, c.sw, c.sh);
     } else if (id === "g-live") {
       g.fillStyle = YARD_GOLD_D;
       g.fillRect(x, y + 4, 2, h - 4);

@@ -61,3 +61,33 @@ export function stationCropRects(
 export function lastStripFrame(imgW: number, frameW: number): number {
   return Math.max(0, Math.floor(imgW / frameW) - 1);
 }
+
+/**
+ * ART-GRID-003. Source cuts for the grove station props that paintGrovePlots
+ * (draw.ts) draws with sitSprite, kept here as data so a test can check each
+ * cut against the real sheet. Sheet paths are the src/game/assets.ts keys.
+ * Frame data from DRUIDI_ASSET_MANIFEST.md where it exists:
+ *  - crops/flowers.png 48x48, 16x16 cells, pivot (8,15) (licence UNKNOWN, NOT Farm Life; not enlarged).
+ *  - props/seam-rocks.png 192x48, 4 frames 48x48, pivot (24,40).
+ *  - fx/campfire.png 192x96, frame data UNKNOWN in the manifest; the cut is the existing code's.
+ * Draw only: nothing here feeds collision, interaction or navigation.
+ */
+export type SheetCut = { sheet: string; sx: number; sy: number; sw: number; sh: number };
+
+export const GROVE_STATION_CUTS: {
+  readonly herbFlowers: readonly SheetCut[];
+  readonly buildRocks: SheetCut;
+  readonly trackRocks: SheetCut;
+  readonly cookFire: SheetCut;
+} = {
+  herbFlowers: [0, 1, 2, 3, 4, 5].map((i) => ({ sheet: "/game/crops/flowers.png", sx: (i % 3) * 16, sy: Math.floor(i / 3) * 16, sw: 16, sh: 16 })),
+  buildRocks: { sheet: "/game/props/seam-rocks.png", sx: 0, sy: 0, sw: 48, sh: 48 },
+  trackRocks: { sheet: "/game/props/seam-rocks.png", sx: 48, sy: 0, sw: 48, sh: 48 },
+  cookFire: { sheet: "/game/fx/campfire.png", sx: 0, sy: 56, sw: 48, sh: 40 },
+};
+
+/** True when the cut is a non-empty integer rectangle wholly inside a sheet of imgW x imgH. */
+export function cutInSheet(c: SheetCut, imgW: number, imgH: number): boolean {
+  const ints = [c.sx, c.sy, c.sw, c.sh].every((v) => Number.isInteger(v));
+  return ints && c.sw > 0 && c.sh > 0 && c.sx >= 0 && c.sy >= 0 && c.sx + c.sw <= imgW && c.sy + c.sh <= imgH;
+}
