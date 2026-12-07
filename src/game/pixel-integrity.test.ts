@@ -1,0 +1,72 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { CHAR_H, CHAR_W } from "./content.ts";
+import { PLAYER_ROWS, playerClipFrames, playerSheetIssues, readPngSize, type SheetSize } from "./pixel-integrity.ts";
+
+const root = new URL("../../", import.meta.url);
+const assetsSrc = readFileSync(new URL("src/game/assets.ts", root), "utf8");
+
+/** Player sheet paths exactly as assets.ts loads them: key -> /game/char/... */
+function charUrls(): Map<string, string> {
+  const out = new Map<string, string>();
+  const re = /^\s*"?([A-Za-z0-9-]+)"?:\s*(?:art\()?"(\/game\/char\/[^"?]+)/gm;
+  for (const m of assetsSrc.matchAll(re)) out.set(m[1], m[2]);
+  return out;
+}
+
+function sizeOf(path: string): { width: number; height: number } {
+  const file = new URL("public" + path, root);
+  assert.ok(existsSync(file), path + " exists");
+  const size = readPngSize(new Uint8Array(readFileSync(file)));
+  assert.ok(size, path + " is a PNG");
+  return size;
+}
+
+test("readPngSize reads IHDR and refuses non-PNG bytes", () => {
+  const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 1, 224, 0, 0, 1, 80]);
+  assert.deepEqual(readPngSize(png), { width: 480, height: 336 });
+  assert.equal(readPngSize(new Uint8Array(24)), null);
+  assert.equal(readPngSize(png.slice(0, 20)), null);
+});
+
+test("clip frame counts come from describeClip", () => {
+  const frames = playerClipFrames();
+  assert.equal(frames.get("idle"), 2);
+  assert.equal(frames.get("walk"), 8);
+  assert.equal(frames.get("axe"), 6);
+  assert.equal(frames.get("shovel"), 7);
+  assert.equal(frames.size, 11);
+});
+
+test("every played player sheet, in every outfit assets.ts loads, is one 80x112 grid with no mixed resolution", () => {
+  assert.equal(CHAR_W, 80);
+  assert.equal(CHAR_H, 112);
+  const urls = charUrls();
+  const frames = playerClipFrames();
+  const sheets: SheetSize[] = [];
+  for (const prefix of ["", "plain", "court"]) {
+    for (const [sheet, n] of frames) {
+      const key = prefix ? prefix + sheet[0].toUpperCase() + sheet.slice(1) : sheet;
+      const path = urls.get(key);
+      if (!path) continue; // outfit has no such sheet; describeClip falls back at draw time
+      sheets.push({ key, ...sizeOf(path), frames: n });
+    }
+  }
+  assert.ok(sheets.length >= 29, "checked " + sheets.length + " sheets");
+  assert.deepEqual(playerSheetIssues(sheets), []);
+});
+
+test("a sheet drawn at another resolution is named, with the size it should be", () => {
+  const issues = playerSheetIssues([
+    { key: "axe", width: 480, height: 336, frames: 6 },
+    { key: "bigAxe", width: 576, height: 384, frames: 6 },
+    { key: "short", width: 400, height: 336, frames: 6 },
+  ]);
+  assert.deepEqual(issues, [
+    "bigAxe: width 576 is not a whole number of 80-px cells.",
+    "bigAxe: height 384 should be " + PLAYER_ROWS + " rows of 112 px (336).",
+    "bigAxe: the clip plays 6 frames, so the sheet should be 480 px wide, not 576.",
+    "short: the clip plays 6 frames, so the sheet should be 480 px wide, not 400.",
+  ]);
+});
