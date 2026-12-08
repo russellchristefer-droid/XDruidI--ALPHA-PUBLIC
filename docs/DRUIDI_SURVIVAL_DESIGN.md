@@ -35,3 +35,6 @@ Sim (seed 7151, dt 0.05, sim/clock-tier-sim.ts): every tier value triggered; 8:0
 - Lineage origin/main 10d2d32 (unchanged since run 2). Seed 7151, dt 0.05: day sim exit 0, multi-day sim exit 0; output identical to 2026-12-06 (md5 f7cd8877). Night onset 763.25 s, day rolls at 768.70 / 1566.20 / 2362.25 s (6:48 AM wake). Every tier value triggered. No drift on the same lineage; the 2026-12-06 drift is attributed to the lineage change.
 - Persistence: new clone test src/game/clock-save.test.ts locks clock round-trip through the save format at five tier points plus a stepped rollover (6/6 pass). Status: Implemented - unverified.
 
+
+- 2026-12-08 07:20 ET clock-tier-simulator run 4: main 79856bd (changelog.tsx only since 10d2d32). Seed 7151 day sim exit 0 md5 f7cd8877fafd8227220ce223c2766114, identical to 2026-12-07; multi-day exit 0, diff empty (night 763.25/1560.75/2358.25 s, day rolls 768.70/1566.20/2362.25 s). No drift. Clock tests added to npm test (local only). Status: Implemented - unverified.
+
