@@ -95,3 +95,36 @@ First-run record: file created 2026-12-05 by audio-lead (COS-2 daily routine, fi
 - Verified (for the partner you verify): none assigned
 - Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
 - Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. Note: rooster.mp3 is a served, unplayed file with UNKNOWN licence; removing it is Chief of Staff's call, not done here.
+- Guards on bot/audio-lead/daily at e5189615 (Amendment 3/3a): (1) merge-base --is-ancestor 83ce135 exit 128 (object absent) PASS; (2) rev-list --objects grep 2bd98464 count 0 PASS; (3) LIVE_RECON_NITRO_TOKEN in tree 0 PASS (not opened); (4) secret-pattern scan of diff e1c4349..HEAD: 3 hits, all the substring "sk-" inside RISK-* IDs, false positives, no secrets PASS; (5) non-force push to bot/audio-lead/daily only; (6) png/gif/aseprite/zip in diff vs origin/main 0 PASS.
+- Pushed: e51896150ed8c93351051942f848e58f76242272 bot/audio-lead/daily 08:16 ET (fast-forward e1c4349..e518961, non-force; ls-remote tip matches). Includes slice commit 34d41d0e and the record commit. Not a deploy; no PR opened.
+- Timestamp correction (append-only): the run 3 final record and manifest headings say 08:17 ET; box clock read 08:16:30 ET at their write. Record written well inside the 08:54 deadline.
+
+## audio-lead daily 2026-12-08 08:23 ET, run 4
+- Window: slot 07:55, record due by 08:54 (routine fired 08:22 ET)
+- Inputs read: in progress (working-tree docs/DRUIDI_BOT_CONTRACT.md 220 lines, sha256 e4075049ea22e3e1…, unchanged since run 3; remaining reads pending)
+- Slice: pending selection (planned candidate AUDIO-MUTE-004 from run 3)
+- Pillar: pending
+- Work done: in-progress record written first
+- Tests: none yet
+- Status: In progress   Evidence: this record
+- Next increment: complete four-location read and one bounded slice; final record to follow before 08:54
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping
+- Blockers and escalations: none yet
+
+## audio-lead daily 2026-12-08 08:24 ET, run 4
+- Window: slot 07:55, record due by 08:54 (routine fired 08:22 ET; In progress record written 08:22 ET)
+- Inputs read: working-tree docs/DRUIDI_BOT_CONTRACT.md 220 lines, sha256 e4075049ea22e3e1468512d39de99e525c158bee38431eb720b8d2d1cf713dde (unchanged; owner-directive sections 133-220 re-read, latest dated section Amendment 3a 2026-12-04 8:26 PM ET, no later one). 157-line branch copy not read (/workspace/druidi is not a git repository, as recorded in run 1). docs/DRUIDI_AUDIO_MANIFEST.md 63 lines sha256 e291dbca…; docs/DRUIDI_RISK_REGISTER.md 155 lines sha256 46244b9c… (unchanged since run 3); docs/briefs/PLAN_V2_FULLTEXT.txt 151 lines sha256 0f36382d… (unchanged); docs/reviews AUDIO_*/TO_BOTS_* listing (newest TO_BOTS_2026-11-12_0820.txt; no new audio work order); previous daily records runs 1-3. Repo: git fetch origin exit 0; origin/main 79856bd15b5cc5b0d2bf0264b1377040e1a498b1 (new: CHANGELOG-011, changelog.tsx only); origin/bot/audio-lead/daily e51896150ed8c93351051942f848e58f76242272 before this run. Live: https://Xdruidi.grok.me HTTP 200, assets/index-PZ4BeOms.js, sha256 15a6e515f76efaf4f22d37d6cd29b469b1c02a0ed0d3e0c3ee771a21469aa50d (unchanged; no audio-lane change is live). Art pack: not needed this slice.
+- Reconciliation: 103 audio files on origin/main 79856bd (fresh count); mods/sounds/*.json: 1 (mantra_chant.json, owner hold, not wired). Unknown-source: 103 of 103, licence UNKNOWN each (manifest dated append 2026-12-08 08:24 ET).
+- Slice: AUDIO-MUTE-004 mute-gate routing check: static test that every source in src/game/audio.ts reaches the speakers only through the master gain, which is 0 while muted (mute-playability record)
+- Pillar: tile-click world (readability tier: mute covers every cue, so muted play loses no sound that bypasses the toggle)
+- Work done: /workspace/scratch/audio-lead/repo on bot/audio-lead/daily: git merge --no-edit origin/main, merge commit 3951a976d149623046a724f0558ae3cdbd87b185 (first attempt failed on missing git identity, retried with -c user.name/email = audio-lead). Added src/game/audio-mute-gate.test.ts (5 tests) and listed it in package.json "test". Commit bff4ba042da5cb2ad6a8c67fac5006f8353bc7df (exit 0). Mutation check: sed rerouting gain.connect(this.master) to this.ctx.destination in audio.ts gave pass 3 fail 2; audio.ts restored from copy (git diff 0 lines). Test-only; no playback, save, asset, or existing-system change.
+- Tests: node --experimental-strip-types --test src/game/audio-mute-gate.test.ts exit 0: tests 5 pass 5 fail 0. npm test exit 0: tests 195 pass 195 fail 0; tests 258 pass 258 fail 0. npx tsc --noEmit exit 0. npx eslint src/game/audio-mute-gate.test.ts exit 0.
+- Status: Implemented - unverified   Evidence: npm test exit 0, 258/258 pass on bff4ba04; audio-mute-gate.test.ts 5/5 pass
+- Next increment: AUDIO-MUTE-005 Proposed: list each audio.ts cue (bell toll, thunder, birdsong, cat, rooster, cow, goat, weather loops, music) against its visible or text equivalent in the UI source, and record the cues with no traced readable equivalent; read-only trace, no wiring change.
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
+- Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open.
+- Guards on bot/audio-lead/daily at bff4ba04 (Amendment 3/3a): (1) merge-base --is-ancestor 83ce135 exit 128 (object absent) PASS; (2) rev-list --objects grep 2bd98464 count 0 PASS; (3) LIVE_RECON_NITRO_TOKEN in tree 0 PASS (not opened); (4) secret-pattern lines added in diff e5189615..HEAD 0 PASS; (5) non-force push to bot/audio-lead/daily only; (6) png/gif/aseprite/zip in diff vs origin/main 0 PASS.
