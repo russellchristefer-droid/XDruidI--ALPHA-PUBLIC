@@ -19,6 +19,19 @@ function Changelog() {
           <Link to="/">Back to the yard</Link>
         </p>
 
+        <h2>2026-12-07</h2>
+        <h3>Systems</h3>
+        <ul>
+          <li>
+            The shared production contract and the knowledge base were reaffirmed after a full four-location read. The god-tier professional standard, definition of done checklist, roster discipline, and explicit technical-debt tracking remain locked. Documentation ownership is current so a new developer can understand the whole game from the docs alone in one afternoon. Saves and the live yard are unaffected.{" "}
+            <a href="https://github.com/russellchristefer-droid/XDruidI--ALPHA-PUBLIC/blob/main/docs/DRUIDI_BOT_CONTRACT.md">PROCESS-006</a>{" / "}<a href="https://github.com/russellchristefer-droid/XDruidI--ALPHA-PUBLIC/blob/main/docs/DOC_FRESHNESS.md">DOCS-008</a>
+          </li>
+          <li>
+            The public changelog continues as the visible proof of continuous development. Dated entries in plain language a non-developer can read, grouped by theme (realism, systems, content, fixes), newest first, each linking to its work-order ID, remain in the public source. History is never removed. The east house is mentioned only when relevant.{" "}
+            <a href="https://github.com/russellchristefer-droid/XDruidI--ALPHA-PUBLIC/commits/main/src/routes/changelog.tsx">CHANGELOG-011</a>
+          </li>
+        </ul>
+
         <h2>2026-11-22</h2>
         <h3>Systems</h3>
         <ul>
