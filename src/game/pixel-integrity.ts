@@ -61,3 +61,67 @@ export function playerSheetIssues(
   }
   return issues;
 }
+
+/**
+ * PIXEL-RES-002: the same rule for every non-player sheet draw.ts slices by a fixed cell.
+ * Each cell size is named once here, beside the draw.ts line that slices with it, so a sheet
+ * that does not divide evenly is caught by a test instead of showing a torn or shifted frame.
+ * h null means draw.ts takes the full image height as the cell (crops). rows is how many
+ * facings or poses the draw code reads from the sheet. Presentation only; nothing is saved.
+ */
+export type GridCell = { w: number; h: number | null; rows: number; drawnAt: string };
+
+export const SHEET_CELLS: Readonly<Record<string, GridCell>> = {
+  // drawAnimal: col * 72, row * 72, animalRow gives 4 facings (draw.ts:22-27, 1585-1587)
+  cowIdle: { w: 72, h: 72, rows: 4, drawnAt: "draw.ts:1585" },
+  cowWalk: { w: 72, h: 72, rows: 4, drawnAt: "draw.ts:1585" },
+  sowIdle: { w: 72, h: 72, rows: 4, drawnAt: "draw.ts:1585" },
+  sowWalk: { w: 72, h: 72, rows: 4, drawnAt: "draw.ts:1585" },
+  goatIdle: { w: 72, h: 72, rows: 4, drawnAt: "draw.ts:1585" },
+  goatWalk: { w: 72, h: 72, rows: 4, drawnAt: "draw.ts:1585" },
+  roosterIdle: { w: 72, h: 72, rows: 4, drawnAt: "draw.ts:1585" },
+  roosterWalk: { w: 72, h: 72, rows: 4, drawnAt: "draw.ts:1585" },
+  // paintMaid: col * 72, row 0, 72 x 72 (draw.ts:1734-1737)
+  maidS: { w: 72, h: 72, rows: 1, drawnAt: "draw.ts:1734" },
+  maidN: { w: 72, h: 72, rows: 1, drawnAt: "draw.ts:1734" },
+  maidW: { w: 72, h: 72, rows: 1, drawnAt: "draw.ts:1734" },
+  // paintXiang64: col * 64, row 0, 64 x 64 (draw.ts:1721-1723)
+  xiang64Idle: { w: 64, h: 64, rows: 1, drawnAt: "draw.ts:1721" },
+  // stable hand: 144-px columns, STABLE_ROW gives 4 facings (draw.ts:1740, 1812)
+  stableIdle: { w: 144, h: 144, rows: 4, drawnAt: "draw.ts:1812" },
+  stableWalk: { w: 144, h: 144, rows: 4, drawnAt: "draw.ts:1812" },
+  // courtyard cat: col * 64, row 0, 64 x 64 (draw.ts:5756-5758)
+  cat: { w: 64, h: 64, rows: 1, drawnAt: "draw.ts:5756" },
+  catWalk: { w: 64, h: 64, rows: 1, drawnAt: "draw.ts:5756" },
+  catSit: { w: 64, h: 64, rows: 1, drawnAt: "draw.ts:5756" },
+  catStand: { w: 64, h: 64, rows: 1, drawnAt: "draw.ts:5756" },
+  // drawCastRite: sheets[cast.spell] in 72-px columns (draw.ts:1263)
+  fireball: { w: 72, h: 72, rows: 1, drawnAt: "draw.ts:1263" },
+  nova: { w: 72, h: 72, rows: 1, drawnAt: "draw.ts:1263" },
+  holy: { w: 72, h: 72, rows: 1, drawnAt: "draw.ts:1263" },
+  ice: { w: 72, h: 72, rows: 1, drawnAt: "draw.ts:1263" },
+  iceball: { w: 72, h: 72, rows: 1, drawnAt: "draw.ts:1263" },
+  bolt: { w: 72, h: 72, rows: 1, drawnAt: "draw.ts:1263" },
+  spark: { w: 72, h: 72, rows: 1, drawnAt: "draw.ts:1263" },
+  poison: { w: 72, h: 72, rows: 1, drawnAt: "draw.ts:1263" },
+  drip: { w: 72, h: 72, rows: 1, drawnAt: "draw.ts:1263" },
+  // drawPlotCrop: fw 32, fh = img.height (draw.ts:1557-1559)
+  tomato: { w: 32, h: null, rows: 1, drawnAt: "draw.ts:1559" },
+  cabbage: { w: 32, h: null, rows: 1, drawnAt: "draw.ts:1559" },
+  greens: { w: 32, h: null, rows: 1, drawnAt: "draw.ts:1559" },
+};
+
+/** Every way a fixed-cell sheet breaks its grid, as plain sentences naming the draw.ts line. Empty means clean. */
+export function gridSheetIssues(sheets: readonly { key: string; width: number; height: number }[], cells: Readonly<Record<string, GridCell>> = SHEET_CELLS): string[] {
+  const issues: string[] = [];
+  for (const s of sheets) {
+    const c = cells[s.key];
+    if (!c) {
+      issues.push(`${s.key}: no cell size is named for this sheet.`);
+      continue;
+    }
+    if (s.width < c.w || s.width % c.w !== 0) issues.push(`${s.key}: width ${s.width} is not a whole number of ${c.w}-px cells (${c.drawnAt}).`);
+    if (c.h !== null && s.height !== c.rows * c.h) issues.push(`${s.key}: height ${s.height} should be ${c.rows} row(s) of ${c.h} px (${c.rows * c.h}) (${c.drawnAt}).`);
+  }
+  return issues;
+}

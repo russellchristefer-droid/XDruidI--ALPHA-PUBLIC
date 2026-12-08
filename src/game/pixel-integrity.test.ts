@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { CHAR_H, CHAR_W } from "./content.ts";
-import { PLAYER_ROWS, playerClipFrames, playerSheetIssues, readPngSize, type SheetSize } from "./pixel-integrity.ts";
+import { PLAYER_ROWS, SHEET_CELLS, gridSheetIssues, playerClipFrames, playerSheetIssues, readPngSize, type SheetSize } from "./pixel-integrity.ts";
 
 const root = new URL("../../", import.meta.url);
 const assetsSrc = readFileSync(new URL("src/game/assets.ts", root), "utf8");
@@ -69,4 +69,34 @@ test("a sheet drawn at another resolution is named, with the size it should be",
     "bigAxe: the clip plays 6 frames, so the sheet should be 480 px wide, not 576.",
     "short: the clip plays 6 frames, so the sheet should be 480 px wide, not 400.",
   ]);
+});
+
+/** Any sheet path exactly as assets.ts loads it: key -> /game/... */
+function anyUrl(key: string): string | undefined {
+  const re = new RegExp('^\\s*"?' + key + '"?:\\s*(?:art\\()?"(/game/[^"?]+)', "m");
+  return assetsSrc.match(re)?.[1];
+}
+
+test("PIXEL-RES-002: every fixed-cell creature, NPC, spell and crop sheet divides evenly into the cell draw.ts slices", () => {
+  const keys = Object.keys(SHEET_CELLS);
+  assert.equal(keys.length, 30);
+  const sheets = keys.map((key) => {
+    const path = anyUrl(key);
+    assert.ok(path, key + " is loaded by assets.ts");
+    return { key, ...sizeOf(path) };
+  });
+  assert.deepEqual(gridSheetIssues(sheets), []);
+});
+
+test("PIXEL-RES-002: a torn sheet is named with its cell and the draw.ts line", () => {
+  const issues = gridSheetIssues([
+    { key: "cowWalk", width: 430, height: 288 },
+    { key: "maidS", width: 432, height: 80 },
+    { key: "tomato", width: 192, height: 64 },
+    { key: "unknownSheet", width: 10, height: 10 },
+  ]);
+  assert.equal(issues.length, 3);
+  assert.match(issues[0], /cowWalk: width 430 is not a whole number of 72-px cells \(draw.ts:1585\)/);
+  assert.match(issues[1], /maidS: height 80 should be 1 row\(s\) of 72 px/);
+  assert.match(issues[2], /unknownSheet: no cell size is named/);
 });
