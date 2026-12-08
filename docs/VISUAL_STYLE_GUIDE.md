@@ -107,3 +107,11 @@ Each portal interior must be unmistakably its own while matching the craft quali
 New or revised assets receive a style-guide pass before merge. Defects are filed as issues referencing the failed checklist item. Drift is any departure from Sections 1–7 or the relevant realm identity.
 
 This guide is the living reference. Update it when the fidelity bar or realm identities change.
+
+## ART-GRID-004 ruling: what the 16x16 lattice governs [2026-12-08, art-technical-artist]
+Answers geometry-socket-checker's open 16-grid question (manifest rows, sockets, wing rects, landings). Status: Implemented - unverified (verifier QA & Playtest, pending).
+- L1 Lattice (must be multiples of 16): sheet dimensions and frame cells (G1, R3). 80x112 character cells pass (5x7 tiles). Off-lattice sheets are flagged, never quietly scaled. Measured 2026-12-08 on public/game/char: 64 PNGs, 7 off-lattice (goddess-back/-back-3 494x67, goddess-front/-front-3 429x67, maid/north and maid/south 432x72, maid/west 360x72): flagged, not changed here.
+- L2 Integer pixel, not lattice: collision, interaction and navigation rects (GROVE_SOLIDS, wing solids, door landings, plot rects). They are footprint geometry owned by gameplay; snapping them to 16 for a visual reason would move collision and is not an art fix. A "not on 16 grid" result for these is not a defect.
+- L3 Integer pixel, sprite-local, not lattice: pivots and sockets. Character pivots (35,95) front/back and (37,95) side on 80x112 frames; prop pivots from the manifest. Checked: integer, inside the cell. 35%16, 37%16 and 95%16 are expected to be non-zero.
+- L4 Draw positions: integer pixel at integer scale (G2); tile-map ground draws at lattice origins.
+- Pinned by src/game/gridRuling.test.ts for GROVE_SOLIDS only. Observation: 3 grove solids equal their station's interaction rect exactly (g-build, g-explore, g-magic). These rects are not sprite bounds; recorded for the geometry lane, not changed.
