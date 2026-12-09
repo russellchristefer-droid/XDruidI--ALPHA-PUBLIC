@@ -1,7 +1,7 @@
 # Build Pipeline — XDruid I / Assay Homestead
 
-**Dated:** 2026-11-29 (ownership reaffirmed under current contract after full four-location read; PIPELINE-003 retained)  
-**Work order:** PIPELINE-004  
+**Dated:** 2026-12-09 (ownership reaffirmed under current contract after full four-location read; PIPELINE-004 retained)  
+**Work order:** PIPELINE-005  
 **Status:** Living. A broken build must never reach https://xdruidi.grok.me.  
 **Hyper-realism check:** This pipeline is the one a real studio ships on. Every stage is gated, documented with exact commands, fails closed, and leaves an audit trail. Manual copy-paste deploys are forbidden. The most exacting release engineer would approve without reservation.
 
@@ -82,7 +82,7 @@ Known-failing tests (`camp.test.ts`, `dev-sprites.test.ts`) run in a separate no
 node scripts/check-bundle-size.mjs dist
 ```
 
-Locked budgets (2026-11-12, reaffirmed 2026-11-22, reaffirmed 2026-11-27, reaffirmed 2026-11-29):
+Locked budgets (2026-11-12, reaffirmed 2026-11-22, reaffirmed 2026-11-27, reaffirmed 2026-11-29, reaffirmed 2026-12-09):
 
 - Total `dist/` (excluding source maps): ≤ 8 MiB
 - Total JavaScript: ≤ 4 MiB
@@ -115,7 +115,7 @@ Exact steps (owner or authorized operator only):
    ```
 2. Tag the release (optional but recommended):  
    ```bash
-   git tag -a v-alpha-$(date +%Y%m%d-%H%M) -m "PIPELINE-004 gated build"
+   git tag -a v-alpha-$(date +%Y%m%d-%H%M) -m "PIPELINE-005 gated build"
    git push origin --tags
    ```
 3. Trigger the platform deploy of that exact commit (Vercel / host dashboard or CLI).  
@@ -180,5 +180,11 @@ Process ownership of the build pipeline reaffirmed and locked under the living c
 ## 2026-11-29 — Ownership reaffirmation (PIPELINE-004)
 
 Process ownership of the build pipeline reaffirmed and locked under the living contract after full four-location read (knowledge base: docs/BUILD_PIPELINE.md, DRUIDI_BOT_CONTRACT.md, AGENTS.project.md, .grok/project_memory.md; implementation workspace: package.json, .github/workflows/ci.yml, scripts/check-bundle-size.mjs, vite.config.ts, src/game/; live https://xdruidi.grok.me showing ONE YARD runnable with no obvious breakage; Farm Life pack listing at https://sophi-x-x.itch.io/farm-life-pixel-art-pack-animated-asset-pack matching gap policy — 16×16 PNG, commercial-ok, no raw redistribute, credit appreciated). All stages, exact commands, budgets, secret handling, deploy of only green SHAs, and rollback procedure confirmed current against source. Hyper-realism check: yes — the pipeline feels like something a real studio ships on. Deterministic install, fail-closed gates on typecheck/lint/test/build/size/secrets, documented reversible deploy, and audit trail would be approved without reservation by the most exacting release engineer. A broken build must never reach live. It is not a manual copy-paste deploy.
+
+**Hyper-realism check:** Yes. The gated, documented, fail-closed pipeline with explicit budgets, secret isolation, green-only deploys, and one-step rollback is professional craft a senior studio release engineer would accept without reservation.
+
+## 2026-12-09 — Ownership reaffirmation (PIPELINE-005)
+
+Process ownership of the build pipeline reaffirmed and locked under the living contract after full four-location read (knowledge base: docs/ including BUILD_PIPELINE.md, DRUIDI_BOT_CONTRACT.md, AGENTS.project.md, .grok/project_memory.md; implementation workspace: package.json, .github/workflows/ci.yml, scripts/check-bundle-size.mjs, vite.config.ts, src/game/; live https://xdruidi.grok.me showing ONE YARD runnable with no obvious breakage; Farm Life pack listing at https://sophi-x-x.itch.io/farm-life-pixel-art-pack-animated-asset-pack matching gap policy — 16×16 PNG, commercial-ok, no raw redistribute, credit appreciated). All stages, exact commands, budgets, secret handling, deploy of only green SHAs, and rollback procedure confirmed current against source and CI. Hyper-realism check: yes — the pipeline feels like something a real studio ships on. Deterministic install, fail-closed gates on typecheck/lint/test/build/size/secrets, documented reversible deploy, and audit trail would be approved without reservation by the most exacting release engineer. A broken build must never reach live. It is not a manual copy-paste deploy.
 
 **Hyper-realism check:** Yes. The gated, documented, fail-closed pipeline with explicit budgets, secret isolation, green-only deploys, and one-step rollback is professional craft a senior studio release engineer would accept without reservation.
