@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { CHAR_H, CHAR_W } from "./content.ts";
-import { PLAYER_ROWS, SHEET_CELLS, gridSheetIssues, playerClipFrames, playerSheetIssues, readPngSize, type SheetSize } from "./pixel-integrity.ts";
+import { CAT_CELL, CAT_CLIPS } from "./paint/blackCat.ts";
+import { PLAYER_ROWS, SHEET_CELLS, atlasClipIssues, gridSheetIssues, playerClipFrames, playerSheetIssues, readPngSize, type SheetSize } from "./pixel-integrity.ts";
 
 const root = new URL("../../", import.meta.url);
 const assetsSrc = readFileSync(new URL("src/game/assets.ts", root), "utf8");
@@ -79,7 +80,7 @@ function anyUrl(key: string): string | undefined {
 
 test("PIXEL-RES-002: every fixed-cell creature, NPC, spell and crop sheet divides evenly into the cell draw.ts slices", () => {
   const keys = Object.keys(SHEET_CELLS);
-  assert.equal(keys.length, 30);
+  assert.equal(keys.length, 43);
   const sheets = keys.map((key) => {
     const path = anyUrl(key);
     assert.ok(path, key + " is loaded by assets.ts");
@@ -99,4 +100,29 @@ test("PIXEL-RES-002: a torn sheet is named with its cell and the draw.ts line", 
   assert.match(issues[0], /cowWalk: width 430 is not a whole number of 72-px cells \(draw.ts:1585\)/);
   assert.match(issues[1], /maidS: height 80 should be 1 row\(s\) of 72 px/);
   assert.match(issues[2], /unknownSheet: no cell size is named/);
+});
+
+test("PIXEL-RES-003: a sheet with a missing frame is named with the frame count the draw code needs", () => {
+  const issues = gridSheetIssues([
+    { key: "bee", width: 32, height: 16 },
+    { key: "fxFaces", width: 400, height: 640 },
+  ]);
+  assert.equal(issues.length, 2);
+  assert.match(issues[0], /bee: the draw code steps through 3 frames, so the sheet needs 48 px of width, not 32 \(draw.ts:5691\)/);
+  assert.match(issues[1], /fxFaces: height 640 should be 11 row\(s\) of 64 px/);
+});
+
+test("PIXEL-RES-003: the black cat atlas holds every clip in paint/blackCat.ts in whole 64-px cells", () => {
+  const path = anyUrl("blackCat");
+  assert.ok(path, "blackCat is loaded by assets.ts");
+  assert.ok(CAT_CLIPS.length > 0);
+  assert.deepEqual(atlasClipIssues("blackCat", sizeOf(path), CAT_CELL, CAT_CLIPS), []);
+  const bad = atlasClipIssues("blackCat", { width: 128, height: 64 }, CAT_CELL, [
+    { id: "walkS", row: 0, frames: 6 },
+    { id: "walkN", row: 1, frames: 1 },
+  ]);
+  assert.deepEqual(bad, [
+    "blackCat: clip walkS plays 6 frames, but the sheet has 2 columns of 64 px.",
+    "blackCat: clip walkN reads row 1, but the sheet has 1 rows of 64 px.",
+  ]);
 });

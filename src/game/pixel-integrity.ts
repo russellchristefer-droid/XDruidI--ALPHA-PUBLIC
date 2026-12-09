@@ -69,7 +69,7 @@ export function playerSheetIssues(
  * h null means draw.ts takes the full image height as the cell (crops). rows is how many
  * facings or poses the draw code reads from the sheet. Presentation only; nothing is saved.
  */
-export type GridCell = { w: number; h: number | null; rows: number; drawnAt: string };
+export type GridCell = { w: number; h: number | null; rows: number; drawnAt: string; frames?: number };
 
 export const SHEET_CELLS: Readonly<Record<string, GridCell>> = {
   // drawAnimal: col * 72, row * 72, animalRow gives 4 facings (draw.ts:22-27, 1585-1587)
@@ -109,6 +109,26 @@ export const SHEET_CELLS: Readonly<Record<string, GridCell>> = {
   tomato: { w: 32, h: null, rows: 1, drawnAt: "draw.ts:1559" },
   cabbage: { w: 32, h: null, rows: 1, drawnAt: "draw.ts:1559" },
   greens: { w: 32, h: null, rows: 1, drawnAt: "draw.ts:1559" },
+  // PIXEL-RES-003. frames is the most columns the draw code steps through, so a sheet missing
+  // a frame is caught too, not only a torn one.
+  // courtyard cat, run mode: col * 64, row 0, 64 x 64, frames from width (draw.ts:5748, 5756)
+  catRun: { w: 64, h: 64, rows: 1, drawnAt: "draw.ts:5756" },
+  // paintBird: frame * 16, row 0, 16 x 16; fly and walk step % 4, takeoff and land reach frame 4 (draw.ts:4033-4045)
+  birdFly: { w: 16, h: 16, rows: 1, drawnAt: "draw.ts:4045", frames: 4 },
+  birdWalk: { w: 16, h: 16, rows: 1, drawnAt: "draw.ts:4045", frames: 4 },
+  birdTakeoff: { w: 16, h: 16, rows: 1, drawnAt: "draw.ts:4045", frames: 5 },
+  // courtyard bee and butterfly: col * 16, row 0, 16 x 16, col % 3 (draw.ts:5691, 5696-5701)
+  bee: { w: 16, h: 16, rows: 1, drawnAt: "draw.ts:5691", frames: 3 },
+  butterfly: { w: 16, h: 16, rows: 1, drawnAt: "draw.ts:5701", frames: 3 },
+  // drawEffect emotes over the player: frame * 80, row 0, 80 x 64, frame % 5 (draw.ts:1347-1349)
+  fxHearts: { w: 80, h: 64, rows: 1, drawnAt: "draw.ts:1349", frames: 5 },
+  fxDebuff: { w: 80, h: 64, rows: 1, drawnAt: "draw.ts:1349", frames: 5 },
+  fxTired: { w: 80, h: 64, rows: 1, drawnAt: "draw.ts:1349", frames: 5 },
+  fxMagic: { w: 80, h: 64, rows: 1, drawnAt: "draw.ts:1349", frames: 5 },
+  fxBuff: { w: 80, h: 64, rows: 1, drawnAt: "draw.ts:1349", frames: 5 },
+  fxStars: { w: 80, h: 64, rows: 1, drawnAt: "draw.ts:1349", frames: 5 },
+  // face emotes: frame * 80, row * 64, FACE_FX rows 0-10, frame % 5 (draw.ts:1285-1294, 1334-1339)
+  fxFaces: { w: 80, h: 64, rows: 11, drawnAt: "draw.ts:1339", frames: 5 },
 };
 
 /** Every way a fixed-cell sheet breaks its grid, as plain sentences naming the draw.ts line. Empty means clean. */
@@ -122,6 +142,32 @@ export function gridSheetIssues(sheets: readonly { key: string; width: number; h
     }
     if (s.width < c.w || s.width % c.w !== 0) issues.push(`${s.key}: width ${s.width} is not a whole number of ${c.w}-px cells (${c.drawnAt}).`);
     if (c.h !== null && s.height !== c.rows * c.h) issues.push(`${s.key}: height ${s.height} should be ${c.rows} row(s) of ${c.h} px (${c.rows * c.h}) (${c.drawnAt}).`);
+    if (c.frames !== undefined && s.width < c.frames * c.w) {
+      issues.push(`${s.key}: the draw code steps through ${c.frames} frames, so the sheet needs ${c.frames * c.w} px of width, not ${s.width} (${c.drawnAt}).`);
+    }
+  }
+  return issues;
+}
+
+/**
+ * PIXEL-RES-003: an atlas that keeps one clip per row (the black cat, paint/blackCat.ts) must hold
+ * every clip's row and frame count in whole cells. Returns plain sentences naming the clip.
+ * Presentation only; nothing is saved.
+ */
+export function atlasClipIssues(
+  key: string,
+  size: { width: number; height: number },
+  cell: number,
+  clips: readonly { id: string; row: number; frames: number }[],
+): string[] {
+  const issues: string[] = [];
+  if (size.width % cell !== 0) issues.push(`${key}: width ${size.width} is not a whole number of ${cell}-px cells.`);
+  if (size.height % cell !== 0) issues.push(`${key}: height ${size.height} is not a whole number of ${cell}-px cells.`);
+  const cols = Math.floor(size.width / cell);
+  const rows = Math.floor(size.height / cell);
+  for (const c of clips) {
+    if (c.row >= rows) issues.push(`${key}: clip ${c.id} reads row ${c.row}, but the sheet has ${rows} rows of ${cell} px.`);
+    if (c.frames > cols) issues.push(`${key}: clip ${c.id} plays ${c.frames} frames, but the sheet has ${cols} columns of ${cell} px.`);
   }
   return issues;
 }
