@@ -998,3 +998,5 @@ Status: Deferred (latent). The LE R1-R5 fix is to be bundled with a future load-
 
 - 2026-12-08 07:20 ET clock-tier-simulator: DEF-CTS-CLOCKTEST-NOT-IN-NPM-001 / DEF-CTS-CLOCKSAVE-TEST-NOT-IN-NPM-001: Implemented - unverified on local branch clock-tier-simulator/daily-2026-12-08 (package.json test script now lists src/game/clock.test.ts and src/game/clock-save.test.ts; npm test exit 0, 195 + 254 pass, 0 fail). Not pushed. DEF-CTS-NIGHTBED-DRIFT-001 unchanged (no game-code change on main 79856bd; bedtime ruling still needed).
 
+
+- 2026-12-09 07:21 ET clock-tier-simulator: DEF-CTS-DAYSECONDS-DOC-001 (Proposed): docs/SYSTEM_MAPS.md:35, docs/ARCHITECTURE.md:24 and docs/PERFORMANCE.md:14 give the day pace as DAY_SECONDS = 90, but DAY_SECONDS (src/game/content.ts:44) is read by no source file; the clock runs on DAY_LEN = 960 (content.ts:2507, logic.ts:2396). Work order: docs owner to correct the three lines (or remove the unused constant under a reviewed slice). No tuning changed. Tier table proposed in SYSTEM_MAPS (CLOCK-TIER-TABLE-001).

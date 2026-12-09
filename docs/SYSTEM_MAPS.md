@@ -54,3 +54,21 @@ Individual animals (cow, rooster, goat, sow) and the black cat carry persistent 
 ## 2026-11-23 — Dream and vision layer (DREAM-001)
 
 During sleep (night tub), ritual completion, or exhaustion, non-physical sequences occur. Deterministic per seed via selectDream. Content sourced strictly from portal cycle (loka return), occult sanctum (bees, chant, offerings), ritual focus staff, and creature memory. Impressions are symbolic (portal circle, milk pour, smoke path, staff roots, cat watch). Traces persist: spiritualDelta, rememberedSymbol, optional creatureEcho bond, waking message. Hyper-realism check: sequences feel like actual dream impressions, not UI markers; leave a readable waking consequence (remembered symbol or bond echo). Integration points in sleepNow and ritual effects pending full wiring.
+
+## 2026-12-09 — Clock tier table (CLOCK-TIER-TABLE-001, Proposed, clock-tier-simulator)
+
+Documents the clock as the code runs it on origin/main 63305bf. Docs only; no tuning changed. Note: the "DAY_SECONDS = 90" line under Time & Weather above names a constant (src/game/content.ts:44) that no source file reads; the live day pace is DAY_LEN (see DEF-CTS-DAYSECONDS-DOC-001).
+
+- Day length: DAY_LEN = 960 real seconds for 6am to 10pm (src/game/content.ts:2507). hour = 6 + time * 16 (content.ts:2509). New game starts at time 0.08, 7:16 AM (content.ts:2639).
+- Time advance: time += stepDt / DAY_LEN, capped at 0.999 (src/game/logic.ts:2396). Sleep or 4-hour skip rolls the day through rollDay (logic.ts:1862, rollDay at logic.ts:1880).
+- Night: hour >= 20 (content.ts:2513-2514).
+
+| Tier | Values and hour bounds | Source |
+|---|---|---|
+| Sky wash | dawn-amber hour < 8; dusk-violet 17 <= hour < 20; night-blue hour >= 20; none otherwise | src/game/draw.ts:2972-2978 |
+| Bird pace | dawn hour < 9 (0.62); dusk 17 <= hour < 20 (0.8); day otherwise (1) | src/game/birdsong.ts:231 |
+| Rooster | morning 6 <= hour < 9 and weather not storm; off otherwise | src/game/roostersound.ts:24-26 |
+| Hour toll | mark = floor(floor(hour) / 6): 1 (6-11), 2 (12-17), 3 (18-22) | src/game/audio.ts:968-970 |
+| Night flag | night hour >= 20; day otherwise | src/game/content.ts:2513-2514 |
+
+Seed-7151 headless sim (sim/clock-tier-sim.ts, 2880 s): night onset at 763.25 / 1560.75 / 2358.25 s, wake at 6:48 AM after each roll; every tier value above was seen. Intended bedtime: UNKNOWN (DEF-CTS-NIGHTBED-DRIFT-001).

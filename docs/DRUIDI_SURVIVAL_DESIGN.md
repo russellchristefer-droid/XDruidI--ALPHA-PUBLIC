@@ -38,3 +38,5 @@ Sim (seed 7151, dt 0.05, sim/clock-tier-sim.ts): every tier value triggered; 8:0
 
 - 2026-12-08 07:20 ET clock-tier-simulator run 4: main 79856bd (changelog.tsx only since 10d2d32). Seed 7151 day sim exit 0 md5 f7cd8877fafd8227220ce223c2766114, identical to 2026-12-07; multi-day exit 0, diff empty (night 763.25/1560.75/2358.25 s, day rolls 768.70/1566.20/2362.25 s). No drift. Clock tests added to npm test (local only). Status: Implemented - unverified.
 
+
+- 2026-12-09 07:21 ET clock-tier-simulator run 5: seed 7151 on origin/main 63305bf (docs-only change since 79856bd). Day sim `node --experimental-strip-types sim/clock-tier-sim.ts 7151 960 0.05` exit 0, md5 f7cd8877fafd8227220ce223c2766114, diff vs 2026-12-08 empty; multi-day 2880 s exit 0, diff empty. Night onset 763.25 / 1560.75 / 2358.25 s, wake 6:48 AM, all tier values triggered. No drift. Tier table proposed in docs/SYSTEM_MAPS.md (CLOCK-TIER-TABLE-001); doc gap DEF-CTS-DAYSECONDS-DOC-001 filed. Status: Implemented - unverified.
