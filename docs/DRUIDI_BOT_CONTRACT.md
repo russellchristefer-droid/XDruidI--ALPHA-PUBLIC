@@ -1,6 +1,6 @@
 # DRUIDI Bot Contract
 
-**Dated:** 2026-12-03 (ownership reaffirmed under elevated professional standard; PROCESS-006 / DOCS-008)  
+**Dated:** 2026-12-09 (ownership reaffirmed under elevated professional standard; PROCESS-007)  
 **Status:** Living constitution.  
 Owner's latest explicit instruction supersedes all prior text.  
 **Hyper-realism check:** This document and every process that cites it must themselves read as god-tier professional craft. The most exacting webmaster and art director must approve the workflow without reservation.
@@ -26,7 +26,7 @@ This file is the shared production contract that every specialist bot (Chief of 
 3. Live deployed build (https://xdruidi.grok.me).
 4. Art pack reference (https://sophi-x-x.itch.io/farm-life-pixel-art-pack-animated-asset-pack).
 
-## Professional standard (locked 2026-10-28, reaffirmed 2026-10-29, elevated and ownership locked 2026-12-02, reaffirmed 2026-12-03)
+## Professional standard (locked 2026-10-28, reaffirmed 2026-10-29, elevated and ownership locked 2026-12-02, reaffirmed 2026-12-03, reaffirmed 2026-12-09)
 
 All Druidi / XDruid I / Assay Homestead development must start and remain at god-tier professional webmaster and hyper-realistic 2D game development level — better than the combined output of every major studio and MMORPG team. This is non-negotiable and applies to every bot, every slice, every automation, and every human decision.
 
@@ -90,5 +90,6 @@ Debt is tracked explicitly as work orders (e.g., DEBT-XXX). Never accumulate sil
 - **2026-12-02:** PROCESS-005 — Full ownership of professional development standard locked after four-location read (knowledge base including this contract and AGENTS.project.md, implementation workspace especially `src/game/` pure TypeScript engine, live https://xdruidi.grok.me showing ONE YARD runnable, Farm Life pack listing matching gap policy). Definition-of-done checklist established. Roster discipline and debt tracking formalized. Hyper-realism check for the process: yes — the workflow is binary, documented, and would survive the most exacting webmaster and art director scrutiny without reservation. The placeholder contract is restored to full living text.
 - **2026-12-03:** PROCESS-006 — Ownership of the professional development standard reaffirmed and locked after full four-location read under the latest owner elevation (knowledge base: docs/ including this contract, AGENTS.project.md, .grok/project_memory.md; implementation workspace: pure TypeScript engine in src/game/ with logic.ts, content.ts, draw.ts, save.ts and related modules; live https://xdruidi.grok.me showing ONE YARD runnable with no obvious breakage; Farm Life pack listing by sophi-x-x matching gap policy, 16x16 PNG, commercial-ok, no raw redistribute). DoD checklist enforced. Automation audit requirement remains active (prompts not re-audited this slice; deferred to next process slice). Hyper-realism check for the process: yes — binary, documented, god-tier craft that the most exacting webmaster and art director would approve without reservation.
 - **2026-12-03:** DOCS-008 — Documentation knowledge base ownership reaffirmed after full four-location read. docs/ remains the complete, current knowledge base (architecture overview, system maps, content registry schema reference, save format spec, extension API docs, style guide cross-links, plain-English README). Every system change updates its doc in the same slice. Doc-freshness check performed and updated. Hyper-realism check: yes — a new developer can understand the whole game from docs alone in one afternoon. No docs describe code that no longer exists.
+- **2026-12-09:** PROCESS-007 — Ownership of the professional development standard reaffirmed and locked after full four-location read under the latest owner elevation (knowledge base: docs/ including this contract, AGENTS.project.md, .grok/project_memory.md; implementation workspace: pure TypeScript engine in src/game/ with logic.ts, content.ts, draw.ts, save.ts and related modules; live https://xdruidi.grok.me showing ONE YARD runnable with no obvious breakage; Farm Life pack listing by sophi-x-x matching gap policy, 16x16 PNG, commercial-ok, no raw redistribute). DoD checklist enforced. Automation audit requirement remains active (prompts not re-audited this slice; deferred to next process slice). Hyper-realism check for the process: yes — binary, documented, god-tier craft that the most exacting webmaster and art director would approve without reservation.
 
 This contract is the living reference. Update it when the standard or process changes. Every bot reads it first.
