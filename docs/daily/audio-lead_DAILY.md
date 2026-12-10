@@ -158,3 +158,35 @@ First-run record: file created 2026-12-05 by audio-lead (COS-2 daily routine, fi
 - Verified (for the partner you verify): none assigned
 - Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
 - Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open.
+
+- Guards on bot/audio-lead/daily at d4637980 (Amendment 3/3a): (1) merge-base --is-ancestor 83ce135 exit 128 (object absent) PASS; (2) rev-list --objects grep 2bd98464 count 0 PASS; (3) LIVE_RECON_NITRO_TOKEN in tree 0 PASS (not opened); (4) secret-pattern lines added in diff 9cede76..HEAD 0 PASS; (5) non-force push to bot/audio-lead/daily only; (6) png/gif/aseprite/zip in diff vs origin/main 0 PASS.
+- Pushed: d4637980f9d4d398801485d243ebbb4d9b8053b7 bot/audio-lead/daily 08:24 ET (fast-forward 9cede76..d463798, non-force; ls-remote tip matches). Includes merge 1403f6de, slice commit 53cfa415 and the record commit. Not a deploy; no PR opened. This guards/push line is appended after the pushed record copy, so the pushed copy lacks it.
+
+## audio-lead daily 2026-12-10 08:23 ET, run 6
+- Window: slot 07:55, record due by 08:54 (routine fired 08:23 ET)
+- Inputs read: in progress (working-tree docs/DRUIDI_BOT_CONTRACT.md 220 lines, sha256 e4075049ea22e3e1…, unchanged since run 5; remaining reads pending)
+- Slice: pending selection (planned candidate AUDIO-LIVE-001 from run 5)
+- Pillar: pending
+- Work done: in-progress record written first
+- Tests: none yet
+- Status: In progress   Evidence: this record
+- Next increment: complete four-location read and one bounded slice; final record to follow before 08:54
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping
+- Blockers and escalations: none yet
+
+## audio-lead daily 2026-12-10 08:25 ET, run 6
+- Window: slot 07:55, record due by 08:54 (routine fired 08:23 ET; In progress record written 08:23 ET)
+- Inputs read: working-tree docs/DRUIDI_BOT_CONTRACT.md 220 lines, sha256 e4075049ea22e3e1… (unchanged; owner-directive sections 133-220 re-read, latest dated section Amendment 3a 2026-12-04 8:26 PM ET, no later one). 157-line branch copy not read (/workspace/druidi is not a git repository, as recorded since run 1). docs/DRUIDI_AUDIO_MANIFEST.md 75 lines sha256 ccbc09c69337e5a2… (before this append); docs/DRUIDI_RISK_REGISTER.md 170 lines sha256 af4d6201c970c4cd… (new since run 5: RISK-AMV-PACKREF-FETCH-001 update and RISK-AMG-MAIN-TSC-001); docs/briefs/PLAN_V2_FULLTEXT.txt 151 lines sha256 0f36382d8a628c77… (unchanged); docs/reviews AUDIO_*/TO_BOTS_* listing (no new audio work order); ship/outbox listing (newest DISPATCH_BUILD-SPLIT-CLAMP-001_rev1d-f_2026-10-30.txt); previous records runs 1-5. Repo (clone): git fetch origin exit 0; origin/main a719e9201a0918faf85a50e40722bf58f0bb99bd (new: 8b87623, a719e92 CHANGELOG-012, src/routes/changelog.tsx only); origin/bot/audio-lead/daily d4637980f9d4d398801485d243ebbb4d9b8053b7 before this run. Live: https://Xdruidi.grok.me HTTP 200, assets/index-Cx-yklI6.js sha256 98fcc65feea4344fa957ba176e1b26d757b2d7966093daf17b3f8ef60a042591 (unchanged), plus assets/routes-DloImFXU.js sha256 545bbdfb05dbefc6… and assets/styles-pt9SUkOJ.css. Art pack: not needed this slice.
+- Reconciliation: 103 audio files on origin/main a719e92 (fresh count, all under public/game/audio/); mods/sounds/*.json: 1 (mantra_chant.json, owner hold, not wired). Unknown-source: 103 of 103, licence UNKNOWN each (manifest dated append 2026-12-10 08:25 ET).
+- Slice: AUDIO-LIVE-001 live audio-code audit: list every JS chunk the live build loads and grep each for Web Audio and /game/audio/ use; HEAD-check the referenced files on the live host
+- Pillar: tile-click world (readability: establishes what the live player can actually hear and which unlicensed files the live host serves)
+- Work done: curl --compressed of index.html, index-Cx-yklI6.js and routes-DloImFXU.js (all HTTP 200). Entry chunk: 0 matches for AudioContext, createGain, createOscillator, /game/audio/, new Audio(. routes chunk: AudioContext 2, webkitAudioContext 1, createGain 19, createOscillator 0, /game/audio/ 15, new Audio( 1; no other JS chunk referenced. HEAD on 7 live files (bell.mp3, theme.mp3, rooster.wav, cluck.wav, birds/call.wav, cat/groan-01.wav, thunder/thunder-1.ogg): all 200. Result: the live build ships audio playback code and serves licence-UNKNOWN files; run 5's "no audio code in the entry bundle" was entry-only and is superseded here. Clone /workspace/scratch/audio-lead/repo on bot/audio-lead/daily: git merge --no-edit origin/main exit 0 (first attempt exit 128, no committer identity on the box; retried with git -c user.name=audio-lead -c user.email=audio-lead@druidi.local, no config written), merge commit e6b0b0200767e73ed2c661dfc5e30b54a46a39ef. Added docs/reviews/AUDIO_LIVE-001_2026-12-10.md, commit 6f08fb9eeabde476727ddbc4aa079e42f3310f17 (exit 0). No code, playback, save, or asset change.
+- Tests: npm test exit 0 after merge: tests 195 pass 195 fail 0; tests 261 pass 261 fail 0. npx tsc --noEmit exit 2 after merge (exit 0 before it): src/routes/changelog.tsx(73,10) TS1003 and (73,235) TS1382, an HTML comment in TSX that comes unchanged from origin/main a719e92 (git diff origin/main HEAD -- that file: 0 lines). Out of the audio lane; already logged as RISK-AMG-MAIN-TSC-001, not re-logged, not fixed here.
+- Status: Implemented - unverified   Evidence: curl/grep counts above; npm test exit 0, 261/261 pass
+- Next increment: AUDIO-LIVE-002 Proposed: in the live routes-DloImFXU.js, locate where the AudioContext is created and resumed, and record whether playback waits for a player gesture and whether a visible sound toggle is shown (browser autoplay honesty); read-only. (AUDIO-MUTE-005 cue-to-readable-equivalent trace stays Proposed.)
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged; today's finding that those files are served live is recorded in the manifest append.
+- Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
