@@ -129,6 +129,29 @@ export const SHEET_CELLS: Readonly<Record<string, GridCell>> = {
   fxStars: { w: 80, h: 64, rows: 1, drawnAt: "draw.ts:1349", frames: 5 },
   // face emotes: frame * 80, row * 64, FACE_FX rows 0-10, frame % 5 (draw.ts:1285-1294, 1334-1339)
   fxFaces: { w: 80, h: 64, rows: 11, drawnAt: "draw.ts:1339", frames: 5 },
+  // PIXEL-RES-004. Svarga angels: paintAngel blits frame * ANGEL, row 0, ANGEL x ANGEL with ANGEL = 108
+  // (draw.ts:3895, 3997); frames is the top of each frame expression in svargaAngels (draw.ts:3942-3985).
+  seraphimIdle: { w: 108, h: 108, rows: 1, drawnAt: "draw.ts:3997", frames: 4 },
+  seraphimWalk: { w: 108, h: 108, rows: 1, drawnAt: "draw.ts:3997", frames: 4 },
+  seraphimFly: { w: 108, h: 108, rows: 1, drawnAt: "draw.ts:3997", frames: 9 },
+  seraphimAttack: { w: 108, h: 108, rows: 1, drawnAt: "draw.ts:3997", frames: 4 },
+  archangelFly: { w: 108, h: 108, rows: 1, drawnAt: "draw.ts:3997", frames: 4 },
+  archangelAttack: { w: 108, h: 108, rows: 1, drawnAt: "draw.ts:3997", frames: 3 },
+  cherubFly: { w: 108, h: 108, rows: 1, drawnAt: "draw.ts:3997", frames: 4 },
+  cherubShoot: { w: 108, h: 108, rows: 1, drawnAt: "draw.ts:3997", frames: 5 },
+  cherubArrow: { w: 108, h: 108, rows: 1, drawnAt: "draw.ts:3997", frames: 1 },
+  // Reaper: paintReaper blits col * 32, row * 32, 32 x 32; reaperRow reads rows 0-2 (S, E/W, N);
+  // frames per pose is REAPER_FRAMES in content.ts:740-751 (draw.ts:1603-1608, 1665-1679).
+  reaperIdle: { w: 32, h: 32, rows: 3, drawnAt: "draw.ts:1679", frames: 2 },
+  reaperWalk: { w: 32, h: 32, rows: 3, drawnAt: "draw.ts:1679", frames: 8 },
+  reaperHandsIdle: { w: 32, h: 32, rows: 3, drawnAt: "draw.ts:1679", frames: 2 },
+  reaperHandsWalk: { w: 32, h: 32, rows: 3, drawnAt: "draw.ts:1679", frames: 8 },
+  reaperWater: { w: 32, h: 32, rows: 3, drawnAt: "draw.ts:1679", frames: 8 },
+  reaperShovel: { w: 32, h: 32, rows: 3, drawnAt: "draw.ts:1679", frames: 7 },
+  reaperScythe: { w: 32, h: 32, rows: 3, drawnAt: "draw.ts:1679", frames: 5 },
+  reaperAxe: { w: 32, h: 32, rows: 3, drawnAt: "draw.ts:1679", frames: 6 },
+  reaperHammer: { w: 32, h: 32, rows: 3, drawnAt: "draw.ts:1679", frames: 6 },
+  reaperPickaxe: { w: 32, h: 32, rows: 3, drawnAt: "draw.ts:1679", frames: 6 },
 };
 
 /** Every way a fixed-cell sheet breaks its grid, as plain sentences naming the draw.ts line. Empty means clean. */

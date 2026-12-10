@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { CHAR_H, CHAR_W } from "./content.ts";
+import { CHAR_H, CHAR_W, REAPER_FRAMES } from "./content.ts";
 import { CAT_CELL, CAT_CLIPS } from "./paint/blackCat.ts";
 import { PLAYER_ROWS, SHEET_CELLS, atlasClipIssues, gridSheetIssues, playerClipFrames, playerSheetIssues, readPngSize, type SheetSize } from "./pixel-integrity.ts";
 
@@ -80,7 +80,7 @@ function anyUrl(key: string): string | undefined {
 
 test("PIXEL-RES-002: every fixed-cell creature, NPC, spell and crop sheet divides evenly into the cell draw.ts slices", () => {
   const keys = Object.keys(SHEET_CELLS);
-  assert.equal(keys.length, 43);
+  assert.equal(keys.length, 62);
   const sheets = keys.map((key) => {
     const path = anyUrl(key);
     assert.ok(path, key + " is loaded by assets.ts");
@@ -125,4 +125,24 @@ test("PIXEL-RES-003: the black cat atlas holds every clip in paint/blackCat.ts i
     "blackCat: clip walkS plays 6 frames, but the sheet has 2 columns of 64 px.",
     "blackCat: clip walkN reads row 1, but the sheet has 1 rows of 64 px.",
   ]);
+});
+
+test("PIXEL-RES-004: every reaper pose sheet names the frame count REAPER_FRAMES plays, in a 3-row 32-px grid", () => {
+  const poseKey: Record<string, string> = {
+    idle: "reaperIdle", walk: "reaperWalk", handsidle: "reaperHandsIdle", handswalk: "reaperHandsWalk", water: "reaperWater",
+    shovel: "reaperShovel", scythe: "reaperScythe", axe: "reaperAxe", hammer: "reaperHammer", pickaxe: "reaperPickaxe",
+  };
+  for (const [pose, frames] of Object.entries(REAPER_FRAMES)) {
+    const cell = SHEET_CELLS[poseKey[pose]!];
+    assert.ok(cell, pose + " has a SHEET_CELLS entry");
+    assert.equal(cell.frames, frames, pose + " frame count matches REAPER_FRAMES");
+    assert.equal(cell.rows, 3);
+  }
+  const issues = gridSheetIssues([
+    { key: "reaperShovel", width: 192, height: 96 },
+    { key: "seraphimFly", width: 972, height: 96 },
+  ]);
+  assert.equal(issues.length, 2);
+  assert.match(issues[0], /reaperShovel: the draw code steps through 7 frames, so the sheet needs 224 px of width, not 192 \(draw.ts:1679\)/);
+  assert.match(issues[1], /seraphimFly: height 96 should be 1 row\(s\) of 108 px/);
 });
