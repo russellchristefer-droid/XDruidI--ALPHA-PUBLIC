@@ -194,3 +194,55 @@ export function atlasClipIssues(
   }
   return issues;
 }
+
+
+/**
+ * PIXEL-RES-005: the contract's "disciplined 16x16 density" rule as an engine check.
+ * The Farm Life pack draws on a 16-px texel grid. The placement grid (content.ts TILE, tiles.ts GRID)
+ * must divide that grid, and every ground stamp (tiles.ts drawTileLayer, TILE_SIZE dst) must land at a
+ * whole-number scale. Density = screen px per source texel; two ground stamps at different densities
+ * read as mixed resolution even when each one is clean on its own.
+ * Presentation only. Nothing here is saved or changes play.
+ */
+export const PACK_TEXEL_GRID = 16;
+
+/** Ground stamp keys as drawTileLayer picks them (tiles.ts:190) and assets.ts loads them. */
+export const LAND_STAMPS = ["landGrass", "landSoil", "landTilled", "landWater"] as const;
+
+/**
+ * Known density outliers, named so the check fails both when a new one appears and when one is fixed
+ * (the fixed entry must then be removed). landWater: 32x32 source sampled 32 px at 1x, while the
+ * other stamps are 16x16 at 2x. Proposed to the art lane; not changed here.
+ */
+export const DENSITY_EXCEPTIONS: Readonly<Record<string, number>> = { landWater: 1 };
+
+/** Screen px per source texel for one stamp, mirroring drawTileLayer's source rect. */
+export function stampDensity(size: { width: number; height: number }, tileSize: number): { x: number; y: number } {
+  return { x: tileSize / Math.min(tileSize, size.width), y: tileSize / Math.min(tileSize, size.height) };
+}
+
+/** Plain sentences for every way the grids and stamps break 16x16 density. Empty means clean. */
+export function densityIssues(
+  grids: { tile: number; grid: number; tileSize: number },
+  stamps: readonly { key: string; width: number; height: number }[],
+  exceptions: Readonly<Record<string, number>> = DENSITY_EXCEPTIONS,
+): string[] {
+  const issues: string[] = [];
+  const P = PACK_TEXEL_GRID;
+  if (grids.tile !== grids.grid) issues.push("content.ts TILE " + grids.tile + " and tiles.ts GRID " + grids.grid + " disagree.");
+  if (P % grids.tile !== 0) issues.push("placement grid " + grids.tile + " does not divide the " + P + "-px pack grid.");
+  if (grids.tileSize % P !== 0) issues.push("tiles.ts TILE_SIZE " + grids.tileSize + " is not a whole number of " + P + "-px pack tiles.");
+  const target = grids.tileSize / P;
+  for (const s of stamps) {
+    if (s.width % P !== 0 || s.height % P !== 0) issues.push(s.key + ": " + s.width + "x" + s.height + " is not a whole number of " + P + "-px texels.");
+    const d = stampDensity(s, grids.tileSize);
+    if (!Number.isInteger(d.x) || !Number.isInteger(d.y)) issues.push(s.key + ": drawn at " + d.x + "x" + d.y + ", not a whole-number scale (tiles.ts:191).");
+    const want = exceptions[s.key] ?? target;
+    if (d.x !== want || d.y !== want) {
+      issues.push(exceptions[s.key] !== undefined
+        ? s.key + ": listed as a density exception at " + want + "x but now draws at " + d.x + "x; remove it from DENSITY_EXCEPTIONS."
+        : s.key + ": draws at " + d.x + "x, the pack grid needs " + target + "x (" + grids.tileSize + "/" + P + ").");
+    }
+  }
+  return issues;
+}

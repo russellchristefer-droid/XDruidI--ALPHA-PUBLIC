@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { CHAR_H, CHAR_W, REAPER_FRAMES } from "./content.ts";
+import { CHAR_H, CHAR_W, REAPER_FRAMES, TILE } from "./content.ts";
+import { GRID, TILE_SIZE } from "./tiles.ts";
 import { CAT_CELL, CAT_CLIPS } from "./paint/blackCat.ts";
-import { PLAYER_ROWS, SHEET_CELLS, atlasClipIssues, gridSheetIssues, playerClipFrames, playerSheetIssues, readPngSize, type SheetSize } from "./pixel-integrity.ts";
+import { LAND_STAMPS, PLAYER_ROWS, SHEET_CELLS, atlasClipIssues, densityIssues, gridSheetIssues, playerClipFrames, playerSheetIssues, readPngSize, type SheetSize } from "./pixel-integrity.ts";
 
 const root = new URL("../../", import.meta.url);
 const assetsSrc = readFileSync(new URL("src/game/assets.ts", root), "utf8");
@@ -145,4 +146,26 @@ test("PIXEL-RES-004: every reaper pose sheet names the frame count REAPER_FRAMES
   assert.equal(issues.length, 2);
   assert.match(issues[0], /reaperShovel: the draw code steps through 7 frames, so the sheet needs 224 px of width, not 192 \(draw.ts:1679\)/);
   assert.match(issues[1], /seraphimFly: height 96 should be 1 row\(s\) of 108 px/);
+});
+
+
+test("PIXEL-RES-005: placement grid, ground stamps and the 16-px pack grid agree", () => {
+  const grids = { tile: TILE, grid: GRID, tileSize: TILE_SIZE };
+  const landUrl = (key: string) => {
+    const m = assetsSrc.match(new RegExp("^\\s*" + key + ":\\s*art\\(\"([^\"?]+)", "m"));
+    assert.ok(m, key + " is loaded in assets.ts");
+    return m[1];
+  };
+  const stamps = LAND_STAMPS.map((key) => ({ key, ...sizeOf(landUrl(key)) }));
+  assert.deepEqual(densityIssues(grids, stamps), []);
+  // Without the named exception, water is reported as the one outlier.
+  const bare = densityIssues(grids, stamps, {});
+  assert.equal(bare.length, 1);
+  assert.match(bare[0], /landWater: draws at 1x, the pack grid needs 2x \(32\/16\)/);
+  // A fixed exception must be removed, a torn stamp and a drifting grid are named.
+  const neg = densityIssues({ tile: 8, grid: 4, tileSize: 40 }, [{ key: "landWater", width: 16, height: 16 }, { key: "landSoil", width: 24, height: 16 }]);
+  assert.ok(neg.some((s) => /TILE 8 and tiles.ts GRID 4 disagree/.test(s)));
+  assert.ok(neg.some((s) => /TILE_SIZE 40 is not a whole number/.test(s)));
+  assert.ok(neg.some((s) => /listed as a density exception/.test(s)));
+  assert.ok(neg.some((s) => /landSoil: 24x16 is not a whole number/.test(s)));
 });
