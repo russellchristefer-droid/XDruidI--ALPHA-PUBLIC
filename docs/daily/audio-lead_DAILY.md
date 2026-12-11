@@ -190,3 +190,35 @@ First-run record: file created 2026-12-05 by audio-lead (COS-2 daily routine, fi
 - Verified (for the partner you verify): none assigned
 - Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged; today's finding that those files are served live is recorded in the manifest append.
 - Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
+
+- Guards on bot/audio-lead/daily at b20398e2 (Amendment 3/3a): (1) merge-base --is-ancestor 83ce135 exit 128 (object absent) PASS; (2) rev-list --objects grep 2bd98464 count 0 PASS; (3) LIVE_RECON_NITRO_TOKEN in tree 0 PASS (not opened); (4) secret-pattern lines added in diff d463798..HEAD 0 PASS; (5) non-force push to bot/audio-lead/daily only; (6) png/gif/aseprite/zip in diff vs origin/main 0 PASS.
+- Pushed: b20398e2a3a5f1ba1b2e2a35386e9c674539dfce bot/audio-lead/daily 08:25 ET (fast-forward d463798..b20398e, non-force; ls-remote tip matches). Includes merge e6b0b020, slice commit 6f08fb9e and the record commit. Not a deploy; no PR opened. This guards/push line is appended after the pushed record copy, so the pushed copy lacks it.
+
+## audio-lead daily 2026-12-11 08:17 ET, run 7
+- Window: slot 07:55, record due by 08:54 (routine fired 08:16 ET)
+- Inputs read: in progress (working-tree docs/DRUIDI_BOT_CONTRACT.md 220 lines, sha256 e4075049ea22e3e1…, unchanged since run 6; remaining reads pending)
+- Slice: pending selection (planned candidate AUDIO-LIVE-002 from run 6)
+- Pillar: pending
+- Work done: in-progress record written first
+- Tests: none yet
+- Status: In progress   Evidence: this record
+- Next increment: complete four-location read and one bounded slice; final record to follow before 08:54
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping
+- Blockers and escalations: none yet
+
+## audio-lead daily 2026-12-11 08:19 ET, run 7
+- Window: slot 07:55, record due by 08:54 (routine fired 08:16 ET; In progress record written 08:16 ET)
+- Inputs read: working-tree docs/DRUIDI_BOT_CONTRACT.md 220 lines, sha256 e4075049ea22e3e1… (unchanged; owner-directive sections 133-220 re-read, latest dated section Amendment 3a 2026-12-04 8:26 PM ET, no later one in the working tree). origin/main docs/DRUIDI_BOT_CONTRACT.md 96 lines, sha256 78b640cb20e6e2b0… (PROCESS-008 restore, dated entry 2026-12-11 reaffirming the professional standard; no new audio rule or approval boundary). 157-line branch copy not read (/workspace/druidi is not a git repository, as recorded since run 1). docs/DRUIDI_AUDIO_MANIFEST.md 80 lines sha256 cb01bd2e5e3a47fd… (before this append); docs/DRUIDI_RISK_REGISTER.md 175 lines sha256 4b9d1468965c2628… (read, not changed); docs/briefs/PLAN_V2_FULLTEXT.txt 151 lines sha256 0f36382d8a628c77… (unchanged); docs/reviews AUDIO_*/TO_BOTS_* listing (no new audio work order; newest AUDIO_MANTRA_HALL_SFX_MAP_2026-11-05.md.sha256, TO_BOTS_2026-11-11_SAVE-001_TESTS.txt); previous records runs 1-6. Repo (clone): git fetch origin exit 0; origin/main 6f6f04dd1cea2ab978646ac29c953dadc650fe7d (new: e5eb73b, 8c6689d PROCESS-008, 6f6f04d ERR-002); origin/bot/audio-lead/daily b20398e2a3a5f1ba1b2e2a35386e9c674539dfce before this run. Live: https://Xdruidi.grok.me HTTP 200, assets/index-BbO0e1p3.js sha256 b9528d6eae3e7409… and assets/routes-BuT8CCZ0.js sha256 99560917c1e18465… (both changed since run 6), assets/styles-pt9SUkOJ.css. Art pack: not needed this slice.
+- Reconciliation: 103 audio files on origin/main 6f6f04d (fresh count, all under public/game/audio/); mods/sounds/*.json: 1 (mantra_chant.json, owner hold, not wired). Unknown-source: 103 of 103, licence UNKNOWN each (manifest dated append 2026-12-11 08:19 ET).
+- Slice: AUDIO-LIVE-002 live autoplay-honesty and sound-settings audit (read-only static read of the live routes chunk)
+- Pillar: tile-click world (readability and persistence: whether live audio waits for a player gesture, what controls the player sees, and what persists)
+- Work done: curl --compressed of index.html, index-BbO0e1p3.js and routes-BuT8CCZ0.js (all HTTP 200); grep -a counts: entry chunk 0 for AudioContext/createGain/game-audio/resume; routes AudioContext 2, webkitAudioContext 1, createGain 19, createOscillator 0, /game/audio/ 15, new Audio( 0, .resume( 2, localStorage 16. Findings: AudioContext created only in arm()/armContext(), called from gestures (start handler, play-field pointerdown, setting setters); visibilitychange resumes only an existing suspended context; sound panel with Master/Music/Weather/Animals/Bell sliders and Mute (aria-pressed); settings persisted to localStorage xdruid-audio-v2; no on-screen "sound starts on click" text found. Clone /workspace/scratch/audio-lead/repo on bot/audio-lead/daily: node_modules was absent (first npm test exit 1, 2 files failed to load; npx tsc unavailable); npm ci exit 0 (431 packages). git merge --no-edit origin/main exit 0, merge commit 6166674e208a562e21b5a37ea1594191c91c683f. Added docs/reviews/AUDIO_LIVE-002_2026-12-11.md, commit ea220bb75872a3277e518b4fb80299a85e5703d4. No code, playback, save, or asset change.
+- Tests: npm test exit 0 after npm ci and merge: tests 195 pass 195 fail 0; tests 261 pass 261 fail 0. npx tsc --noEmit exit 2: src/routes/changelog.tsx(73,10) TS1003 and (73,235) TS1382, unchanged from origin/main (RISK-AMG-MAIN-TSC-001, another lane), not re-logged, not fixed here.
+- Status: Implemented - unverified   Evidence: curl/grep counts above; npm test exit 0, 261/261 pass
+- Next increment: AUDIO-LIVE-003 Proposed: in a browser on https://Xdruidi.grok.me, observe whether the sound panel is visible at first load, toggle Mute, reload, and record whether Muted is restored from xdruid-audio-v2; no save-data change, no real player saves read. (AUDIO-MUTE-005 cue-to-readable-equivalent trace stays Proposed.)
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
+- Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
