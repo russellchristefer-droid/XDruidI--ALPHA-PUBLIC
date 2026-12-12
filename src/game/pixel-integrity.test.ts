@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { CHAR_H, CHAR_W, REAPER_FRAMES, TILE } from "./content.ts";
 import { GRID, TILE_SIZE } from "./tiles.ts";
 import { CAT_CELL, CAT_CLIPS } from "./paint/blackCat.ts";
-import { LAND_STAMPS, PLAYER_ROWS, SHEET_CELLS, atlasClipIssues, densityIssues, gridSheetIssues, playerClipFrames, playerSheetIssues, readPngSize, type SheetSize } from "./pixel-integrity.ts";
+import { LAND_STAMPS, PLAYER_ROWS, SHEET_CELLS, atlasClipIssues, blitDensityIssues, densityIssues, literalBlits, gridSheetIssues, playerClipFrames, playerSheetIssues, readPngSize, type SheetSize } from "./pixel-integrity.ts";
 
 const root = new URL("../../", import.meta.url);
 const assetsSrc = readFileSync(new URL("src/game/assets.ts", root), "utf8");
@@ -168,4 +168,30 @@ test("PIXEL-RES-005: placement grid, ground stamps and the 16-px pack grid agree
   assert.ok(neg.some((s) => /TILE_SIZE 40 is not a whole number/.test(s)));
   assert.ok(neg.some((s) => /listed as a density exception/.test(s)));
   assert.ok(neg.some((s) => /landSoil: 24x16 is not a whole number/.test(s)));
+});
+
+
+test("PIXEL-RES-006: literal sprite blits draw at one whole-number scale", () => {
+  const files = ["src/game/draw.ts", "src/game/tiles.ts", "src/game/dev-sprites.ts", "src/game/paint/farmPortals.ts", "src/game/paint/marginSky.ts", "src/game/paint/mosaicFloor.ts"];
+  let total = 0;
+  for (const f of files) {
+    const blits = literalBlits(readFileSync(new URL(f, root), "utf8"));
+    total += blits.length;
+    assert.deepEqual(blitDensityIssues(f, blits), [], f);
+  }
+  assert.ok(total >= 11, "the scan still finds the literal blits it measured (" + total + ")");
+  // Without the named exceptions, exactly the two measured outliers in draw.ts are reported.
+  const draw = literalBlits(readFileSync(new URL("src/game/draw.ts", root), "utf8"));
+  const bare = blitDensityIssues("src/game/draw.ts", draw, {});
+  assert.equal(bare.length, 2);
+  assert.ok(bare.some((s) => /72x72->36x20 draws at 0\.5x by 0\.278x/.test(s)));
+  assert.ok(bare.some((s) => /48x40->32x27/.test(s)));
+  // Parser: nested calls and multi-line args; computed sizes are skipped; 1x and 2x pass.
+  const src = "a.drawImage(img, f(1, 2), 0, 16, 16,\n  x, y, 32, 32);\nb.drawImage(img, 0, 0, w, h, 0, 0, w, h);\nc.drawImage(img, 0, 0, 16, 16, 0, 0, 24, 16);";
+  const got = literalBlits(src);
+  assert.equal(got.length, 2);
+  assert.deepEqual(got[0], { line: 1, sw: 16, sh: 16, dw: 32, dh: 32 });
+  assert.deepEqual(blitDensityIssues("t.ts", got, {}), ["t.ts:4: 16x16->24x16 draws at 1.5x by 1x, not one whole-number scale."]);
+  // A fixed exception must be removed.
+  assert.match(blitDensityIssues("t.ts", got.slice(0, 1), { "9x9->1x1": 1 })[0]!, /remove the fixed entry/);
 });

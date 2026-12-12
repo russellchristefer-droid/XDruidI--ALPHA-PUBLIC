@@ -246,3 +246,82 @@ export function densityIssues(
   }
   return issues;
 }
+
+
+/**
+ * PIXEL-RES-006: the "disciplined 16x16 density" rule extended from ground stamps to sprite blits.
+ * A 9-argument drawImage whose source and destination sizes are written as number literals has a
+ * fixed scale. That scale must be a whole number and the same on both axes, or the sprite's texels
+ * land at a different density from the ground around it (mixed resolution). Calls with computed sizes
+ * are left to the sheet checks above. Presentation only. Nothing here is saved or changes play.
+ */
+export type LiteralBlit = { line: number; sw: number; sh: number; dw: number; dh: number };
+
+/** Every 9-argument drawImage in a source file whose sw, sh, dw and dh are number literals. */
+export function literalBlits(src: string): LiteralBlit[] {
+  const out: LiteralBlit[] = [];
+  const num = /^\d+(?:\.\d+)?$/;
+  let at = src.indexOf("drawImage(");
+  while (at !== -1) {
+    let i = at + "drawImage(".length;
+    let depth = 1;
+    let cur = "";
+    const args: string[] = [];
+    for (; i < src.length && depth > 0; i++) {
+      const ch = src[i];
+      if (ch === "(" || ch === "[" || ch === "{") depth++;
+      if (ch === ")" || ch === "]" || ch === "}") depth--;
+      if (depth === 0) break;
+      if (ch === "," && depth === 1) {
+        args.push(cur.trim());
+        cur = "";
+      } else cur += ch;
+    }
+    args.push(cur.trim());
+    if (args.length === 9 && [3, 4, 7, 8].every((k) => num.test(args[k]!))) {
+      const line = src.slice(0, at).split("\n").length;
+      out.push({ line, sw: Number(args[3]), sh: Number(args[4]), dw: Number(args[7]), dh: Number(args[8]) });
+    }
+    at = src.indexOf("drawImage(", i);
+  }
+  return out;
+}
+
+/** "SWxSH->DWxDH", the key a known outlier is listed under, so line moves do not break the check. */
+export function blitKey(b: LiteralBlit): string {
+  return b.sw + "x" + b.sh + "->" + b.dw + "x" + b.dh;
+}
+
+/**
+ * Known sprite-density outliers per file, as blitKey -> how many such calls. The check fails both when
+ * a new outlier appears and when a listed one is fixed (remove it then). Measured 2026-12-12; proposed
+ * to the art lane, not changed here.
+ */
+export const BLIT_EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, number>>>> = {
+  // draw.ts drawCastRite: the spell sheet squashed flat as a ground glyph under the caster.
+  // draw.ts drawCampfire: a 48x40 fire frame scaled to 32x27 (uneven 0.667x by 0.675x).
+  "src/game/draw.ts": { "72x72->36x20": 1, "48x40->32x27": 1 },
+};
+
+/** Plain sentences for every literal blit drawn at a non-whole or uneven scale. Empty means clean. */
+export function blitDensityIssues(
+  file: string,
+  blits: readonly LiteralBlit[],
+  exceptions: Readonly<Record<string, number>> = BLIT_EXCEPTIONS[file] ?? {},
+): string[] {
+  const issues: string[] = [];
+  const seen = new Map<string, number>();
+  for (const b of blits) {
+    const x = b.dw / b.sw;
+    const y = b.dh / b.sh;
+    if (Number.isInteger(x) && x >= 1 && x === y) continue;
+    const key = blitKey(b);
+    seen.set(key, (seen.get(key) ?? 0) + 1);
+    if ((seen.get(key) ?? 0) <= (exceptions[key] ?? 0)) continue;
+    issues.push(file + ":" + b.line + ": " + key + " draws at " + +x.toFixed(3) + "x by " + +y.toFixed(3) + "x, not one whole-number scale.");
+  }
+  for (const [key, n] of Object.entries(exceptions)) {
+    if ((seen.get(key) ?? 0) < n) issues.push(file + ": " + key + " is listed " + n + " time(s) in BLIT_EXCEPTIONS but found " + (seen.get(key) ?? 0) + "; remove the fixed entry.");
+  }
+  return issues;
+}
