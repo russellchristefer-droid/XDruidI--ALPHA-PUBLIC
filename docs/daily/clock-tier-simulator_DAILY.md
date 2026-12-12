@@ -197,3 +197,31 @@ Append-only. Take a timestamped .bak before each append. Status words only: Prop
 - Verified (for the partner you verify): none
 - Autonomy: ran without stopping
 - Blockers and escalations: none blocking in this lane. Main type-check break still open (outside lane, not changed).
+
+## clock-tier-simulator daily 2026-12-12 07:16 ET, run 8 (early placeholder)
+- Window: slot 07:15, record due by 08:14
+- Inputs read: in progress (origin/main 6f6f04dd1cea2ab978646ac29c953dadc650fe7d after git fetch in /workspace/druidi-repo, unchanged since run 7; contract branch 157 lines; working-copy contract 220 lines; https://xdruidi.grok.me HTTP 200, bundles unchanged: index-BbO0e1p3.js, routes-BuT8CCZ0.js, styles-pt9SUkOJ.css)
+- Slice: live bundle clock-constant check (does index-BbO0e1p3.js keep DAY_LEN 960) plus seed-7151 rerun
+- Pillar: readability, survival, persistence
+- Work done: in progress
+- Tests: in progress
+- Status: In progress   Evidence: none yet   Next increment: final record for this run appended below
+- Verifier: Needs & Autonomy Tuner, pending
+- Verified (for the partner you verify): none
+- Autonomy: ran without stopping
+- Blockers and escalations: none so far
+
+
+## clock-tier-simulator daily 2026-12-12 07:18 ET, run 8 (final)
+- Window: slot 07:15, record due by 08:14 (placeholder written 07:17 by box clock, final 07:18)
+- Inputs read: docs/DRUIDI_BOT_CONTRACT.md via `git show cos/doc-copy-fixes-20261203:docs/DRUIDI_BOT_CONTRACT.md` in /workspace/druidi-repo (157 lines); /workspace/druidi/docs/DRUIDI_BOT_CONTRACT.md (220 lines, md5 7febb5472a666f7227e71c64aa5047a2); earlier records in this file (runs 1-7); clone docs/DRUIDI_SURVIVAL_DESIGN.md and docs/DRUIDI_DEFECTS.md. origin/main 6f6f04dd1cea2ab978646ac29c953dadc650fe7d after git fetch (no new commits since run 7). Remote bot heads via git ls-remote: art-technical-artist 60e926e, audio-lead 964a7ad, clock-tier-simulator 0f84132, contract-to-engine-coder 400ac9e, geometry-socket-checker fc30f08, hud-watcher-builder 1aded31, lead-engineer 2fd494f, paper-doll-builder 43c7f38, repo-engine-auditor 881aaad, test-suite-runner c7eea19. https://xdruidi.grok.me HTTP 200, bundles index-BbO0e1p3.js (md5 a1d38b8d9a2e103b5e129044f1f7a449), routes-BuT8CCZ0.js (md5 3130d48b2584104efad4c4de18a1bc20), styles-pt9SUkOJ.css, unchanged since 2026-12-11. Farm Life pack listing https://sophi-x-x.itch.io/farm-life-pixel-art-pack-animated-asset-pack: raw GET HTTP 403 (Cloudflare challenge), web fetch returned the page, title "Farm Life Pixel Art Pack – Animated Asset Pack by sophi-x-x".
+- Slice: live bundle clock-constant check (CLOCK-LIVE-CONST-001) plus seed-7151 rerun on main 6f6f04d (clone /workspace/scratch/clock-tier-simulator, local branch clock-tier-simulator/daily-2026-12-12 from 0f84132; no merge needed)
+- Pillar: readability (the clock players see live matches the source rules), survival (day/night pressure), persistence
+- Work done: rules re-cited on 6f6f04d, unchanged: DAY_SECONDS 90 content.ts:44 (unused); DAY_LEN 960 content.ts:2507; hourOf content.ts:2509; isNight content.ts:2513; clockLabel content.ts:2517; time advance + 0.999 cap logic.ts:2396. Downloaded live bundles with curl (index HTTP 200 431982 bytes, routes HTTP 200 347556 bytes) into sim/live/ (not committed). New read-only script sim/live-clock-check.mjs; `node sim/live-clock-check.mjs sim/live/routes-BuT8CCZ0.js` exit 0, result "match": time cap + /960 x1, hourOf 6+t*16 x4, isNight >=20 x7, clockLabel 360+t*16*60 x2, 1440 day length x0 (the index bundle holds no game clock code; first regex draft missed the minified 360 form and was corrected). `node --experimental-strip-types sim/clock-tier-sim.ts 7151 960 0.05` exit 0, md5 f7cd8877fafd8227220ce223c2766114, diff vs day-20261211.txt exit 0 (empty). `... 7151 2880 0.05` exit 0, diff vs multiday-20261211.txt exit 0 (empty): night onset 763.25 / 1560.75 / 2358.25 s, wake 6:48 AM, end day=4 time=0.58755, maxTime 0.88068, secondsAtTimeCap 0.00; every tier still triggers; no off-by-one. Clone docs/DRUIDI_DEFECTS.md gained CLOCK-LIVE-CONST-001 and a still-open line; 'Clock tier sims' entry appended to clone docs/DRUIDI_SURVIVAL_DESIGN.md (.bak-20261212-071830 for both). No tuning changed.
+- Tests: `npm test` exit 0, 195 pass / 0 fail and 260 pass / 0 fail; read-only `node --experimental-strip-types --test src/game/clock.test.ts src/game/clock-save.test.ts src/game/save.test.ts src/game/save.migration.test.ts src/game/clock-boundary.test.ts` exit 0, 26/26 pass (clock state round-trips through the save format); `npx tsc --noEmit` exit 2, 2 errors, both src/routes/changelog.tsx:73 (DEF-CTS-MAIN-TSC-001, still on main), none in src/game.
+- Status: Implemented - unverified   Evidence: live-clock-check exit 0 "match"; sims exit 0, md5 f7cd8877 identical to 2026-12-11, diffs empty; npm test exit 0 (195 + 260 pass, 0 fail); clock/save tests 26/26   Next increment: add the live-bundle check to each daily pass and alert on any mismatch; verifier review of CLOCK-LIVE-CONST-001; rulings still needed on DEF-CTS-NIGHTBED-DRIFT-001 and DEF-CTS-DAYSECONDS-DOC-001; changelog owner on DEF-CTS-MAIN-TSC-001
+- Drift vs previous day: none (simulation byte-identical, live bundles unchanged, live clock constants match source).
+- Verifier: Needs & Autonomy Tuner, pending
+- Verified (for the partner you verify): none
+- Autonomy: ran without stopping
+- Blockers and escalations: none blocking in this lane. Main type-check break still open (outside lane, not changed).

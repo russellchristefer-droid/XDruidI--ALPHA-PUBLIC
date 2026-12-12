@@ -1,0 +1,6 @@
+time advance cap + DAY_LEN 960 (logic.ts:2396): 1
+hourOf 6+time*16 (content.ts:2509): 4
+isNight hour>=20 (content.ts:2513): 7
+clockLabel 6*60+time*16*60 (content.ts:2517): 2
+foreign day length 1440 near time advance: 0
+result: match
