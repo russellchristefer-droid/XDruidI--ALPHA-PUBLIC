@@ -1,4 +1,5 @@
 import { ARMOUR_DOOR, ARMOUR_PLOTS, ARMOUR_RETURN, CHAR_FOOT_Y, CHAR_H, CHAR_W, COMBAT_DOOR, COMBAT_PLOTS, COMBAT_RETURN, DEFS, DESCENT_DOOR, DESCENT_RETURN, TECH_DOOR, TECH_RETURN, TECH_SOLIDS, MEDIC_DOOR, MEDIC_RETURN, MEDIC_SOLIDS, BIO_DOOR, BIO_RETURN, BIO_SOLIDS, LIBRARY_DOOR, LIBRARY_RETURN, LIBRARY_SOLIDS, JYOTISH_DOOR, JYOTISH_RETURN, JYOTISH_SOLIDS, MANTRA_DOOR, MANTRA_RETURN, MANTRA_SOLIDS, MANSION_DOOR, MANSION_RETURN, ENCHANT_DOOR, ENCHANT_PLOTS, ENCHANT_RETURN, FISH_WATER, FLOOR_H, GOAT_PEN, GROVE_DOOR, GROVE_PLOTS, GROVE_RETURN, HEAVEN_GATE, MARKET_DOOR, MARKET_PLOTS, MARKET_RETURN, MEADOW, QUARRY_DOOR, QUARRY_PLOTS, QUARRY_RETURN, REAPER_FRAMES, RING_DOOR, RING_RETURN, RING_STONES, SANCTUM_DOOR, SANCTUM_PLOTS, SANCTUM_RETURN, SEAM_ROCKS, TILE, VISIT_DOOR, WEAPON_DOOR, WEAPON_PLOTS, WEAPON_RETURN, WILDS_DOOR, WILDS_PLOTS, WILDS_RETURN, WORLD_H, WORLD_W, floorEdge, defOf, type Bird, type Dir, type GameState, type Plot, type ReaperPose, type SpellId } from "./content.ts";
+import { CAMPFIRE_YARD_DEST, campfireFrameIndex, campfireYardSrc } from "./campfireFrames.ts";
 import { fitSprite, GROVE_STATION_CUTS, lastStripFrame, stationCropRects, type SheetCut, type SpriteFitMode } from "./spriteFit.ts";
 import { devSpriteLayers } from "./dev-sprites.ts";
 import type { Sheets } from "./assets.ts";
@@ -3100,7 +3101,7 @@ function drawUnderside(ctx: CanvasRenderingContext2D, _vimana?: HTMLImageElement
 }
 
 function drawCampfire(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, clock: number) {
-  const frame = Math.floor(clock * 6) % 4;
+  const frame = campfireFrameIndex(clock);
   const flick = 0.5 + 0.5 * Math.sin(clock * 9);
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
@@ -3109,7 +3110,9 @@ function drawCampfire(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, cl
   ctx.arc(44, 78, 7, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
-  ctx.drawImage(sheet, frame * 48, 56, 48, 40, 28, 58, 32, 27);
+  const [sx, sy, sw, sh] = campfireYardSrc(frame);
+  const d = CAMPFIRE_YARD_DEST;
+  ctx.drawImage(sheet, sx, sy, sw, sh, d.dx, d.dy, d.dw, d.dh);
 }
 
 function drawSvarga(ctx: CanvasRenderingContext2D, _clock: number, sheet?: HTMLImageElement): void {

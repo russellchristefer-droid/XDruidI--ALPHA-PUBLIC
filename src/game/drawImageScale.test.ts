@@ -15,9 +15,11 @@ import { readFileSync } from "node:fs";
 const SRC = readFileSync("src/game/draw.ts", "utf8");
 
 // Pins observed 2026-12-11 .
-const PINNED_CLASSES = { a3: 32, a5: 4, a9eq: 17, a9lit: 2, a9var: 10 };
+const PINNED_CLASSES = { a3: 32, a5: 4, a9eq: 17, a9lit: 1, a9var: 11 };
+// ART-SCALE-009 (2026-12-13): the campfire call now reads its cut/dest from campfireFrames.ts (a9lit -> a9var);
+// its 48x40 -> 32x27 ratio is pinned there (campfireFrames.test.ts), not here.
 // 1272 spell-pool sheet 72x72 -> 36x20 (x 0.5, y 0.278, non-uniform); 3112 campfire 48x40 -> 32x27 (x 0.667, y 0.675).
-const PINNED_LITERAL = ["72x72x36x20", "48x40x32x27"];
+const PINNED_LITERAL = ["72x72x36x20"];
 const PINNED_STRETCH = [
   "veil->Math.max(1, Math.round(CHAR_W * CHAR)),Math.max(1, Math.round(CHAR_H * CHAR))",
   "space->WORLD_W,WORLD_H - FARM_H",
@@ -26,7 +28,7 @@ const PINNED_STRETCH = [
 ];
 // No imageSmoothingEnabled = false inside the function itself (drawCampfire, fitStamp, sitSprite x2);
 // they may inherit it from the caller's context state; not determined statically.
-const PINNED_NO_LOCAL_SMOOTH_OFF = ["sheet:a9lit", "img:a9var", "img:a9var", "img!:a9var"];
+const PINNED_NO_LOCAL_SMOOTH_OFF = ["sheet:a9var", "img:a9var", "img:a9var", "img!:a9var"];
 
 
 function argsAt(src: string, open: number): string[] {

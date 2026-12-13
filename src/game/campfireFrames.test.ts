@@ -1,0 +1,86 @@
+// ART-SCALE-009: campfire frame data and pivot pinned against the PNG itself (test-only RGBA decoder).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { inflateSync } from "node:zlib";
+import { CAMPFIRE_SHEET, CAMPFIRE_YARD_DEST, campfireFrameIndex, campfireIntegerPlacement, campfireYardSrc } from "./campfireFrames.ts";
+
+function decode(path: string) {
+  const b = readFileSync(path);
+  let o = 8; const idat: Buffer[] = []; let w = 0, h = 0, depth = 0, type = 0;
+  while (o < b.length) {
+    const len = b.readUInt32BE(o); const t = b.toString("ascii", o + 4, o + 8); const d = b.subarray(o + 8, o + 8 + len);
+    if (t === "IHDR") { w = d.readUInt32BE(0); h = d.readUInt32BE(4); depth = d[8]; type = d[9]; }
+    if (t === "IDAT") idat.push(d);
+    o += 12 + len;
+  }
+  assert.equal(depth, 8); assert.equal(type, 6);
+  const raw = inflateSync(Buffer.concat(idat)); const s = w * 4; const px = Buffer.alloc(s * h);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (s + 1)];
+    for (let x = 0; x < s; x++) {
+      const v = raw[y * (s + 1) + 1 + x]; const a = x >= 4 ? px[y * s + x - 4] : 0; const up = y ? px[(y - 1) * s + x] : 0;
+      const c = x >= 4 && y ? px[(y - 1) * s + x - 4] : 0;
+      let p = v;
+      if (f === 1) p = v + a; else if (f === 2) p = v + up; else if (f === 3) p = v + ((a + up) >> 1);
+      else if (f === 4) { const q = a + up - c; const pa = Math.abs(q - a), pb = Math.abs(q - up), pc = Math.abs(q - c); p = v + (pa <= pb && pa <= pc ? a : pb <= pc ? up : c); }
+      px[y * s + x] = p & 255;
+    }
+  }
+  return { w, h, alpha: (x: number, y: number) => px[y * s + x * 4 + 3] };
+}
+
+const img = decode("public" + CAMPFIRE_SHEET.sheet);
+function bbox(x0: number, y0: number, wd: number, ht: number): number[] | null {
+  let a = Infinity, b = Infinity, c = -1, d = -1;
+  for (let y = 0; y < ht; y++) for (let x = 0; x < wd; x++) if (img.alpha(x0 + x, y0 + y) > 0) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }
+  return c < 0 ? null : [a, b, c, d];
+}
+
+test("sheet size matches the file", () => {
+  assert.equal(img.w, CAMPFIRE_SHEET.width); assert.equal(img.h, CAMPFIRE_SHEET.height);
+  assert.equal(img.w % CAMPFIRE_SHEET.cell, 0); assert.equal(img.h % CAMPFIRE_SHEET.cell, 0);
+});
+
+test("4 lit frames in row 1, pivot (23,47) from every lit cell", () => {
+  const c = CAMPFIRE_SHEET.cell;
+  for (let f = 0; f < CAMPFIRE_SHEET.litFrames; f++) {
+    const bb = bbox(f * c, CAMPFIRE_SHEET.litRow * c, c, c);
+    assert.ok(bb, "lit frame " + f + " has pixels");
+    assert.equal(bb[3], CAMPFIRE_SHEET.pivot.y, "base row");
+    assert.equal(bb[0], 4);
+    assert.equal(Math.floor((bb[0] + 42) / 2), CAMPFIRE_SHEET.pivot.x);
+  }
+  assert.ok(bbox(0, 0, c, c), "row 0 col 0 unlit");
+  for (let col = 1; col < 4; col++) assert.equal(bbox(col * c, 0, c, c), null);
+});
+
+test("yard cut keeps the base row and clips only frame 0's top flame row by 1 px (known)", () => {
+  for (let f = 0; f < 4; f++) {
+    const [sx, sy, sw, sh] = campfireYardSrc(f);
+    assert.equal(sx, f * 48); assert.equal(sy + sh, 96);
+    const above = bbox(sx, 48, sw, sy - 48);
+    if (f === 0) assert.deepEqual(above && [above[1] + 48, above[3] + 48], [55, 55]);
+    else assert.equal(above, null);
+  }
+});
+
+test("frame index cycles 0-3 at 6 fps; yard dest unchanged", () => {
+  assert.deepEqual([0, 0.17, 0.34, 0.5, 0.67].map(campfireFrameIndex), [0, 1, 2, 3, 0]);
+  assert.deepEqual(CAMPFIRE_YARD_DEST, { dx: 28, dy: 58, dw: 32, dh: 27 });
+});
+
+test("proposed integer placement is 1:1 with the file pivot on the foot point", () => {
+  const p = campfireIntegerPlacement(2, 43, 84);
+  assert.deepEqual(p, { sx: 96, sy: 48, sw: 48, sh: 48, dx: 20, dy: 37, dw: 48, dh: 48 });
+  assert.equal(p.dw, p.sw); assert.equal(p.dh, p.sh);
+});
+
+test("drawCampfire reads its cut and dest from campfireFrames.ts", () => {
+  const src = readFileSync("src/game/draw.ts", "utf8");
+  const body = src.slice(src.indexOf("function drawCampfire("), src.indexOf("function drawSvarga("));
+  assert.match(body, /campfireFrameIndex\(clock\)/);
+  assert.match(body, /campfireYardSrc\(frame\)/);
+  assert.match(body, /CAMPFIRE_YARD_DEST/);
+  assert.doesNotMatch(body, /56, 48, 40/);
+});
