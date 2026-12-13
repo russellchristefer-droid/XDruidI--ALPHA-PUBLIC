@@ -87,6 +87,8 @@ import {
   watcherLine,
 } from "@/game/logic";
 import { animSample, wantsQa } from "@/game/player-anim";
+import { versionTag } from "@/game/version";
+import versionRaw from "../../VERSION?raw";
 import { archiveMain, applyRecoverPick, hudNotice, pickToast, playEnterBlocked, probeSave, promptClass, readSaveFrom, recoverIsPending, recoverWithChoice, refreshSaveLock, registerSaveFailProbe, saveFailStep, supersedeSave, writeSave, type LoadResult, type SaveFailState, type SaveStore } from "@/game/save";
 import { MapEditor, builderDevAllowed } from "@/components/MapEditor";
 import { loadDevSprites, snapSprite, devSpriteBook, placeBounds, setSpriteGhost, setSpritePick, spriteIndexAt, fitScale, SCALES, type SpriteBook, type SpritePlace } from "@/game/dev-sprites";
@@ -2146,6 +2148,11 @@ export function AssayGame() {
               <>
             <p style={{ margin: 0, letterSpacing: "0.18em", fontSize: 12 }}>ONE YARD</p>
             <h1 className="title-mark">XDruid I</h1>
+            {versionTag(versionRaw) && (
+              <p className="title-version" style={{ margin: "0 0 6px", opacity: 0.6, fontSize: 12, letterSpacing: "0.08em" }}>
+                {versionTag(versionRaw)}
+              </p>
+            )}
             <p style={{ marginTop: 0 }}>
               A fenced spring yard. Twenty-eight slots, a pack that gets heavy, and tools that spend their Floor when you use them.
             </p>
