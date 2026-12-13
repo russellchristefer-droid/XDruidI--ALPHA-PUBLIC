@@ -217,6 +217,8 @@ function canSing(voice: Voice, time: number, weather: string): boolean {
  * Heard birds sing from where they are.
  * A full song needs a perch. A walk gets a contact note. A scare gets the alarm.
  * Returns a heal only when the old tone has finished resolving.
+ * The silent flag (muted or near-zero volume) no longer gates the heal (AUDIO-MUTE-006); the game
+ * stays fully playable muted and the glow is the readable equivalent of the tone.
  */
 export function tickBirdsong(s: Heard, dt: number, silent: boolean): { health: number; mana: number } | null {
   if (!s.birds || dt <= 0) return null;
@@ -274,7 +276,9 @@ export function tickBirdsong(s: Heard, dt: number, silent: boolean): { health: n
 
     const near = Math.hypot(s.x - b.x, s.y - b.y) < 92;
     const hurt = s.health < 97 || s.mana < MANA_MAX - 10;
-    const secret = voice === "blackbird" && !silent && near && s.clock >= healAt && b.seed % 4 === 1;
+    // AUDIO-MUTE-006: the mend does not depend on the audio state. Muted play still gets it,
+    // shown by the bird glow (birdGlow) when it lands. The tone is queued and simply goes unheard.
+    const secret = voice === "blackbird" && near && s.clock >= healAt && b.seed % 4 === 1;
     const notes = secret ? HEAL_TONE : songOf(voice, (b.seed % 100) / 100);
     const gain = (weather === "rain" ? 0.55 : 0.9) * (voice === "wren" ? 0.75 : 1);
     push(s, notes, b.x, b.y, gain);

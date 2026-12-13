@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { HEAL_TONE, isHealTone, resetBirdsong, songOf, takeSongs, tickBirdsong, voiceOf, type Heard } from "./birdsong.ts";
+import { HEAL_TONE, birdGlow, isHealTone, resetBirdsong, songOf, takeSongs, tickBirdsong, voiceOf, type Heard } from "./birdsong.ts";
 
 function yard(): Heard {
   return {
@@ -123,4 +123,36 @@ test("the old tone mends only after it resolves, and only for someone close and 
   }
   assert.equal(heard, true);
   assert.deepEqual(healedAt, { health: 6, mana: 8 });
+});
+
+test("muted play still gets the old tone's mend, shown by the glow (AUDIO-MUTE-006)", () => {
+  resetBirdsong();
+  const s = yard();
+  s.clock = 40;
+  s.time = 0.2;
+  s.weather = "clear";
+  s.health = 100;
+  s.mana = 100;
+  const bird = s.birds!.find((b) => b.id === "bird-2")!;
+  bird.mode = "stand";
+  bird.x = s.x + 20;
+  bird.y = s.y;
+  bird.seed = 29;
+  for (let i = 0; i < 30; i++) assert.equal(tickBirdsong(s, 0.05, true), null);
+  takeSongs();
+  s.health = 50;
+  s.clock = 80;
+  let healedAt: { health: number; mana: number } | null = null;
+  let glow = 0;
+  for (let i = 0; i < 200 && !healedAt; i++) {
+    takeSongs();
+    const got = tickBirdsong(s, 0.05, true);
+    if (got) {
+      healedAt = got;
+      glow = birdGlow(s.clock);
+    }
+    s.clock += 0.05;
+  }
+  assert.deepEqual(healedAt, { health: 6, mana: 8 });
+  assert.ok(glow > 0, "the glow is the readable equivalent of the tone");
 });
