@@ -3,10 +3,16 @@
 # Runs the seed-7151 one-day and three-day simulations, diffs them against a previous baseline date,
 # and runs the live-bundle clock-constant check on a downloaded routes bundle if one is given.
 # Usage: bash sim/daily-pass.sh <today YYYYMMDD> <baseline YYYYMMDD> [live routes bundle path]
-# Exit 0 = no drift and live constants match; exit 1 = drift or mismatch; exit 2 = a sim run failed.
+# Exit 0 = no drift and live constants match; exit 1 = drift or mismatch; exit 2 = a sim run failed;
+# exit 3 = a baseline file is missing (CLOCK-BASELINE-GUARD-001: "out" folders can be wiped by a box
+# replacement; restore tracked baselines with "git checkout -- sim/out" before rerunning).
 set -u
 cd "$(dirname "$0")/.."
 T="$1"; B="$2"; L="${3:-}"; rc=0
+mkdir -p sim/out
+for k in day multiday; do
+  [ -f "sim/out/$k-$B.txt" ] || { echo "$k: BASELINE MISSING sim/out/$k-$B.txt (not drift; restore with git checkout -- sim/out)"; exit 3; }
+done
 node --experimental-strip-types sim/clock-tier-sim.ts 7151 960 0.05 > "sim/out/day-$T.txt" 2> "sim/out/day-$T.err" || { echo "day sim failed"; exit 2; }
 node --experimental-strip-types sim/clock-tier-sim.ts 7151 2880 0.05 > "sim/out/multiday-$T.txt" 2> "sim/out/multiday-$T.err" || { echo "multiday sim failed"; exit 2; }
 for k in day multiday; do

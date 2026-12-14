@@ -1,0 +1,60 @@
+writeSave={"ok":true}
+seed=7151 realSeconds=2880 dt=0.05 DAY_LEN=960
+t=0.00 day=1 7:16 AM start {"skyWash":"dawn-amber","birdPace":"dawn","rooster":"morning","night":"day","toll":"1"}
+t=43.25 day=1 8:00 AM hour=8.001 skyWash: dawn-amber -> none
+t=103.20 day=1 9:00 AM hour=9.000 birdPace: dawn -> day
+t=103.20 day=1 9:00 AM hour=9.000 rooster: morning -> off
+t=283.20 day=1 12:00 PM hour=12.000 toll: 1 -> 2
+t=583.25 day=1 5:00 PM hour=17.001 skyWash: none -> dusk-violet
+t=583.25 day=1 5:00 PM hour=17.001 birdPace: day -> dusk
+t=643.25 day=1 6:00 PM hour=18.001 toll: 2 -> 3
+t=763.25 day=1 8:00 PM hour=20.001 skyWash: dusk-violet -> night-blue
+t=763.25 day=1 8:00 PM hour=20.001 birdPace: dusk -> day
+t=763.25 day=1 8:00 PM hour=20.001 night: day -> night
+t=768.70 day=2 6:48 AM hour=6.800 skyWash: night-blue -> dawn-amber
+t=768.70 day=2 6:48 AM hour=6.800 birdPace: day -> dawn
+t=768.70 day=2 6:48 AM hour=6.800 rooster: off -> morning
+t=768.70 day=2 6:48 AM hour=6.800 night: night -> day
+t=768.70 day=2 6:48 AM hour=6.800 toll: 3 -> 1
+t=768.70 DAY 1 -> 2 at 6:48 AM
+t=840.75 day=2 8:00 AM hour=8.001 skyWash: dawn-amber -> none
+t=880.65 day=2 8:39 AM hour=8.666 rooster: morning -> off
+t=900.70 day=2 9:00 AM hour=9.000 birdPace: dawn -> day
+t=1080.70 day=2 12:00 PM hour=12.000 toll: 1 -> 2
+t=1380.75 day=2 5:00 PM hour=17.001 skyWash: none -> dusk-violet
+t=1380.75 day=2 5:00 PM hour=17.001 birdPace: day -> dusk
+t=1440.75 day=2 6:00 PM hour=18.001 toll: 2 -> 3
+t=1560.75 day=2 8:00 PM hour=20.001 skyWash: dusk-violet -> night-blue
+t=1560.75 day=2 8:00 PM hour=20.001 birdPace: dusk -> day
+t=1560.75 day=2 8:00 PM hour=20.001 night: day -> night
+t=1566.20 day=3 6:48 AM hour=6.800 skyWash: night-blue -> dawn-amber
+t=1566.20 day=3 6:48 AM hour=6.800 birdPace: day -> dawn
+t=1566.20 day=3 6:48 AM hour=6.800 rooster: off -> morning
+t=1566.20 day=3 6:48 AM hour=6.800 night: night -> day
+t=1566.20 day=3 6:48 AM hour=6.800 toll: 3 -> 1
+t=1566.20 DAY 2 -> 3 at 6:48 AM
+t=1633.15 day=3 7:54 AM hour=7.916 rooster: morning -> off
+t=1638.25 day=3 8:00 AM hour=8.001 skyWash: dawn-amber -> none
+t=1658.25 day=3 8:20 AM hour=8.334 rooster: off -> morning
+t=1698.20 day=3 9:00 AM hour=9.000 birdPace: dawn -> day
+t=1698.20 day=3 9:00 AM hour=9.000 rooster: morning -> off
+t=1878.20 day=3 12:00 PM hour=12.000 toll: 1 -> 2
+t=2178.25 day=3 5:00 PM hour=17.001 skyWash: none -> dusk-violet
+t=2178.25 day=3 5:00 PM hour=17.001 birdPace: day -> dusk
+t=2238.25 day=3 6:00 PM hour=18.001 toll: 2 -> 3
+t=2358.25 day=3 8:00 PM hour=20.001 skyWash: dusk-violet -> night-blue
+t=2358.25 day=3 8:00 PM hour=20.001 birdPace: dusk -> day
+t=2358.25 day=3 8:00 PM hour=20.001 night: day -> night
+t=2362.25 day=4 6:48 AM hour=6.800 skyWash: night-blue -> dawn-amber
+t=2362.25 day=4 6:48 AM hour=6.800 birdPace: day -> dawn
+t=2362.25 day=4 6:48 AM hour=6.800 rooster: off -> morning
+t=2362.25 day=4 6:48 AM hour=6.800 night: night -> day
+t=2362.25 day=4 6:48 AM hour=6.800 toll: 3 -> 1
+t=2362.25 DAY 3 -> 4 at 6:48 AM
+t=2434.30 day=4 8:00 AM hour=8.001 skyWash: dawn-amber -> none
+t=2495.10 day=4 9:00 AM hour=9.000 birdPace: dawn -> day
+t=2495.10 day=4 9:00 AM hour=9.000 rooster: morning -> off
+t=2675.95 day=4 12:00 PM hour=12.000 toll: 1 -> 2
+end day=4 time=0.58755 3:24 PM clock=2880.00 maxTime=0.88068 secondsAtTimeCap=0.00
+tierValuesSeen={"skyWash":["dawn-amber","none","dusk-violet","night-blue"],"birdPace":["dawn","day","dusk"],"rooster":["morning","off"],"night":["day","night"],"toll":["1","2","3"]}
+saveRoundTrip={"time":true,"clock":true,"day":true} loadStatus=["state","source","notice","list","recovered","pending"]

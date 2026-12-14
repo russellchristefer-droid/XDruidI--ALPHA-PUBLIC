@@ -255,3 +255,30 @@ Append-only. Take a timestamped .bak before each append. Status words only: Prop
 - Verified (for the partner you verify): none
 - Autonomy: ran without stopping
 - Blockers and escalations: none blocking in this lane. Main type-check break still open (outside lane, not changed).
+
+## clock-tier-simulator daily 2026-12-14 07:22 ET, run 10 (early placeholder)
+- Window: slot 07:15, record due by 08:14
+- Inputs read: in progress (origin/main 3e7cdfc46db68f253d4e5a43f4b5f708c7abce03 after git fetch in /workspace/druidi-repo, new since run 9; contract branch 157 lines; working-copy contract 220 lines, md5 7febb547 unchanged; https://xdruidi.grok.me HTTP 200; Farm Life pack listing HTTP 200)
+- Slice: seed-7151 daily pass on main 3e7cdfc
+- Pillar: readability, survival, persistence
+- Work done: in progress
+- Tests: in progress
+- Status: In progress   Evidence: none yet   Next increment: final record for this run appended below
+- Verifier: Needs & Autonomy Tuner, pending
+- Verified (for the partner you verify): none
+- Autonomy: ran without stopping
+- Blockers and escalations: none so far
+
+## clock-tier-simulator daily 2026-12-14 07:23 ET, run 10 (final)
+- Window: slot 07:15, record due by 08:14 (placeholder written 07:22 by box clock, final 07:23)
+- Inputs read: docs/DRUIDI_BOT_CONTRACT.md via `git show cos/doc-copy-fixes-20261203:docs/DRUIDI_BOT_CONTRACT.md` in /workspace/druidi-repo (157 lines); /workspace/druidi/docs/DRUIDI_BOT_CONTRACT.md (220 lines, md5 7febb5472a666f7227e71c64aa5047a2, unchanged); earlier records in this file (runs 1-9); clone docs/DRUIDI_SURVIVAL_DESIGN.md, docs/DRUIDI_DEFECTS.md, sim/daily-pass.sh. origin/main 3e7cdfc46db68f253d4e5a43f4b5f708c7abce03 after git fetch (new since run 9: CHANGELOG-014, src/routes/changelog.tsx +13 lines only; no src/game diff). Remote bot heads via git ls-remote: art-technical-artist d2a60e6, audio-lead ba1e4b0, clock-tier-simulator 7394f00, contract-to-engine-coder 22a013e, geometry-socket-checker fc30f08, hud-watcher-builder 1aded31, lead-engineer 2fd494f, paper-doll-builder 43c7f38, repo-engine-auditor 881aaad, test-suite-runner 52f057d. https://xdruidi.grok.me HTTP 200, bundles index-BbO0e1p3.js (HTTP 200, 431982 bytes, md5 a1d38b8d9a2e103b5e129044f1f7a449), routes-BuT8CCZ0.js (HTTP 200, 347556 bytes, md5 3130d48b2584104efad4c4de18a1bc20), styles-pt9SUkOJ.css, unchanged since 2026-12-11. Farm Life pack listing https://sophi-x-x.itch.io/farm-life-pixel-art-pack-animated-asset-pack: curl HTTP 200.
+- Slice: daily-pass baseline guard (CLOCK-BASELINE-GUARD-001) plus seed-7151 daily pass on main 3e7cdfc (clone /workspace/scratch/clock-tier-simulator, local branch clock-tier-simulator/daily-2026-12-14 from 7394f00 merged with github/main 3e7cdfc, merge e777a53, no conflicts)
+- Pillar: readability (a wiped baseline now reads as "baseline missing", not as false drift), survival (day/night pressure), persistence
+- Work done: at start the clone's tracked sim/out/ folder (25 baseline files) and node_modules were absent from disk (cause UNKNOWN; hunch: box maintenance clears folders named out and dependency folders). Restored with `git checkout -- sim/out` (25 files back, no content change) and `npm ci --no-audit --no-fund --ignore-scripts` exit 0 (431 packages). Rules re-cited on 3e7cdfc, unchanged: DAY_SECONDS 90 content.ts:44 (unused); DAY_LEN 960 content.ts:2507; hourOf content.ts:2509; isNight content.ts:2513; clockLabel content.ts:2517; 4-hour skip roll logic.ts:1862; rollDay logic.ts:1880; time advance + 0.999 cap logic.ts:2396. sim/daily-pass.sh gained a baseline guard (mkdir -p sim/out; exit 3 "BASELINE MISSING" when a baseline file is absent, instead of a misleading DRIFT): `bash -n sim/daily-pass.sh` exit 0; negative check `bash sim/daily-pass.sh 20261214 20991231` exit 3 "day: BASELINE MISSING"; `bash sim/daily-pass.sh 20261214 20261213 sim/live/routes-BuT8CCZ0.js` exit 0 "clean": day md5 f7cd8877fafd8227220ce223c2766114, no drift vs 20261213; multiday md5 49e92d63d8da60d6a4f52a4d332845a0, no drift; live check "match" (cap + /960 x1, hourOf x4, isNight x7, clockLabel x2, 1440 x0). Multi-day: end day=4 time=0.58755, maxTime 0.88068, secondsAtTimeCap 0.00; every tier value triggered (skyWash 4, birdPace 3, rooster 2, night 2, toll 3); sim saveRoundTrip time/clock/day true; no off-by-one. Clone docs/DRUIDI_DEFECTS.md gained CLOCK-BASELINE-GUARD-001, an ENV-CTS-NODEMODULES-001 recurrence line and a still-open line; 'Clock tier sims' entry appended to clone docs/DRUIDI_SURVIVAL_DESIGN.md (.bak-20261214-072357 for both). No tuning changed.
+- Tests: `npm test` exit 0, 195 pass / 0 fail and 260 pass / 0 fail; read-only `node --experimental-strip-types --test src/game/clock.test.ts src/game/clock-save.test.ts src/game/save.test.ts src/game/save.migration.test.ts src/game/clock-boundary.test.ts` exit 0, 26/26 pass (clock state round-trips through the save format); `npx tsc --noEmit` exit 2, 2 errors, both src/routes/changelog.tsx:99 (TS1003, TS1382; DEF-CTS-MAIN-TSC-001, shifted from :86 by the 13-line insert, still on main), none in src/game.
+- Status: Implemented - unverified   Evidence: daily-pass exit 0 "clean", negative baseline check exit 3; day md5 f7cd8877 identical to 2026-12-13, diffs empty; live check "match"; npm test exit 0 (195 + 260 pass, 0 fail); clock/save tests 26/26   Next increment: move durable sim baselines to a folder name that box maintenance does not clear (proposal only, needs verifier agreement); verifier review of CLOCK-BASELINE-GUARD-001, CLOCK-DAILY-PASS-001 and CLOCK-LIVE-CONST-001; rulings still needed on DEF-CTS-NIGHTBED-DRIFT-001 and DEF-CTS-DAYSECONDS-DOC-001; changelog owner on DEF-CTS-MAIN-TSC-001
+- Drift vs previous day: none (simulation byte-identical, live bundles unchanged, live clock constants match source).
+- Verifier: Needs & Autonomy Tuner, pending
+- Verified (for the partner you verify): none
+- Autonomy: ran without stopping
+- Blockers and escalations: none blocking in this lane. Main type-check break still open (outside lane, not changed).
