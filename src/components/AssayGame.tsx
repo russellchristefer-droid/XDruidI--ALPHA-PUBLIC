@@ -88,6 +88,7 @@ import {
 } from "@/game/logic";
 import { animSample, wantsQa } from "@/game/player-anim";
 import { versionTag } from "@/game/version";
+import { startConsoleCensus, type ConsoleCensus } from "@/game/console-gate";
 import versionRaw from "../../VERSION?raw";
 import { archiveMain, applyRecoverPick, hudNotice, pickToast, playEnterBlocked, probeSave, promptClass, readSaveFrom, recoverIsPending, recoverWithChoice, refreshSaveLock, registerSaveFailProbe, saveFailStep, supersedeSave, writeSave, type LoadResult, type SaveFailState, type SaveStore } from "@/game/save";
 import { MapEditor, builderDevAllowed } from "@/components/MapEditor";
@@ -676,6 +677,19 @@ export function AssayGame() {
 
   useEffect(() => {
     if (import.meta.env.DEV || wantsQa(window.location.search)) console.info("title", "mount");
+  }, []);
+
+  // DoD 6 console-error gate: with ?qa (or in dev), count console.error per label for the session.
+  // QA reads window.__xdruidConsoleCensus() before and after a 90 s in-game day and compares.
+  useEffect(() => {
+    if (!(import.meta.env.DEV || wantsQa(window.location.search))) return;
+    const census = startConsoleCensus();
+    const w = window as Window & { __xdruidConsoleCensus?: () => ConsoleCensus };
+    w.__xdruidConsoleCensus = census.read;
+    return () => {
+      census.stop();
+      delete w.__xdruidConsoleCensus;
+    };
   }, []);
 
   useEffect(() => {
