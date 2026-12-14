@@ -84,3 +84,29 @@ test("drawCampfire reads its cut and dest from campfireFrames.ts", () => {
   assert.match(body, /CAMPFIRE_YARD_DEST/);
   assert.doesNotMatch(body, /56, 48, 40/);
 });
+
+// ART-SCALE-010: proposals pinned (not wired).
+import { CAMPFIRE_LIT_TOP_SHEET_Y, CAMPFIRE_YARD_FOOT_ROW, FIREPIT_RATIFIED_FRAME_MS, campfireCycleMs, campfireYardCutNoClipProposal } from "./campfireFrames.ts";
+
+test("no-clip proposal keeps every lit pixel and the foot row at y 84", () => {
+  const c = CAMPFIRE_SHEET.cell;
+  let top = Infinity;
+  for (let f = 0; f < 4; f++) { const bb = bbox(f * c, c, c, c); assert.ok(bb); top = Math.min(top, bb[1] + c); }
+  assert.equal(top, CAMPFIRE_LIT_TOP_SHEET_Y);
+  assert.equal(CAMPFIRE_YARD_FOOT_ROW, 84);
+  for (let f = 0; f < 4; f++) {
+    const p = campfireYardCutNoClipProposal(f);
+    assert.equal(p.sy, top); assert.equal(p.sy + p.sh, 96); assert.equal(p.sx, f * c);
+    assert.equal(p.dy + p.dh - 1, 84); assert.equal(p.dx, 28); assert.equal(p.dw, 32);
+    assert.ok(Number.isInteger(p.dy) && Number.isInteger(p.dh));
+    assert.ok(Math.abs(p.dh / p.sh - 27 / 40) < 0.01, "y scale within 1% of current");
+  }
+  assert.deepEqual(campfireYardSrc(0).slice(1), [56, 48, 40], "renderer cut unchanged (proposal not wired)");
+});
+
+test("timing comparison: yard 6 fps cycle vs ratified firepit 200 ms/frame", () => {
+  assert.equal(Math.round(campfireCycleMs(6)), 667);
+  assert.equal(campfireCycleMs(1000 / FIREPIT_RATIFIED_FRAME_MS), 800);
+  assert.equal(campfireFrameIndex(1 / 6), 1);
+});
+

@@ -37,3 +37,27 @@ export function campfireIntegerPlacement(frame: number, footX: number, footY: nu
     dx: footX - CAMPFIRE_SHEET.pivot.x, dy: footY - CAMPFIRE_SHEET.pivot.y, dw: c, dh: c,
   };
 }
+
+// ART-SCALE-010 (2026-12-14): PROPOSALS ONLY, not used by the renderer (drawCampfire still uses the cut above).
+// (a) Frame-0 clip: frame 0's top flame row is sheet y 55 (lit bbox y0 7 + litRow*48). A cut that starts at
+//     y 55 (sh 41) keeps every lit pixel; re-anchored dest dy 57 / dh 28 keeps the foot row at canvas y 84
+//     (current 58 + 27 - 1 = 84). x is unchanged. Still a fractional resample (y 28/41 vs current 27/40).
+// (b) Timing: the yard cycles 4 frames at 6 fps (~167 ms/frame, ~667 ms cycle). The sibling fx/firepit.png
+//     rate ratified by CoS 2026-10-28 is 200 ms/frame (manifest firepit row). The campfire's own pack rate is
+//     NOT in the local pack files (no preview GIF under analysis/farm-life-src), so no rate change is made.
+export const CAMPFIRE_LIT_TOP_SHEET_Y = 55;
+export const CAMPFIRE_YARD_FOOT_ROW = CAMPFIRE_YARD_DEST.dy + CAMPFIRE_YARD_DEST.dh - 1;
+export const FIREPIT_RATIFIED_FRAME_MS = 200;
+
+export function campfireYardCutNoClipProposal(frame: number) {
+  const sy = CAMPFIRE_LIT_TOP_SHEET_Y;
+  const sh = CAMPFIRE_SHEET.height - sy;
+  const dh = 28;
+  return { sx: frame * CAMPFIRE_SHEET.cell, sy, sw: CAMPFIRE_SHEET.cell, sh,
+    dx: CAMPFIRE_YARD_DEST.dx, dy: CAMPFIRE_YARD_FOOT_ROW + 1 - dh, dw: CAMPFIRE_YARD_DEST.dw, dh };
+}
+
+export function campfireCycleMs(fps: number): number {
+  return (CAMPFIRE_SHEET.litFrames * 1000) / fps;
+}
+
