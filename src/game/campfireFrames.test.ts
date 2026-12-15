@@ -55,19 +55,18 @@ test("4 lit frames in row 1, pivot (23,47) from every lit cell", () => {
   for (let col = 1; col < 4; col++) assert.equal(bbox(col * c, 0, c, c), null);
 });
 
-test("yard cut keeps the base row and clips only frame 0's top flame row by 1 px (known)", () => {
+test("yard cut keeps the base row and every lit pixel (ART-SCALE-011: frame 0 no longer clipped)", () => {
   for (let f = 0; f < 4; f++) {
     const [sx, sy, sw, sh] = campfireYardSrc(f);
-    assert.equal(sx, f * 48); assert.equal(sy + sh, 96);
-    const above = bbox(sx, 48, sw, sy - 48);
-    if (f === 0) assert.deepEqual(above && [above[1] + 48, above[3] + 48], [55, 55]);
-    else assert.equal(above, null);
+    assert.equal(sx, f * 48); assert.equal(sy + sh, 96); assert.equal(sy, 55);
+    assert.equal(bbox(sx, 48, sw, sy - 48), null, "no lit pixel above the cut, frame " + f);
   }
 });
 
-test("frame index cycles 0-3 at 6 fps; yard dest unchanged", () => {
+test("frame index cycles 0-3 at 6 fps; yard dest re-anchored (foot row 84 kept)", () => {
   assert.deepEqual([0, 0.17, 0.34, 0.5, 0.67].map(campfireFrameIndex), [0, 1, 2, 3, 0]);
-  assert.deepEqual(CAMPFIRE_YARD_DEST, { dx: 28, dy: 58, dw: 32, dh: 27 });
+  assert.deepEqual(CAMPFIRE_YARD_DEST, { dx: 28, dy: 57, dw: 32, dh: 28 });
+  assert.equal(CAMPFIRE_YARD_DEST.dy + CAMPFIRE_YARD_DEST.dh - 1, 84);
 });
 
 test("proposed integer placement is 1:1 with the file pivot on the foot point", () => {
@@ -101,7 +100,12 @@ test("no-clip proposal keeps every lit pixel and the foot row at y 84", () => {
     assert.ok(Number.isInteger(p.dy) && Number.isInteger(p.dh));
     assert.ok(Math.abs(p.dh / p.sh - 27 / 40) < 0.01, "y scale within 1% of current");
   }
-  assert.deepEqual(campfireYardSrc(0).slice(1), [56, 48, 40], "renderer cut unchanged (proposal not wired)");
+  // ART-SCALE-011: the renderer now uses exactly the proposal.
+  for (let f = 0; f < 4; f++) {
+    const p = campfireYardCutNoClipProposal(f);
+    assert.deepEqual(campfireYardSrc(f), [p.sx, p.sy, p.sw, p.sh]);
+    assert.deepEqual(CAMPFIRE_YARD_DEST, { dx: p.dx, dy: p.dy, dw: p.dw, dh: p.dh });
+  }
 });
 
 test("timing comparison: yard 6 fps cycle vs ratified firepit 200 ms/frame", () => {
@@ -110,3 +114,30 @@ test("timing comparison: yard 6 fps cycle vs ratified firepit 200 ms/frame", () 
   assert.equal(campfireFrameIndex(1 / 6), 1);
 });
 
+
+// ART-SCALE-011: before/after pixel test. Both cuts are rendered to a test buffer with nearest-neighbour
+// sampling (pixel-centre rule, as drawImage with imageSmoothingEnabled = false) and compared.
+function renderNN(sx: number, sy: number, sw: number, sh: number, dw: number, dh: number) {
+  const rows: { srcY: number; opaque: number }[] = [];
+  for (let y = 0; y < dh; y++) {
+    const srcY = sy + Math.floor(((y + 0.5) * sh) / dh);
+    let opaque = 0;
+    for (let x = 0; x < dw; x++) if (img.alpha(sx + Math.floor(((x + 0.5) * sw) / dw), srcY) > 0) opaque++;
+    rows.push({ srcY, opaque });
+  }
+  return rows;
+}
+
+test("before/after: wired cut samples sheet row 55 on dest row 57, foot row 84 identical", () => {
+  const before = renderNN(0, 56, 48, 40, 32, 27); // pre-011 cut, dest y 58..84
+  const after = renderNN(0, 55, 48, 41, 32, 28);  // wired cut, dest y 57..84
+  assert.equal(after[0].srcY, 55, "after: top dest row reads the top flame row");
+  assert.ok(!before.some((r) => r.srcY === 55), "before: row 55 never sampled (the clip)");
+  assert.deepEqual(after[after.length - 1], before[before.length - 1], "foot row unchanged");
+  assert.equal(after[after.length - 1].srcY, 95);
+  for (let f = 0; f < 4; f++) {
+    const [sx, sy, sw, sh] = campfireYardSrc(f);
+    const r = renderNN(sx, sy, sw, sh, CAMPFIRE_YARD_DEST.dw, CAMPFIRE_YARD_DEST.dh);
+    assert.equal(r.length, 28); assert.ok(r[r.length - 1].opaque > 0, "base drawn, frame " + f);
+  }
+});

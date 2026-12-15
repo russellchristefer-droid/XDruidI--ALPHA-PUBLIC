@@ -18,7 +18,7 @@ const SRC = readFileSync("src/game/draw.ts", "utf8");
 const PINNED_CLASSES = { a3: 32, a5: 4, a9eq: 17, a9lit: 1, a9var: 11 };
 // ART-SCALE-009 (2026-12-13): the campfire call now reads its cut/dest from campfireFrames.ts (a9lit -> a9var);
 // its 48x40 -> 32x27 ratio is pinned there (campfireFrames.test.ts), not here.
-// 1272 spell-pool sheet 72x72 -> 36x20 (x 0.5, y 0.278, non-uniform); 3112 campfire 48x40 -> 32x27 (x 0.667, y 0.675).
+// 1272 spell-pool sheet 72x72 -> 36x20 (x 0.5, y 0.278, non-uniform); 3112 campfire 48x40 -> 32x27 (x 0.667, y 0.675); ART-SCALE-011 (2026-12-15): campfire now 48x41 -> 32x28 (y 0.683), still a9var.
 const PINNED_LITERAL = ["72x72x36x20"];
 const PINNED_STRETCH = [
   "veil->Math.max(1, Math.round(CHAR_W * CHAR)),Math.max(1, Math.round(CHAR_H * CHAR))",

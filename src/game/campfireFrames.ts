@@ -17,9 +17,13 @@ export const CAMPFIRE_SHEET = {
   pivot: { x: 23, y: 47 },
 } as const;
 
+// ART-SCALE-011 (2026-12-15): the run-10 no-clip cut is now WIRED. Yard cut (frame*48, 55, 48, 41) ->
+// (28, 57, 32, 28): frame 0's top flame row (sheet y 55) is no longer clipped; the foot row stays at canvas
+// y 84 (57 + 28 - 1). Before: (frame*48, 56, 48, 40) -> (28, 58, 32, 27). Still the known fractional
+// exception (x 0.667 / y 0.683); an integer 1:1 draw awaits a visual ruling. Rate unchanged (6 fps).
 export const CAMPFIRE_YARD_FPS = 6;
-export const CAMPFIRE_YARD_CUT = { sy: 56, sw: 48, sh: 40 } as const;
-export const CAMPFIRE_YARD_DEST = { dx: 28, dy: 58, dw: 32, dh: 27 } as const;
+export const CAMPFIRE_YARD_CUT = { sy: 55, sw: 48, sh: 41 } as const;
+export const CAMPFIRE_YARD_DEST = { dx: 28, dy: 57, dw: 32, dh: 28 } as const;
 
 export function campfireFrameIndex(clock: number): number {
   return Math.floor(clock * CAMPFIRE_YARD_FPS) % CAMPFIRE_SHEET.litFrames;
