@@ -325,3 +325,91 @@ export function blitDensityIssues(
   }
   return issues;
 }
+
+/**
+ * PIXEL-RES-007: the blit-density check extended from literal drawImage sizes to the draw.ts blit()
+ * helper, whose destination size is sw * scale. A call counts when sw, sh and scale are each a number
+ * literal or a named numeric constant (const NAME = 0.42). The scale must be a whole number of at least 1,
+ * or the sprite's texels land at a different density from the 16-px ground. Calls with computed values
+ * are skipped. Measured census only: presentation, nothing saved, no change to play.
+ */
+export type ScaledBlit = { line: number; sw: number; sh: number; scale: number; text: string };
+
+/** Every "const NAME = <number>;" in a source file, exported or not. */
+export function numericConsts(src: string): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const m of src.matchAll(/^(?:export )?const ([A-Z][A-Z0-9_]*) = (\d+(?:\.\d+)?);/gm)) out.set(m[1]!, Number(m[2]));
+  return out;
+}
+
+/** Every blit(ctx, img, sx, sy, sw, sh, x, y, scale, ...) call whose sw, sh and scale resolve to numbers. */
+export function scaledBlits(src: string, consts: ReadonlyMap<string, number> = numericConsts(src)): ScaledBlit[] {
+  const out: ScaledBlit[] = [];
+  const val = (a: string): number | null => (/^\d+(?:\.\d+)?$/.test(a) ? Number(a) : consts.get(a) ?? null);
+  const re = /(^|[^A-Za-z0-9_.])blit\(/g;
+  for (let m = re.exec(src); m; m = re.exec(src)) {
+    const at = m.index + m[1]!.length;
+    if (/function\s+$/.test(src.slice(Math.max(0, at - 12), at))) continue;
+    let i = at + "blit(".length;
+    let depth = 1;
+    let cur = "";
+    const args: string[] = [];
+    for (; i < src.length && depth > 0; i++) {
+      const ch = src[i];
+      if (ch === "(" || ch === "[" || ch === "{") depth++;
+      if (ch === ")" || ch === "]" || ch === "}") depth--;
+      if (depth === 0) break;
+      if (ch === "," && depth === 1) {
+        args.push(cur.trim());
+        cur = "";
+      } else cur += ch;
+    }
+    args.push(cur.trim());
+    if (args.length < 9) continue;
+    const sw = val(args[4]!), sh = val(args[5]!), scale = val(args[8]!);
+    if (sw === null || sh === null || scale === null) continue;
+    out.push({ line: src.slice(0, at).split("\n").length, sw, sh, scale, text: args[4] + "x" + args[5] + "@" + args[8] });
+  }
+  return out;
+}
+
+/** "SWxSH@SCALE" with the values resolved, the key a known outlier is listed under. */
+export function scaledKey(b: ScaledBlit): string {
+  return b.sw + "x" + b.sh + "@" + b.scale;
+}
+
+/**
+ * Known scaled-blit outliers per file (scaledKey -> count), measured 2026-12-15 on the clone. Each is
+ * hand-painted or pack art drawn below 1x, so its texels are finer than the ground's. Listed for the
+ * Art/Technical Artist lane as proposals, not changed here. The check fails when a new one appears or
+ * a listed one is fixed.
+ */
+export const SCALED_BLIT_EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, number>>>> = {
+  // draw.ts:70 flowers 0.9x; :114 walker CHAR 0.42x; :1349 0.4x; :1710 0.36x; :1723 XIANG64_SCALE 0.67x;
+  // :1737 0.46x; :4049 demon 0.7x; :5741 black cat 0.32x; :5758 cat 0.36x (line numbers as measured).
+  "src/game/draw.ts": {
+    "16x16@0.9": 1, "80x112@0.42": 1, "80x64@0.4": 1, "80x112@0.36": 1, "64x64@0.67": 1,
+    "72x72@0.46": 1, "160x128@0.7": 1, "64x64@0.32": 1, "64x64@0.36": 1,
+  },
+};
+
+/** Plain sentences for every resolved blit() drawn at a scale that is not a whole number of at least 1. */
+export function scaledBlitIssues(
+  file: string,
+  blits: readonly ScaledBlit[],
+  exceptions: Readonly<Record<string, number>> = SCALED_BLIT_EXCEPTIONS[file] ?? {},
+): string[] {
+  const issues: string[] = [];
+  const seen = new Map<string, number>();
+  for (const b of blits) {
+    if (Number.isInteger(b.scale) && b.scale >= 1) continue;
+    const key = scaledKey(b);
+    seen.set(key, (seen.get(key) ?? 0) + 1);
+    if ((seen.get(key) ?? 0) <= (exceptions[key] ?? 0)) continue;
+    issues.push(file + ":" + b.line + ": blit " + b.text + " (" + key + ") draws at " + b.scale + "x, not one whole-number scale.");
+  }
+  for (const [key, n] of Object.entries(exceptions)) {
+    if ((seen.get(key) ?? 0) < n) issues.push(file + ": " + key + " is listed " + n + " time(s) in SCALED_BLIT_EXCEPTIONS but found " + (seen.get(key) ?? 0) + "; remove the fixed entry.");
+  }
+  return issues;
+}

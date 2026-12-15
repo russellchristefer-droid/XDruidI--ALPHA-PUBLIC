@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { CHAR_H, CHAR_W, REAPER_FRAMES, TILE } from "./content.ts";
 import { GRID, TILE_SIZE } from "./tiles.ts";
 import { CAT_CELL, CAT_CLIPS } from "./paint/blackCat.ts";
-import { LAND_STAMPS, PLAYER_ROWS, SHEET_CELLS, atlasClipIssues, blitDensityIssues, densityIssues, literalBlits, gridSheetIssues, playerClipFrames, playerSheetIssues, readPngSize, type SheetSize } from "./pixel-integrity.ts";
+import { LAND_STAMPS, PLAYER_ROWS, SHEET_CELLS, atlasClipIssues, blitDensityIssues, densityIssues, literalBlits, gridSheetIssues, numericConsts, scaledBlitIssues, scaledBlits, playerClipFrames, playerSheetIssues, readPngSize, type SheetSize } from "./pixel-integrity.ts";
 
 const root = new URL("../../", import.meta.url);
 const assetsSrc = readFileSync(new URL("src/game/assets.ts", root), "utf8");
@@ -194,4 +194,24 @@ test("PIXEL-RES-006: literal sprite blits draw at one whole-number scale", () =>
   assert.deepEqual(blitDensityIssues("t.ts", got, {}), ["t.ts:4: 16x16->24x16 draws at 1.5x by 1x, not one whole-number scale."]);
   // A fixed exception must be removed.
   assert.match(blitDensityIssues("t.ts", got.slice(0, 1), { "9x9->1x1": 1 })[0]!, /remove the fixed entry/);
+});
+
+
+test("PIXEL-RES-007: blit() calls with literal or named-constant scales draw at one whole-number scale", () => {
+  const rd = (f: string) => readFileSync(new URL(f, root), "utf8");
+  const consts = new Map([...numericConsts(rd("src/game/content.ts")), ...numericConsts(rd("src/game/paint/blackCat.ts")), ...numericConsts(rd("src/game/draw.ts"))]);
+  const draw = scaledBlits(rd("src/game/draw.ts"), consts);
+  assert.ok(draw.length >= 14, "the scan still finds the resolved blit() calls it measured (" + draw.length + ")");
+  assert.deepEqual(scaledBlitIssues("src/game/draw.ts", draw), []);
+  // Without the named exceptions, exactly the nine measured sub-1x outliers are reported, the walker among them.
+  const bare = scaledBlitIssues("src/game/draw.ts", draw, {});
+  assert.equal(bare.length, 9);
+  assert.ok(bare.some((s) => /CHAR_WxCHAR_H@CHAR \(80x112@0\.42\)/.test(s)));
+  // Parser: named constants resolve, computed args are skipped, the declaration is not a call, 1x and 2x pass.
+  const src = "const S = 0.5;\nfunction blit(ctx, img, sx, sy, sw, sh, x, y, scale) {}\nblit(ctx, img, 0, 0, 16, 16, x, y, 2, false, 8, 15);\nblit(ctx, img, 0, 0, w, 16, x, y, 1, false, 8, 15);\nblit(ctx, img, f(0, 1), 0, 16, 16,\n  x, y, S, false, 8, 15);";
+  const got = scaledBlits(src);
+  assert.equal(got.length, 2);
+  assert.deepEqual(got[1], { line: 5, sw: 16, sh: 16, scale: 0.5, text: "16x16@S" });
+  assert.deepEqual(scaledBlitIssues("t.ts", got, {}), ["t.ts:5: blit 16x16@S (16x16@0.5) draws at 0.5x, not one whole-number scale."]);
+  assert.match(scaledBlitIssues("t.ts", got, { "16x16@0.5": 1, "9x9@0.1": 1 })[0]!, /remove the fixed entry/);
 });
