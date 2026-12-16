@@ -141,3 +141,20 @@ test("before/after: wired cut samples sheet row 55 on dest row 57, foot row 84 i
     assert.equal(r.length, 28); assert.ok(r[r.length - 1].opaque > 0, "base drawn, frame " + f);
   }
 });
+
+test("ART-SCALE-012: glow centre x derived from the file pivot, visual unchanged (44,78) r 7", async () => {
+  const m = await import("./campfireFrames.ts");
+  const pv = m.campfirePivotOnYard();
+  assert.ok(Math.abs(pv.x - (28 + (23.5 * 32) / 48)) < 1e-9, "pivot x through cut/dest");
+  assert.ok(Math.abs(pv.y - (57 + (40.5 * 28) / 41)) < 1e-9, "pivot y through cut/dest");
+  assert.equal(Math.floor(pv.y), m.CAMPFIRE_YARD_FOOT_ROW, "pivot lands on the foot row");
+  assert.deepEqual({ ...m.CAMPFIRE_YARD_GLOW }, { x: 44, y: 78, r: 7 }, "glow pinned to the pre-slice literal");
+  assert.equal(m.CAMPFIRE_YARD_GLOW.x - 44, 0, "derived delta vs old literal");
+  const d = CAMPFIRE_YARD_DEST;
+  assert.ok(m.CAMPFIRE_YARD_GLOW.x >= d.dx && m.CAMPFIRE_YARD_GLOW.x < d.dx + d.dw, "glow x inside the drawn fire");
+  assert.ok(m.CAMPFIRE_YARD_GLOW.y >= d.dy && m.CAMPFIRE_YARD_GLOW.y <= m.CAMPFIRE_YARD_FOOT_ROW, "glow y inside the drawn fire");
+  const src = readFileSync("src/game/draw.ts", "utf8");
+  const body = src.slice(src.indexOf("function drawCampfire("), src.indexOf("function drawSvarga("));
+  assert.ok(body.includes("ctx.arc(CAMPFIRE_YARD_GLOW.x, CAMPFIRE_YARD_GLOW.y, CAMPFIRE_YARD_GLOW.r,"), "drawCampfire reads the glow");
+  assert.ok(!/ctx\.arc\(\s*\d/.test(body), "no literal arc centre left in drawCampfire");
+});

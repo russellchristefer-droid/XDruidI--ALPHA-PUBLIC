@@ -65,3 +65,22 @@ export function campfireCycleMs(fps: number): number {
   return (CAMPFIRE_SHEET.litFrames * 1000) / fps;
 }
 
+
+// ART-SCALE-012 (2026-12-16): the yard glow is no longer a bare literal in drawCampfire. Its centre x is
+// DERIVED from the file pivot (23,47): pixel centre 23.5 mapped through the wired cut/dest is canvas
+// x 28 + 23.5*32/48 = 43.667, rounded 44 = the old literal (delta 0, visual unchanged). The pivot's mapped
+// y is 57 + (48+47.5-55)*28/41 = 84.659 (foot row 84). The glow y 78 and radius 7 are kept from code; their
+// origin is NOT in any pack file (UNKNOWN), so they are pinned, not derived. Rate unchanged (6 fps).
+export function campfirePivotOnYard(): { x: number; y: number } {
+  const d = CAMPFIRE_YARD_DEST;
+  const px = CAMPFIRE_SHEET.pivot.x + 0.5;
+  const py = CAMPFIRE_SHEET.litRow * CAMPFIRE_SHEET.cell + CAMPFIRE_SHEET.pivot.y + 0.5 - CAMPFIRE_YARD_CUT.sy;
+  return { x: d.dx + (px * d.dw) / CAMPFIRE_YARD_CUT.sw, y: d.dy + (py * d.dh) / CAMPFIRE_YARD_CUT.sh };
+}
+export const CAMPFIRE_YARD_GLOW_Y = 78;
+export const CAMPFIRE_YARD_GLOW_R = 7;
+export const CAMPFIRE_YARD_GLOW = {
+  x: Math.round(campfirePivotOnYard().x),
+  y: CAMPFIRE_YARD_GLOW_Y,
+  r: CAMPFIRE_YARD_GLOW_R,
+} as const;
