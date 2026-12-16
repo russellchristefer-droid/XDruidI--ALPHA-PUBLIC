@@ -359,3 +359,36 @@ First-run record: file created 2026-12-05 by audio-lead (COS-2 daily routine, fi
 - Verified (for the partner you verify): none assigned
 - Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
 - Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
+
+- Guards on bot/audio-lead/daily at 6d58d6bc (Amendment 3/3a): (1) merge-base --is-ancestor 83ce135 exit 128 (object absent) PASS; (2) rev-list --objects grep 2bd98464 count 0 PASS; (3) LIVE_RECON_NITRO_TOKEN in tree 0 PASS (not opened); (4) secret-pattern scan of diff c1676d1..HEAD: 1 hit, the word in run 10's own guard-line text, no token or key, PASS on review; (5) non-force push to bot/audio-lead/daily only; (6) png/gif/aseprite/zip added vs origin/main 0 PASS.
+- Pushed: 6d58d6bc8a0d450822e335421ce8bfc1eb95fe71 bot/audio-lead/daily 08:19 ET by box clock (fast-forward c1676d1..6d58d6b, non-force). Includes slice commit 4eae610 and the record commit. Not a deploy; no PR opened. This guards/push line is appended after the pushed record copy, so the pushed copy lacks it.
+
+## audio-lead daily 2026-12-16 08:22 ET, run 12
+- Window: slot 07:55, record due by 08:54 (routine fired 08:20 ET)
+- Inputs read: in progress (working-tree docs/DRUIDI_BOT_CONTRACT.md 220 lines, sha256 e4075049ea22e3e1…, unchanged since run 11; owner-directive sections 133-220 re-read, no later dated section; remaining reads pending)
+- Slice: pending selection (candidate AUDIO-NIGHT-001 test-only check of rooster cluck hour behaviour, from run 11)
+- Pillar: pending
+- Work done: in-progress record written first
+- Tests: none yet
+- Status: In progress   Evidence: this record
+- Next increment: complete four-location read and one bounded slice; final record to follow before 08:54
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping
+- Blockers and escalations: none yet
+
+
+## audio-lead daily 2026-12-16 08:27 ET, run 12
+- Window: slot 07:55, record due by 08:54 (routine fired 08:20 ET; In progress record written 08:22 ET)
+- Inputs read: working-tree docs/DRUIDI_BOT_CONTRACT.md 220 lines, sha256 e4075049ea22e3e1… (unchanged; owner-directive sections 133-220 re-read incl. Amendment 3/3a, no later dated section). 157-line branch copy not read (/workspace/druidi is not a git repository, as recorded since run 1). docs/DRUIDI_AUDIO_MANIFEST.md 113 lines sha256 2e1f405cb89a4eb1… (before this append); docs/DRUIDI_RISK_REGISTER.md 208 lines sha256 5aa62f344ca1d9cb… (read, not changed; new entries since run 11 are other lanes); docs/briefs/PLAN_V2_FULLTEXT.txt 151 lines sha256 0f36382d8a628c77… (unchanged); docs/reviews AUDIO_*/TO_* listing (no new audio work order). Repo (clone): git fetch origin exit 0; origin/main 3e7cdfc46db68f253d4e5a43f4b5f708c7abce03 (unchanged since run 10); origin/bot/audio-lead/daily 6d58d6bc8a0d450822e335421ce8bfc1eb95fe71 before this run. Live: https://Xdruidi.grok.me HTTP 200, assets/index-BbO0e1p3.js sha256 b9528d6eae3e7409…, assets/routes-BuT8CCZ0.js, assets/styles-pt9SUkOJ.css (bundle unchanged since run 7). Art pack: not needed this slice.
+- Reconciliation: 103 audio files on origin/main 3e7cdfc (fresh count, all under public/game/audio/, 0 elsewhere); mods/sounds/*.json: 1 (mantra_chant.json, owner hold, not wired). Unknown-source: 103 of 103, licence UNKNOWN each (manifest dated append 2026-12-16 08:27 ET).
+- Slice: AUDIO-ROOSTER-CLUCK-001 daytime cluck tests (cluck only when a rooster is drawn in the yard, from the bird's position, gain 0.26 below crow 0.42, cooldown at least 42 s and repeats by 78 s, storm silences it without consuming the wait)
+- Pillar: survival and tile-click world (readability: every cluck has its drawn rooster as visual twin; silence as an authored state)
+- Work done: clone /workspace/scratch/audio-lead/repo, branch bot/audio-lead/daily (base 6d58d6b). New src/game/rooster-cluck.test.ts (5 tests, test only); package.json test script lists it after animal-cue-silence-2.test.ts. Commit 6ef77172654f5f1408e1effd29d06e230a33d00d. No change to roostersound.ts, audio.ts, any asset, sound ID, save, or playback path. The after-20:00 cluck question (AUDIO-NIGHT-001) is deliberately not asserted.
+- Tests: node --experimental-strip-types --test src/game/rooster-cluck.test.ts: tests 5 pass 5 fail 0. npm test exit 0: tests 195 pass 195 fail 0; tests 279 pass 279 fail 0 (run 11: 274). npx tsc --noEmit exit 2: 2 errors, both src/routes/changelog.tsx(99) TS1003/TS1382 on origin/main (RISK-AMG-MAIN-TSC-001, another lane), not re-logged; 0 errors in the new test.
+- Status: Implemented - unverified   Evidence: commit 6ef7717; npm test exit 0, 279/279 pass
+- Next increment: AUDIO-NIGHT-001 stays Proposed (gameplay-programmer ruling on rooster cluck resting from 20:00; if yes, one-line hour gate plus test). AUDIO-MUTE-007 review and AUDIO-LIVE-003 browser mute-persistence check stay Proposed. Unshipped until the live bundle changes.
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
+- Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
