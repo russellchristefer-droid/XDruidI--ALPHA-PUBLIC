@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { CHAR_H, CHAR_W, REAPER_FRAMES, TILE } from "./content.ts";
 import { GRID, TILE_SIZE } from "./tiles.ts";
 import { CAT_CELL, CAT_CLIPS } from "./paint/blackCat.ts";
-import { LAND_STAMPS, PLAYER_ROWS, SHEET_CELLS, atlasClipIssues, blitDensityIssues, densityIssues, literalBlits, gridSheetIssues, numericConsts, scaledBlitIssues, scaledBlits, playerClipFrames, playerSheetIssues, readPngSize, type SheetSize } from "./pixel-integrity.ts";
+import { LAND_STAMPS, PLAYER_ROWS, SHEET_CELLS, atlasClipIssues, blitDensityIssues, densityIssues, literalBlits, gridSheetIssues, numericConsts, scaledBlitIssues, scaledBlits, animalScales, callArgs, propScales, HELPER_SCALE_EXCEPTIONS, playerClipFrames, playerSheetIssues, readPngSize, type SheetSize } from "./pixel-integrity.ts";
 
 const root = new URL("../../", import.meta.url);
 const assetsSrc = readFileSync(new URL("src/game/assets.ts", root), "utf8");
@@ -214,4 +214,25 @@ test("PIXEL-RES-007: blit() calls with literal or named-constant scales draw at 
   assert.deepEqual(got[1], { line: 5, sw: 16, sh: 16, scale: 0.5, text: "16x16@S" });
   assert.deepEqual(scaledBlitIssues("t.ts", got, {}), ["t.ts:5: blit 16x16@S (16x16@0.5) draws at 0.5x, not one whole-number scale."]);
   assert.match(scaledBlitIssues("t.ts", got, { "16x16@0.5": 1, "9x9@0.1": 1 })[0]!, /remove the fixed entry/);
+});
+
+test("PIXEL-RES-008: drawAnimal() and AngelPaint scales resolve and draw at one whole-number scale", () => {
+  const rd = (f: string) => readFileSync(new URL(f, root), "utf8");
+  const src = rd("src/game/draw.ts");
+  const consts = new Map([...numericConsts(rd("src/game/content.ts")), ...numericConsts(src)]);
+  assert.equal(consts.get("ANGEL"), 108, "AngelPaint cells are ANGEL px square");
+  assert.ok(/blit\(ctx, img, col \* 72, row \* 72, 72, 72, x, y, scale,/.test(src), "drawAnimal still blits 72x72 cells at its scale argument");
+  const animals = animalScales(src, consts);
+  const angels = propScales(src, consts.get("ANGEL")!);
+  assert.ok(animals.length >= 3, "drawAnimal literal-scale calls found (" + animals.length + ")");
+  assert.ok(angels.length >= 4, "AngelPaint scale props found (" + angels.length + ")");
+  assert.deepEqual(scaledBlitIssues("src/game/draw.ts#drawAnimal", animals, HELPER_SCALE_EXCEPTIONS["src/game/draw.ts#drawAnimal"]), []);
+  assert.deepEqual(scaledBlitIssues("src/game/draw.ts#AngelPaint", angels, HELPER_SCALE_EXCEPTIONS["src/game/draw.ts#AngelPaint"]), []);
+  assert.equal(scaledBlitIssues("src/game/draw.ts#drawAnimal", animals, {}).length, 3);
+  assert.equal(scaledBlitIssues("src/game/draw.ts#AngelPaint", angels, {}).length, 4);
+  // Parser: computed scale skipped, declaration skipped, nested parens kept in one argument, 2x passes.
+  const toy = "function drawAnimal(ctx, a, b, s, x, y, d, m, scale) {}\ndrawAnimal(ctx, a, b, s, f(1, 2), y, d, m, 2);\ndrawAnimal(ctx, a, b, s, x, y, d, m, k);\nconst p = {\n  scale: 0.5,\n};";
+  assert.deepEqual(callArgs(toy, "drawAnimal").map((c) => c.line), [2, 3]);
+  assert.deepEqual(animalScales(toy).map((b) => b.scale), [2]);
+  assert.deepEqual(propScales(toy, 108), [{ line: 5, sw: 108, sh: 108, scale: 0.5, text: "scale: 0.5" }]);
 });

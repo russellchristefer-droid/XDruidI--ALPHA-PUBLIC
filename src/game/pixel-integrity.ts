@@ -413,3 +413,72 @@ export function scaledBlitIssues(
   }
   return issues;
 }
+
+/**
+ * PIXEL-RES-008: the census reaches two computed-scale paths in draw.ts that PIXEL-RES-007 skipped.
+ * (1) drawAnimal(ctx, idle, walk, s, x, y, dir, moving, scale, ...) always blits 72x72 cells at its
+ * scale argument (draw.ts drawAnimal body, blit(..., 72, 72, x, y, scale, ...)), so a literal scale at a
+ * call site resolves the drawn density. (2) AngelPaint objects carry "scale: <number>" and are drawn as
+ * ANGELxANGEL cells at a.scale. Computed arguments are still skipped. Measured census only: presentation,
+ * nothing saved, no change to play.
+ */
+export type HelperScale = { line: number; sw: number; sh: number; scale: number; text: string };
+
+/** Top-level arguments of every call to name(...) in src, with the 1-based line of the call. Declarations are skipped. */
+export function callArgs(src: string, name: string): { line: number; args: string[] }[] {
+  const out: { line: number; args: string[] }[] = [];
+  const re = new RegExp("(^|[^A-Za-z0-9_.])" + name + "\\(", "g");
+  for (let m = re.exec(src); m; m = re.exec(src)) {
+    const at = m.index + m[1]!.length;
+    if (/function\s+$/.test(src.slice(Math.max(0, at - 12), at))) continue;
+    let depth = 1;
+    let cur = "";
+    const args: string[] = [];
+    for (let i = at + name.length + 1; i < src.length && depth > 0; i++) {
+      const ch = src[i];
+      if (ch === "(" || ch === "[" || ch === "{") depth++;
+      if (ch === ")" || ch === "]" || ch === "}") depth--;
+      if (depth === 0) break;
+      if (ch === "," && depth === 1) {
+        args.push(cur.trim());
+        cur = "";
+      } else cur += ch;
+    }
+    args.push(cur.trim());
+    out.push({ line: src.slice(0, at).split("\n").length, args });
+  }
+  return out;
+}
+
+/** drawAnimal() calls whose scale (argument 9) is a number literal or named constant; each draws 72x72 cells. */
+export function animalScales(src: string, consts: ReadonlyMap<string, number> = numericConsts(src)): HelperScale[] {
+  const out: HelperScale[] = [];
+  for (const c of callArgs(src, "drawAnimal")) {
+    if (c.args.length < 9) continue;
+    const a = c.args[8]!;
+    const scale = /^\d+(?:\.\d+)?$/.test(a) ? Number(a) : consts.get(a) ?? null;
+    if (scale === null) continue;
+    out.push({ line: c.line, sw: 72, sh: 72, scale, text: "drawAnimal@" + a });
+  }
+  return out;
+}
+
+/** "scale: <number>" object properties (AngelPaint), each drawn as cell x cell at that scale. */
+export function propScales(src: string, cell: number): HelperScale[] {
+  const out: HelperScale[] = [];
+  for (const m of src.matchAll(/^\s*scale: (\d+(?:\.\d+)?),?\s*$/gm)) {
+    out.push({ line: src.slice(0, m.index).split("\n").length, sw: cell, sh: cell, scale: Number(m[1]), text: "scale: " + m[1] });
+  }
+  return out;
+}
+
+/**
+ * Known computed-path outliers in draw.ts, measured 2026-12-16 on the clone (scaledKey -> count). Listed
+ * for the Art/Technical Artist lane as proposals, not changed here. Same rule as SCALED_BLIT_EXCEPTIONS:
+ * the check fails when a new one appears or a listed one is fixed.
+ */
+export const HELPER_SCALE_EXCEPTIONS: Readonly<Record<string, Readonly<Record<string, number>>>> = {
+  // drawAnimal: :5352 cow 0.5x, :5725 sow 0.4x, :5858 penned goat 0.46x. AngelPaint: :3944 0.56x, :3956 0.64x, :3972 and :3985 0.78x.
+  "src/game/draw.ts#drawAnimal": { "72x72@0.5": 1, "72x72@0.4": 1, "72x72@0.46": 1 },
+  "src/game/draw.ts#AngelPaint": { "108x108@0.56": 1, "108x108@0.64": 1, "108x108@0.78": 2 },
+};
