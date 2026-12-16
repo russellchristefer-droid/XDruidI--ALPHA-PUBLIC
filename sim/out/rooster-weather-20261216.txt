@@ -1,0 +1,50 @@
+seed=7151 realSeconds=2880 dt=0.05
+t=0.00 day=1 7:16 AM weather=clear rooster=morning
+t=90.65 day=1 8:47 AM weather: clear -> rain
+t=103.20 day=1 9:00 AM hour=9.000 rooster: morning -> off (clock, weather=rain)
+t=134.90 day=1 9:31 AM weather: rain -> clear
+t=198.00 day=1 10:34 AM weather: clear -> storm
+t=224.15 day=1 11:00 AM weather: storm -> rain
+t=254.50 day=1 11:31 AM weather: rain -> clear
+t=384.10 day=1 1:40 PM weather: clear -> storm
+t=403.55 day=1 2:00 PM weather: storm -> clear
+t=447.10 day=1 2:43 PM weather: clear -> storm
+t=477.45 day=1 3:14 PM weather: storm -> clear
+t=598.70 day=1 5:15 PM weather: clear -> storm
+t=617.65 day=1 5:34 PM weather: storm -> clear
+t=768.70 day=2 6:48 AM hour=6.800 rooster: off -> morning (clock, weather=clear)
+t=814.30 day=2 7:33 AM weather: clear -> rain
+t=880.65 day=2 8:39 AM weather: rain -> storm
+t=880.65 day=2 8:39 AM hour=8.666 rooster: morning -> off (storm, weather=storm)
+t=929.40 day=2 9:28 AM weather: storm -> clear
+t=1049.55 day=2 11:28 AM weather: clear -> storm
+t=1080.80 day=2 12:00 PM weather: storm -> clear
+t=1148.35 day=2 1:07 PM weather: clear -> rain
+t=1293.65 day=2 3:32 PM weather: rain -> clear
+t=1352.05 day=2 4:31 PM weather: clear -> storm
+t=1397.05 day=2 5:16 PM weather: storm -> clear
+t=1524.65 day=2 7:23 PM weather: clear -> storm
+t=1565.30 day=2 8:04 PM weather: storm -> clear
+t=1566.20 day=3 6:48 AM hour=6.800 rooster: off -> morning (clock, weather=clear)
+t=1633.15 day=3 7:54 AM weather: clear -> storm
+t=1633.15 day=3 7:54 AM hour=7.916 rooster: morning -> off (storm, weather=storm)
+t=1658.25 day=3 8:20 AM weather: storm -> clear
+t=1658.25 day=3 8:20 AM hour=8.334 rooster: off -> morning (storm ended, weather=clear)
+t=1698.20 day=3 9:00 AM hour=9.000 rooster: morning -> off (clock, weather=clear)
+t=1718.85 day=3 9:20 AM weather: clear -> rain
+t=1763.15 day=3 10:04 AM weather: rain -> storm
+t=1792.30 day=3 10:34 AM weather: storm -> clear
+t=1894.40 day=3 12:16 PM weather: clear -> rain
+t=1933.55 day=3 12:55 PM weather: rain -> clear
+t=2054.90 day=3 2:56 PM weather: clear -> rain
+t=2119.95 day=3 4:01 PM weather: rain -> storm
+t=2149.65 day=3 4:31 PM weather: storm -> clear
+t=2263.65 day=3 6:25 PM weather: clear -> rain
+t=2304.90 day=3 7:06 PM weather: rain -> clear
+t=2362.25 day=4 6:48 AM hour=6.800 rooster: off -> morning (clock, weather=clear)
+t=2419.30 day=4 7:45 AM weather: clear -> rain
+t=2495.10 day=4 9:00 AM hour=9.000 rooster: morning -> off (clock, weather=rain)
+t=2503.60 day=4 9:08 AM weather: rain -> clear
+t=2814.55 day=4 2:18 PM weather: clear -> rain
+t=2843.30 day=4 2:47 PM weather: rain -> clear
+summary windowStarts=5 startsAfterStorm=1 endsByClock=3 endsByStorm=2
