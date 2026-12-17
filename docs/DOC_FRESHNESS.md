@@ -1,6 +1,6 @@
 # Doc Freshness Check
 
-**Dated:** 2026-12-03  
+**Dated:** 2026-12-17  
 **Purpose:** Flag any section whose code has diverged.
 
 ## How to check
@@ -9,7 +9,7 @@
 2. If a constant, type, key, or ensure* list differs, mark the doc stale.
 3. Docs that describe code that no longer exists are defects — delete or rewrite them in the same slice.
 
-## Current known state (2026-12-03)
+## Current known state (2026-12-17)
 
 | Doc | Source | Status |
 |-----|--------|--------|
@@ -19,7 +19,7 @@
 | SYSTEM_MAPS.md | logic.ts + content.ts + README | Current for alpha scope |
 | STYLE_GUIDE.md | AGENTS.project.md + mandate + VISUAL_STYLE_GUIDE.md | Current |
 | VISUAL_STYLE_GUIDE.md | AGENTS.project.md + Farm Life pack + live realm references | Current (initial enforceable bar 2026-10-31) |
-| DRUIDI_BOT_CONTRACT.md | this file + AGENTS.project.md + mandate | Current (elevations through PROCESS-006 2026-12-03; full living text locked) |
+| DRUIDI_BOT_CONTRACT.md | this file + AGENTS.project.md + mandate | Current (elevations through PROCESS-008 2026-12-11; full living text locked) |
 | COMMUNITY_FEEDBACK.md | monitoring process | Current (COMM-001, 2026-11-26) |
 | FAQ.md | living answers | Current (COMM-001, 2026-11-26) |
 | Public changelog | src/routes/changelog.tsx | Current (CHANGELOG series through 2026-11-29, CHANGELOG-014; live /changelog still Not Found pending owner publish) |
@@ -30,7 +30,7 @@
 
 ## Flagged
 
-- No `docs/DRUIDI_BOT_CONTRACT.md` existed at the start of the 2026-10-26 slice. Stub added then; elevated 2026-10-28; process ownership locked 2026-10-29. Accidentally emptied in ERR-001 (170bd50, 2026-10-30); restored and re-elevated in PROCESS-002 (2026-11-03). Elevated again in PROCESS-003 (2026-11-05). Reaffirmed and elevated PROCESS-005 (2026-11-22), PROCESS-006 (2026-11-23), PROCESS-007 (2026-11-28), PROCESS-005 (2026-12-02), PROCESS-006 (2026-12-03).
+- No `docs/DRUIDI_BOT_CONTRACT.md` existed at the start of the 2026-10-26 slice. Stub added then; elevated 2026-10-28; process ownership locked 2026-10-29. Accidentally emptied in ERR-001 (170bd50, 2026-10-30); restored and re-elevated in PROCESS-002 (2026-11-03). Elevated again in PROCESS-003 (2026-11-05). Reaffirmed and elevated PROCESS-005 (2026-11-22), PROCESS-006 (2026-11-23), PROCESS-007 (2026-11-28), PROCESS-005 (2026-12-02), PROCESS-006 (2026-12-03), PROCESS-007 (2026-12-09), PROCESS-008 (2026-12-11).
 - Full GameState type is large and lives only in content.ts; the schema docs summarize the visible parts. A complete extracted type dump would be a useful next slice.
 - Public-facing changelog page maintained at /changelog in source. Newest first, plain language, grouped by theme, each entry links to work-order ID. History kept. East house mentioned only if relevant. Live yard at xdruidi.grok.me/changelog still returns Not Found; publication awaits the owner.
 - Active automation prompts (in Grok Bot app) require audit against the elevated contract (PROCESS-001 remains open).
@@ -50,5 +50,11 @@ Four locations read in full before ownership reaffirmation (knowledge base: docs
 Four locations read in full before documentation ownership reaffirmation (knowledge base: docs/ including DRUIDI_BOT_CONTRACT.md (PROCESS-006), AGENTS.project.md, historical .grok/project_memory.md; implementation workspace: pure TypeScript engine in src/game/ (logic.ts, content.ts, draw.ts, save.ts, modding.ts, paint/, audio, etc.); live https://xdruidi.grok.me showing personal-computer note and ONE YARD when opened on desktop, no obvious breakage; Farm Life pack listing matching gap policy — 16×16 PNG, commercial-ok, no raw redistribute, credit to sophi-x-x).
 
 Hyper-realism check: yes — a new developer can understand the whole game (architecture overview, system maps, content registry schema reference, save format spec, extension API docs, style guide cross-links, plain-English README) from docs/ alone in one afternoon. No docs describe code that no longer exists. Doc-freshness check performed; status table remains current. Live /changelog remains Not Found pending owner publish. Full GameState type dump remains a useful next slice. Automation prompt audit remains open (PROCESS-001).
+
+## 2026-12-17 — DOCS-009
+
+Four locations read in full before documentation knowledge base ownership reaffirmation and freshness check (knowledge base: docs/ including DRUIDI_BOT_CONTRACT.md through PROCESS-008 2026-12-11, AGENTS.project.md, historical .grok/project_memory.md; implementation workspace: pure TypeScript engine in src/game/ with logic.ts, content.ts (constants WORLD_W=347, VIEW_H=194, PACK_SLOTS=28, DAY_SECONDS=90, SAVE_KEY="assay-homestead-v2", DEFS, GameState type), draw.ts, save.ts, modding.ts, paint/, audio, etc. match documented layers and constants; live https://xdruidi.grok.me showing desktop gate note "This game is for a personal computer" and ONE YARD runnable on personal computer browser, no obvious breakage; Farm Life pack listing by sophi-x-x matching gap policy — 16×16 PNG, commercial-ok, no raw redistribute, credit appreciated).
+
+Hyper-realism check: yes — a new developer can understand the whole game (architecture overview, system maps, content registry schema reference, save format spec, extension API docs, style guide cross-links, plain-English README) from docs/ alone in one afternoon. No docs describe code that no longer exists. Doc-freshness check performed; status table updated to 2026-12-17 and remains current. Live /changelog remains Not Found pending owner publish. Full GameState type dump remains a useful next slice. Automation prompt audit remains open (PROCESS-001).
 
 [Prior dated sections retained for history.]
