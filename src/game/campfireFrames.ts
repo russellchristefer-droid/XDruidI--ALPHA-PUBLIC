@@ -84,3 +84,18 @@ export const CAMPFIRE_YARD_GLOW = {
   y: CAMPFIRE_YARD_GLOW_Y,
   r: CAMPFIRE_YARD_GLOW_R,
 } as const;
+
+// ART-LIGHT-013 (2026-12-17): the yard glow follows its cause. The old glow alpha was a free
+// sin(clock*9) flicker unrelated to the drawn flame. It now steps with the drawn frame: alpha is the
+// frame's lit-pixel count (alpha > 0 in the 48x48 lit cell, read from /game/fx/campfire.png, pinned by
+// campfireFrames.test.ts against the file) mapped linearly onto the old range 0.05..0.09. Counts read
+// 2026-12-17: 641, 638, 638, 640. Rate unchanged (6 fps); no new asset; glow centre/radius unchanged.
+export const CAMPFIRE_LIT_PIXELS = [641, 638, 638, 640] as const;
+export const CAMPFIRE_GLOW_ALPHA_MIN = 0.05;
+export const CAMPFIRE_GLOW_ALPHA_MAX = 0.09;
+export function campfireGlowAlpha(frame: number): number {
+  const lo = Math.min(...CAMPFIRE_LIT_PIXELS), hi = Math.max(...CAMPFIRE_LIT_PIXELS);
+  const n = CAMPFIRE_LIT_PIXELS[frame % CAMPFIRE_SHEET.litFrames];
+  const t = hi === lo ? 1 : (n - lo) / (hi - lo);
+  return CAMPFIRE_GLOW_ALPHA_MIN + t * (CAMPFIRE_GLOW_ALPHA_MAX - CAMPFIRE_GLOW_ALPHA_MIN);
+}

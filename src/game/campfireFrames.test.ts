@@ -158,3 +158,25 @@ test("ART-SCALE-012: glow centre x derived from the file pivot, visual unchanged
   assert.ok(body.includes("ctx.arc(CAMPFIRE_YARD_GLOW.x, CAMPFIRE_YARD_GLOW.y, CAMPFIRE_YARD_GLOW.r,"), "drawCampfire reads the glow");
   assert.ok(!/ctx\.arc\(\s*\d/.test(body), "no literal arc centre left in drawCampfire");
 });
+
+test("ART-LIGHT-013: glow alpha follows the drawn frame's lit-pixel count read from the file", async () => {
+  const m = await import("./campfireFrames.ts");
+  const c = CAMPFIRE_SHEET.cell;
+  for (let f = 0; f < CAMPFIRE_SHEET.litFrames; f++) {
+    let n = 0;
+    for (let y = 0; y < c; y++) for (let x = 0; x < c; x++) if (img.alpha(f * c + x, CAMPFIRE_SHEET.litRow * c + y) > 0) n++;
+    assert.equal(m.CAMPFIRE_LIT_PIXELS[f], n, "lit pixels frame " + f);
+  }
+  const a = [0, 1, 2, 3].map(m.campfireGlowAlpha);
+  for (const v of a) assert.ok(v >= m.CAMPFIRE_GLOW_ALPHA_MIN - 1e-9 && v <= m.CAMPFIRE_GLOW_ALPHA_MAX + 1e-9);
+  const lo = Math.min(...m.CAMPFIRE_LIT_PIXELS), hi = Math.max(...m.CAMPFIRE_LIT_PIXELS);
+  for (let f = 0; f < 4; f++) {
+    if (m.CAMPFIRE_LIT_PIXELS[f] === hi) assert.ok(Math.abs(a[f] - m.CAMPFIRE_GLOW_ALPHA_MAX) < 1e-9);
+    if (m.CAMPFIRE_LIT_PIXELS[f] === lo) assert.ok(Math.abs(a[f] - m.CAMPFIRE_GLOW_ALPHA_MIN) < 1e-9);
+  }
+  assert.equal(m.campfireGlowAlpha(4), a[0], "wraps with the frame cycle");
+  const src = readFileSync("src/game/draw.ts", "utf8");
+  const body = src.slice(src.indexOf("function drawCampfire"), src.indexOf("function drawSvarga"));
+  assert.ok(/campfireGlowAlpha\(frame\)/.test(body), "drawCampfire reads glow alpha from the drawn frame");
+  assert.ok(!/Math\.sin\(/.test(body), "no free sin flicker left in drawCampfire");
+});
