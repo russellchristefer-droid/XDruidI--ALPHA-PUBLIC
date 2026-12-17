@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { CHAR_H, CHAR_W, REAPER_FRAMES, TILE } from "./content.ts";
 import { GRID, TILE_SIZE } from "./tiles.ts";
 import { CAT_CELL, CAT_CLIPS } from "./paint/blackCat.ts";
-import { LAND_STAMPS, PLAYER_ROWS, SHEET_CELLS, atlasClipIssues, blitDensityIssues, densityIssues, literalBlits, gridSheetIssues, numericConsts, scaledBlitIssues, scaledBlits, animalScales, callArgs, propScales, HELPER_SCALE_EXCEPTIONS, playerClipFrames, playerSheetIssues, readPngSize, type SheetSize } from "./pixel-integrity.ts";
+import { LAND_STAMPS, PLAYER_ROWS, SHEET_CELLS, atlasClipIssues, blitDensityIssues, densityIssues, literalBlits, gridSheetIssues, numericConsts, scaledBlitIssues, scaledBlits, animalScales, callArgs, propScales, seamRockScales, stableScale, HELPER_SCALE_EXCEPTIONS, playerClipFrames, playerSheetIssues, readPngSize, type SheetSize } from "./pixel-integrity.ts";
 
 const root = new URL("../../", import.meta.url);
 const assetsSrc = readFileSync(new URL("src/game/assets.ts", root), "utf8");
@@ -235,4 +235,28 @@ test("PIXEL-RES-008: drawAnimal() and AngelPaint scales resolve and draw at one 
   assert.deepEqual(callArgs(toy, "drawAnimal").map((c) => c.line), [2, 3]);
   assert.deepEqual(animalScales(toy).map((b) => b.scale), [2]);
   assert.deepEqual(propScales(toy, 108), [{ line: 5, sw: 108, sh: 108, scale: 0.5, text: "scale: 0.5" }]);
+});
+
+test("PIXEL-RES-009: SEAM_ROCKS and the stable block resolve and draw at one whole-number scale", () => {
+  const rd = (f: string) => readFileSync(new URL(f, root), "utf8");
+  const draw = rd("src/game/draw.ts");
+  const content = rd("src/game/content.ts");
+  // Rocks: draw.ts still blits 48x48 rock cells at r.s, and every SEAM_ROCKS entry's s is a whole number.
+  assert.ok(/blit\(ctx, rocks, r\.i \* 48, 0, 48, 48, r\.x, r\.y, r\.s,/.test(draw), "seam rocks still blit 48x48 cells at r.s");
+  const rocks = seamRockScales(content);
+  assert.ok(rocks, "SEAM_ROCKS declaration found in content.ts");
+  assert.deepEqual(scaledBlitIssues("src/game/content.ts#SEAM_ROCKS", rocks, {}), []);
+  // Stable: shown at round(144 * STABLE_SCALE) / STABLE_CELLS; today 26 / 14, one listed outlier.
+  assert.ok(draw.includes("blit(ctx, block, 0, 0, STABLE_CELLS, STABLE_CELLS, n.x, n.y, show / STABLE_CELLS,"), "stable still blits the block at show / STABLE_CELLS");
+  const st = stableScale(draw);
+  assert.ok(st && st.line > 0, "stable scale resolved");
+  assert.deepEqual(scaledBlitIssues("src/game/draw.ts#stable", [st], HELPER_SCALE_EXCEPTIONS["src/game/draw.ts#stable"]), []);
+  assert.equal(scaledBlitIssues("src/game/draw.ts#stable", [st], {}).length, 1);
+  // Parser: a populated toy list reports its fractional rock; a missing declaration is null, not empty.
+  const toy = "export const SEAM_ROCKS: SeamRock[] = [\n  { x: 1, y: 2, i: 0, s: 1 },\n  { x: 3, y: 4, i: 1, s: 0.75 },\n];";
+  const got = seamRockScales(toy)!;
+  assert.deepEqual(got.map((r) => [r.line, r.scale]), [[2, 1], [3, 0.75]]);
+  assert.equal(scaledBlitIssues("t#SEAM_ROCKS", got, {}).length, 1);
+  assert.equal(seamRockScales("const X = 1;"), null);
+  assert.deepEqual(stableScale("const STABLE_SCALE = 0.25;\nconst STABLE_CELLS = 18;"), { line: 0, sw: 18, sh: 18, scale: 2, text: "stable 18x18@36/18" });
 });

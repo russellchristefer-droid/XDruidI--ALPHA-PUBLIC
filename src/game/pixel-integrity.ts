@@ -481,4 +481,37 @@ export const HELPER_SCALE_EXCEPTIONS: Readonly<Record<string, Readonly<Record<st
   // drawAnimal: :5352 cow 0.5x, :5725 sow 0.4x, :5858 penned goat 0.46x. AngelPaint: :3944 0.56x, :3956 0.64x, :3972 and :3985 0.78x.
   "src/game/draw.ts#drawAnimal": { "72x72@0.5": 1, "72x72@0.4": 1, "72x72@0.46": 1 },
   "src/game/draw.ts#AngelPaint": { "108x108@0.56": 1, "108x108@0.64": 1, "108x108@0.78": 2 },
+  // PIXEL-RES-009: the stable block, 14x14 cells shown at round(144 * 0.18) / 14 = 26 / 14, about 1.857x.
+  "src/game/draw.ts#stable": { "14x14@1.8571": 1 },
 };
+
+/**
+ * PIXEL-RES-009: the last two computed-scale paths PIXEL-RES-008 left open.
+ * (1) SEAM_ROCKS (content.ts) are drawn in draw.ts as 48x48 cells of the rocks sheet at r.s, so each
+ * entry's s is its drawn density. The list is empty today ("Nothing sits in the void"), so nothing draws;
+ * the check keeps any rock added later to one whole-number scale. (2) The stable animal is resampled to a
+ * STABLE_CELLS square block and shown at Math.round(144 * STABLE_SCALE) / STABLE_CELLS. Measured census
+ * only: presentation, nothing saved, no change to play.
+ */
+export function seamRockScales(contentSrc: string): HelperScale[] | null {
+  const m = /export const SEAM_ROCKS: SeamRock\[\] = \[([\s\S]*?)\];/.exec(contentSrc);
+  if (!m) return null;
+  const base = contentSrc.slice(0, m.index).split("\n").length;
+  const out: HelperScale[] = [];
+  for (const e of m[1]!.matchAll(/\bs:\s*(\d+(?:\.\d+)?)/g)) {
+    out.push({ line: base + m[1]!.slice(0, e.index).split("\n").length - 1, sw: 48, sh: 48, scale: Number(e[1]), text: "SEAM_ROCKS s: " + e[1] });
+  }
+  return out;
+}
+
+/** The stable block's drawn scale from STABLE_SCALE and STABLE_CELLS, rounded to 4 places; null when either is missing. */
+export function stableScale(src: string, consts: ReadonlyMap<string, number> = numericConsts(src)): HelperScale | null {
+  const k = consts.get("STABLE_SCALE");
+  const cells = consts.get("STABLE_CELLS");
+  if (k === undefined || cells === undefined || cells <= 0) return null;
+  const show = Math.round(144 * k);
+  const scale = Math.round((show / cells) * 1e4) / 1e4;
+  const at = src.indexOf("const show = Math.round(144 * STABLE_SCALE);");
+  const line = at < 0 ? 0 : src.slice(0, at).split("\n").length;
+  return { line, sw: cells, sh: cells, scale, text: "stable " + cells + "x" + cells + "@" + show + "/" + cells };
+}
