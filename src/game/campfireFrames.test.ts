@@ -180,3 +180,28 @@ test("ART-LIGHT-013: glow alpha follows the drawn frame's lit-pixel count read f
   assert.ok(/campfireGlowAlpha\(frame\)/.test(body), "drawCampfire reads glow alpha from the drawn frame");
   assert.ok(!/Math\.sin\(/.test(body), "no free sin flicker left in drawCampfire");
 });
+
+test("ART-LIGHT-014: glow alpha scales with draw.ts skyWash darkness (dim at noon, brighter at night)", async () => {
+  const m = await import("./campfireFrames.ts");
+  const src = readFileSync("src/game/draw.ts", "utf8");
+  const skyBody = src.slice(src.indexOf("function skyWash("), src.indexOf("function drawVimanaTone("));
+  const capMatch = skyBody.match(/Math\.min\(([0-9.]+),/);
+  assert.ok(capMatch, "skyWash night cap present in draw.ts");
+  assert.equal(Number(capMatch[1]), m.CAMPFIRE_SKY_WASH_MAX, "CAMPFIRE_SKY_WASH_MAX matches draw.ts skyWash cap");
+  assert.equal(m.campfireDayNightScale(0), m.CAMPFIRE_GLOW_DAY_SCALE, "noon scale");
+  assert.equal(m.campfireDayNightScale(m.CAMPFIRE_SKY_WASH_MAX), m.CAMPFIRE_GLOW_NIGHT_SCALE, "full night scale");
+  assert.equal(m.campfireDayNightScale(-0.2), m.CAMPFIRE_GLOW_DAY_SCALE, "clamps below 0");
+  assert.equal(m.campfireDayNightScale(1.0), m.CAMPFIRE_GLOW_NIGHT_SCALE, "clamps above max");
+  const dusk = m.campfireDayNightScale(0.28);
+  assert.ok(dusk > m.CAMPFIRE_GLOW_DAY_SCALE && dusk < m.CAMPFIRE_GLOW_NIGHT_SCALE, "dusk sits between noon and night");
+  for (let f = 0; f < CAMPFIRE_SHEET.litFrames; f++) {
+    const noonA = m.campfireGlowAlpha(f) * m.campfireDayNightScale(0);
+    const nightA = m.campfireGlowAlpha(f) * m.campfireDayNightScale(m.CAMPFIRE_SKY_WASH_MAX);
+    assert.ok(noonA < 0.03, "near-invisible at noon, frame " + f);
+    assert.ok(nightA > noonA * 5 && nightA <= 0.25, "clearly brighter at night and bounded, frame " + f);
+  }
+  const fnBody = src.slice(src.indexOf("function drawCampfire("), src.indexOf("function drawSvarga("));
+  assert.ok(/campfireDayNightScale\(washAlpha\)/.test(fnBody), "drawCampfire scales glow by washAlpha");
+  const calls = [...src.matchAll(/drawCampfire\(ctx,\s*sheets\.campfire,\s*s\.clock,\s*wash\?\.alpha\s*\?\?\s*0\)/g)];
+  assert.equal(calls.length, 2, "both drawCampfire call sites pass skyWash(s.time) alpha");
+});

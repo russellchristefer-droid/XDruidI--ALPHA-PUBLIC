@@ -99,3 +99,16 @@ export function campfireGlowAlpha(frame: number): number {
   const t = hi === lo ? 1 : (n - lo) / (hi - lo);
   return CAMPFIRE_GLOW_ALPHA_MIN + t * (CAMPFIRE_GLOW_ALPHA_MAX - CAMPFIRE_GLOW_ALPHA_MIN);
 }
+
+// ART-LIGHT-014 (2026-12-18): night/day glow cause. Scales the frame-driven yard glow alpha by the
+// existing time-of-day darkness (washAlpha from draw.ts's skyWash(s.time), NOT restated here).
+// At noon (washAlpha = 0) the fire's additive halo is near-invisible (0.25x -> 0.0125..0.0225);
+// at full night (washAlpha = 0.62, skyWash's night cap) it reads clearly brighter (2.5x -> 0.125..0.225).
+// Rate unchanged (6 fps); no new asset; glow centre/radius unchanged.
+export const CAMPFIRE_SKY_WASH_MAX = 0.62;
+export const CAMPFIRE_GLOW_DAY_SCALE = 0.25;
+export const CAMPFIRE_GLOW_NIGHT_SCALE = 2.5;
+export function campfireDayNightScale(washAlpha: number): number {
+  const t = Math.max(0, Math.min(1, washAlpha / CAMPFIRE_SKY_WASH_MAX));
+  return CAMPFIRE_GLOW_DAY_SCALE + t * (CAMPFIRE_GLOW_NIGHT_SCALE - CAMPFIRE_GLOW_DAY_SCALE);
+}
