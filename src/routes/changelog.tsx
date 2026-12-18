@@ -19,6 +19,28 @@ function Changelog() {
           <Link to="/">Back to the yard</Link>
         </p>
 
+        <h2>2026-12-17</h2>
+        <h3>Systems</h3>
+        <ul>
+          <li>
+            Documentation knowledge base ownership was reaffirmed after a full four-location read. The docs folder remains the complete, current knowledge base so a new developer can understand the whole game in one afternoon. No docs describe code that no longer exists. Saves and the live yard are unaffected.{" "}
+            <a href="https://github.com/russellchristefer-droid/XDruidI--ALPHA-PUBLIC/blob/main/docs/DOC_FRESHNESS.md">DOCS-009</a>
+          </li>
+          <li>
+            The public-facing changelog page continues as the visible proof of continuous development. Dated entries in plain language a non-developer can read, grouped by theme (realism, systems, content, fixes), newest first, each linking to its work-order ID, remain in the public source. History is never removed. The east house is mentioned only when relevant. Publication of this page to the live host remains pending owner action.{" "}
+            <a href="https://github.com/russellchristefer-droid/XDruidI--ALPHA-PUBLIC/commits/main/src/routes/changelog.tsx">CHANGELOG-016</a>
+          </li>
+        </ul>
+
+        <h2>2026-12-16</h2>
+        <h3>Systems</h3>
+        <ul>
+          <li>
+            The public-facing changelog page continues as the visible proof of continuous development. Dated entries in plain language a non-developer can read, grouped by theme (realism, systems, content, fixes), newest first, each linking to its work-order ID, remain in the public source. History is never removed. The east house is mentioned only when relevant. Publication of this page to the live host remains pending owner action.{" "}
+            <a href="https://github.com/russellchristefer-droid/XDruidI--ALPHA-PUBLIC/commits/main/src/routes/changelog.tsx">CHANGELOG-015</a>
+          </li>
+        </ul>
+
         <h2>2026-12-13</h2>
         <h3>Systems</h3>
         <ul>
