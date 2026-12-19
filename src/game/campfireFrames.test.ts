@@ -202,6 +202,42 @@ test("ART-LIGHT-014: glow alpha scales with draw.ts skyWash darkness (dim at noo
   }
   const fnBody = src.slice(src.indexOf("function drawCampfire("), src.indexOf("function drawSvarga("));
   assert.ok(/campfireDayNightScale\(washAlpha\)/.test(fnBody), "drawCampfire scales glow by washAlpha");
-  const calls = [...src.matchAll(/drawCampfire\(ctx,\s*sheets\.campfire,\s*s\.clock,\s*wash\?\.alpha\s*\?\?\s*0\)/g)];
+  const calls = [...src.matchAll(/drawCampfire\(ctx,\s*sheets\.campfire,\s*s\.clock,\s*wash\?\.alpha\s*\?\?\s*0(?:\)|,)/g)];
   assert.equal(calls.length, 2, "both drawCampfire call sites pass skyWash(s.time) alpha");
+});
+
+test("ART-LIGHT-015: glow alpha damps with s.weather (rain/storm) and s.wet ground wetness", async () => {
+  const m = await import("./campfireFrames.ts");
+  const contentSrc = readFileSync("src/game/content.ts", "utf8");
+  const skyLine = contentSrc.match(/export type Sky = ([^;]+);/);
+  assert.ok(skyLine, "export type Sky present in src/game/content.ts");
+  const skyKeys = [...skyLine[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]).sort();
+  assert.deepEqual(Object.keys(m.CAMPFIRE_WEATHER_SCALE).sort(), skyKeys, "weather keys match Sky union");
+  assert.equal(m.campfireWeatherScale("clear", 0), 1, "dry clear = 1.0x (parity with ART-LIGHT-014)");
+  assert.ok(Math.abs(m.campfireWeatherScale("clear", 1) - (1 - m.CAMPFIRE_WET_DAMP_MAX)) < 1e-9, "soaked clear damps by CAMPFIRE_WET_DAMP_MAX");
+  assert.equal(m.campfireWeatherScale("rain", 0), m.CAMPFIRE_WEATHER_SCALE.rain, "dry rain scale");
+  assert.equal(m.campfireWeatherScale("storm", 0), m.CAMPFIRE_WEATHER_SCALE.storm, "dry storm scale");
+  assert.ok(Math.abs(m.campfireWeatherScale("storm", 1) - 0.595) < 1e-9, "soaked storm = 0.70 * 0.85 = 0.595");
+  assert.equal(m.campfireWeatherScale("clear", -0.5), 1, "clamps wet below 0");
+  assert.equal(m.campfireWeatherScale("clear", 2.5), m.campfireWeatherScale("clear", 1), "clamps wet above 1");
+  assert.equal(m.campfireWeatherScale("rain", Number.NaN), m.CAMPFIRE_WEATHER_SCALE.rain, "non-finite wet treated as 0");
+  for (const w of [0, 0.5, 1]) {
+    assert.ok(m.campfireWeatherScale("clear", w) > m.campfireWeatherScale("rain", w), "clear > rain at wet=" + w);
+    assert.ok(m.campfireWeatherScale("rain", w) > m.campfireWeatherScale("storm", w), "rain > storm at wet=" + w);
+    assert.ok(m.campfireWeatherScale("storm", w) >= m.CAMPFIRE_WEATHER_DAMP_FLOOR, "floored above CAMPFIRE_WEATHER_DAMP_FLOOR");
+  }
+  for (const sk of ["clear", "rain", "storm"] as const) {
+    assert.ok(m.campfireWeatherScale(sk, 0) > m.campfireWeatherScale(sk, 0.5), "wet 0 > 0.5 for " + sk);
+    assert.ok(m.campfireWeatherScale(sk, 0.5) > m.campfireWeatherScale(sk, 1), "wet 0.5 > 1 for " + sk);
+  }
+  for (let f = 0; f < CAMPFIRE_SHEET.litFrames; f++) {
+    const clearNight = m.campfireGlowAlpha(f) * m.campfireDayNightScale(m.CAMPFIRE_SKY_WASH_MAX) * m.campfireWeatherScale("clear", 0);
+    const stormNight = m.campfireGlowAlpha(f) * m.campfireDayNightScale(m.CAMPFIRE_SKY_WASH_MAX) * m.campfireWeatherScale("storm", 1);
+    assert.ok(stormNight < clearNight && stormNight > 0.05 && stormNight <= 0.25, "storm night glow damped yet readable, frame " + f);
+  }
+  const drawSrc = readFileSync("src/game/draw.ts", "utf8");
+  const fnBody = drawSrc.slice(drawSrc.indexOf("function drawCampfire("), drawSrc.indexOf("function drawSvarga("));
+  assert.ok(/campfireWeatherScale\(weather,\s*wet\)/.test(fnBody), "drawCampfire scales glow by weather and wet");
+  const calls = [...drawSrc.matchAll(/drawCampfire\(ctx,\s*sheets\.campfire,\s*s\.clock,\s*wash\?\.alpha\s*\?\?\s*0,\s*s\.weather,\s*s\.wet\)/g)];
+  assert.equal(calls.length, 2, "both drawCampfire call sites pass s.weather and s.wet");
 });

@@ -112,3 +112,20 @@ export function campfireDayNightScale(washAlpha: number): number {
   const t = Math.max(0, Math.min(1, washAlpha / CAMPFIRE_SKY_WASH_MAX));
   return CAMPFIRE_GLOW_DAY_SCALE + t * (CAMPFIRE_GLOW_NIGHT_SCALE - CAMPFIRE_GLOW_DAY_SCALE);
 }
+
+// ART-LIGHT-015 (2026-12-19): weather/wetness glow cause. Rain, storm, and damp ground attenuate the
+// campfire's additive yard halo (reading s.weather and s.wet already in GameState via draw.ts, never
+// restating simulation state). Dry clear weather = 1.0x (unchanged from ART-LIGHT-014); ground wetness
+// (s.wet in 0..1) damps up to -15% (1 - 0.15 * clamp01(wet)); active rain damps by 0.85x and storm by
+// 0.70x, combined multiplicatively and floored at 0.55x so a lit fire still reads as burning in a storm.
+// Rate unchanged (6 fps); no new asset; glow centre/radius unchanged.
+export const CAMPFIRE_WET_DAMP_MAX = 0.15;
+export const CAMPFIRE_WEATHER_SCALE = { clear: 1, rain: 0.85, storm: 0.7 } as const;
+export const CAMPFIRE_WEATHER_DAMP_FLOOR = 0.55;
+export type CampfireWeather = keyof typeof CAMPFIRE_WEATHER_SCALE;
+export function campfireWeatherScale(weather: CampfireWeather, wet: number): number {
+  const w = Math.max(0, Math.min(1, Number.isFinite(wet) ? wet : 0));
+  const wetFactor = 1 - w * CAMPFIRE_WET_DAMP_MAX;
+  const skyFactor = CAMPFIRE_WEATHER_SCALE[weather] ?? 1;
+  return Math.max(CAMPFIRE_WEATHER_DAMP_FLOOR, skyFactor * wetFactor);
+}

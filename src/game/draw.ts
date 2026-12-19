@@ -1,5 +1,5 @@
 import { ARMOUR_DOOR, ARMOUR_PLOTS, ARMOUR_RETURN, CHAR_FOOT_Y, CHAR_H, CHAR_W, COMBAT_DOOR, COMBAT_PLOTS, COMBAT_RETURN, DEFS, DESCENT_DOOR, DESCENT_RETURN, TECH_DOOR, TECH_RETURN, TECH_SOLIDS, MEDIC_DOOR, MEDIC_RETURN, MEDIC_SOLIDS, BIO_DOOR, BIO_RETURN, BIO_SOLIDS, LIBRARY_DOOR, LIBRARY_RETURN, LIBRARY_SOLIDS, JYOTISH_DOOR, JYOTISH_RETURN, JYOTISH_SOLIDS, MANTRA_DOOR, MANTRA_RETURN, MANTRA_SOLIDS, MANSION_DOOR, MANSION_RETURN, ENCHANT_DOOR, ENCHANT_PLOTS, ENCHANT_RETURN, FISH_WATER, FLOOR_H, GOAT_PEN, GROVE_DOOR, GROVE_PLOTS, GROVE_RETURN, HEAVEN_GATE, MARKET_DOOR, MARKET_PLOTS, MARKET_RETURN, MEADOW, QUARRY_DOOR, QUARRY_PLOTS, QUARRY_RETURN, REAPER_FRAMES, RING_DOOR, RING_RETURN, RING_STONES, SANCTUM_DOOR, SANCTUM_PLOTS, SANCTUM_RETURN, SEAM_ROCKS, TILE, VISIT_DOOR, WEAPON_DOOR, WEAPON_PLOTS, WEAPON_RETURN, WILDS_DOOR, WILDS_PLOTS, WILDS_RETURN, WORLD_H, WORLD_W, floorEdge, defOf, type Bird, type Dir, type GameState, type Plot, type ReaperPose, type SpellId } from "./content.ts";
-import { CAMPFIRE_YARD_DEST, CAMPFIRE_YARD_GLOW, campfireDayNightScale, campfireFrameIndex, campfireGlowAlpha, campfireYardSrc } from "./campfireFrames.ts";
+import { CAMPFIRE_YARD_DEST, CAMPFIRE_YARD_GLOW, campfireDayNightScale, campfireFrameIndex, campfireGlowAlpha, campfireWeatherScale, campfireYardSrc, type CampfireWeather } from "./campfireFrames.ts";
 import { fitSprite, GROVE_STATION_CUTS, lastStripFrame, stationCropRects, type SheetCut, type SpriteFitMode } from "./spriteFit.ts";
 import { devSpriteLayers } from "./dev-sprites.ts";
 import type { Sheets } from "./assets.ts";
@@ -3100,11 +3100,11 @@ function drawUnderside(ctx: CanvasRenderingContext2D, _vimana?: HTMLImageElement
   ctx.drawImage(rock, 0, FARM_H);
 }
 
-function drawCampfire(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, clock: number, washAlpha = 0) {
+function drawCampfire(ctx: CanvasRenderingContext2D, sheet: HTMLImageElement, clock: number, washAlpha = 0, weather: CampfireWeather = "clear", wet = 0) {
   const frame = campfireFrameIndex(clock);
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
-  ctx.fillStyle = `rgba(255, 150, 48, ${campfireGlowAlpha(frame) * campfireDayNightScale(washAlpha)})`;
+  ctx.fillStyle = `rgba(255, 150, 48, ${campfireGlowAlpha(frame) * campfireDayNightScale(washAlpha) * campfireWeatherScale(weather, wet)})`;
   ctx.beginPath();
   ctx.arc(CAMPFIRE_YARD_GLOW.x, CAMPFIRE_YARD_GLOW.y, CAMPFIRE_YARD_GLOW.r, 0, Math.PI * 2);
   ctx.fill();
@@ -5842,7 +5842,7 @@ export function drawWorld(
   if (sheets.occlude && sheets.occlude.naturalWidth > 0) ctx.drawImage(sheets.occlude, 0, 0, WORLD_W, PLATE, 0, 0, WORLD_W, PLATE);
   const wash = skyWash(s.time);
   drawFarmFrame(ctx, s.clock);
-  if (sheets.campfire) drawCampfire(ctx, sheets.campfire, s.clock, wash?.alpha ?? 0);
+  if (sheets.campfire) drawCampfire(ctx, sheets.campfire, s.clock, wash?.alpha ?? 0, s.weather, s.wet);
   drawSideGates(ctx, s, sheets);
   over.sort((a, b) => a.y - b.y);
   for (const d of over) d.paint();
@@ -5856,7 +5856,7 @@ export function drawWorld(
   if ((s.wing ?? 0) === 0 && sheets.occlude && sheets.occlude.naturalWidth > 0) {
     ctx.drawImage(sheets.occlude, 0, 0, WORLD_W, PLATE, 0, 0, WORLD_W, PLATE);
   }
-  if ((s.wing ?? 0) === 0 && sheets.campfire) drawCampfire(ctx, sheets.campfire, s.clock, wash?.alpha ?? 0);
+  if ((s.wing ?? 0) === 0 && sheets.campfire) drawCampfire(ctx, sheets.campfire, s.clock, wash?.alpha ?? 0, s.weather, s.wet);
   drawFarmFrame(ctx, s.clock);
   drawSideGates(ctx, s, sheets);
   for (const d of over) {
