@@ -459,3 +459,34 @@ First-run record: file created 2026-12-05 by audio-lead (COS-2 daily routine, fi
 - Verified (for the partner you verify): none assigned
 - Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
 - Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
+
+- Guards on bot/audio-lead/daily at c766d561 (Amendment 3/3a): (1) merge-base --is-ancestor 83ce135 exit 128 (object absent) PASS; (2) rev-list --objects grep 2bd98464 count 0 PASS; (3) LIVE_RECON_NITRO_TOKEN in tree 0 PASS (not opened); (4) secret-pattern scan of diff a55cb4e..HEAD: 1 hit, the token-doc name inside run 13's own guard-line text, no token or key, PASS on review; (5) non-force push to bot/audio-lead/daily only; (6) png/gif/aseprite/zip added vs origin/main 0 PASS.
+- Pushed: c766d5612aca9e62705e745dfdf2521b17ac29fe bot/audio-lead/daily 08:26 ET by box clock (fast-forward a55cb4e..c766d56, non-force; ls-remote confirms tip). Includes merge 4070b39, slice commit f423934, and the record commit. Not a deploy; no PR opened. This guards/push line is appended after the pushed record copy, so the pushed copy lacks it.
+
+## audio-lead daily 2026-12-19 08:21 ET, run 15
+- Window: slot 07:55, record due by 08:54
+- Inputs read: contract cos/doc-copy-fixes-20261203:docs/DRUIDI_BOT_CONTRACT.md 157 lines sha256 5c691424…; working-tree docs/DRUIDI_BOT_CONTRACT.md 220 lines sha256 e4075049… (owner directives 2026-12-04 4:10/4:15 PM and Amendment 3/3a re-read); origin/main 171b8a1784b9702240e530d2d6a5d03d12491649; origin/bot/audio-lead/daily c766d5612aca9e62705e745dfdf2521b17ac29fe; live https://Xdruidi.grok.me bundle index-BbO0e1p3.js sha256 b9528d6e…
+- Slice: AUDIO-GOAT-BLEAT-001 (goatsound.ts bleat distance, cadence, and loose-pen tests, test only)
+- Pillar: survival / readability (world life cue, visual-twin coordinates, mute-safe)
+- Work done: in progress
+- Tests: pending
+- Status: In progress   Evidence: record appended before slice work
+- Next increment: final record for run 15 follows
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping
+- Blockers and escalations: none new
+
+## audio-lead daily 2026-12-19 08:23 ET, run 15
+- Window: slot 07:55, record due by 08:54
+- Inputs read: contract cos/doc-copy-fixes-20261203:docs/DRUIDI_BOT_CONTRACT.md 157 lines sha256 5c691424bc5e214a830b82f3056742f4b839335847996c3bddbc0d7b72cb3317 (via /workspace/druidi-repo); working-tree docs/DRUIDI_BOT_CONTRACT.md 220 lines sha256 e4075049ea22e3e1468512d39de99e525c158bee38431eb720b8d2d1cf713dde (owner directives 2026-12-04 4:10/4:15 PM and Amendment 3/3a re-read); docs/DRUIDI_AUDIO_MANIFEST.md 133 lines sha256 417f0f8e… (before this append); docs/DRUIDI_RISK_REGISTER.md 228 lines sha256 c1efefc6… (read, not changed); docs/briefs/PLAN_V2_FULLTEXT.txt 151 lines sha256 0f36382d…; docs/daily/audio-lead_DAILY.md 464 lines sha256 76622024… (before run 15 appends); repo origin/main 171b8a1784b9702240e530d2d6a5d03d12491649 (PROCESS-010, docs/DRUIDI_BOT_CONTRACT.md only, no audio change), origin/bot/audio-lead/daily c766d5612aca9e62705e745dfdf2521b17ac29fe before this run; live https://Xdruidi.grok.me HTTP 200 bundle index-BbO0e1p3.js sha256 b9528d6eae3e7409e4b261a1e9ac421a7bb02491d3b9c774ed9f164ae3df1c18 (unchanged since run 7).
+- Slice: AUDIO-GOAT-BLEAT-001 (goatsound.ts bleat distance, cadence, loose-pen, and wait-preservation tests, test only)
+- Pillar: survival / readability (world life cue, visual-twin coordinates, mute-safe)
+- Work done: Reconciled manifest fresh on origin/main 171b8a17: 103 audio files under public/game/audio/ (0 elsewhere), 103 of 103 unknown-source, licence UNKNOWN per file (RISK-AUD-LIC-REPO-001 open); 1 mods/sounds/*.json (mods/sounds/mantra_chant.json, owner hold GAP-AUDIO-CHANT-01, not wired). In private clone /workspace/scratch/audio-lead/repo on branch bot/audio-lead/daily, merged origin/main (commit 3f46cbcf78a19a7d13a33c45e854eff1d6728157), added src/game/goat-bleat.test.ts (6 tests covering no goat drawn/no bleat, penned near < 80 px gain 0.38 & 32-68 s cooldown from goat to druid coords, penned far >= 80 px gain 0.28 & 52-88 s cooldown, loose goatPen === 2 gain 0.38 even far & 16-34 s cooldown, storm and night >= 20:00 silence preserving wait until clear daytime tick, and all four authored bleat kinds across penned and loose), wired it into package.json test script, and committed 78384d07c6a35801abdc87badc58a3eba96142cf. No audio file added, downloaded, generated, or wired; no playback change.
+- Tests: node --experimental-strip-types --test src/game/goat-bleat.test.ts exit 0: tests 6 pass 6 fail 0. npm test exit 0: tests 195 pass 195 fail 0; tests 297 pass 297 fail 0 (run 14: 291). npx tsc --noEmit exit 2: 2 errors, both src/routes/changelog.tsx(121) TS1003/TS1382 (RISK-AMG-MAIN-TSC-001, another lane), not re-logged; 0 errors in the new test.
+- Status: Implemented - unverified   Evidence: commit 78384d0; npm test exit 0, 297/297 pass
+- Next increment: AUDIO-NIGHT-001 stays Proposed (gameplay-programmer ruling on rooster cluck resting from 20:00). AUDIO-MUTE-007 review and AUDIO-LIVE-003 browser mute-persistence check stay Proposed. Candidate test-only slice: birdsong.ts weather/season/time-of-day cue edge tests or audio-registry.ts voice/concurrency invariant tests. Unshipped until the live bundle changes.
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
+- Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
