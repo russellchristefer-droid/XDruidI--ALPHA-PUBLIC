@@ -241,3 +241,39 @@ test("ART-LIGHT-015: glow alpha damps with s.weather (rain/storm) and s.wet grou
   const calls = [...drawSrc.matchAll(/drawCampfire\(ctx,\s*sheets\.campfire,\s*s\.clock,\s*wash\?\.alpha\s*\?\?\s*0,\s*s\.weather,\s*s\.wet\)/g)];
   assert.equal(calls.length, 2, "both drawCampfire call sites pass s.weather and s.wet");
 });
+
+test("ART-LIGHT-016: pixel-stepped warm ground rim anchored at foot row reflects brighter on wet ground", async () => {
+  const m = await import("./campfireFrames.ts");
+  assert.equal(m.CAMPFIRE_GROUND_RIM.x, m.CAMPFIRE_YARD_GLOW.x, "rim x anchored to pivot-derived glow x (44)");
+  assert.equal(m.CAMPFIRE_GROUND_RIM.y, m.CAMPFIRE_YARD_FOOT_ROW, "rim y anchored to wired foot row (84)");
+  assert.ok(
+    Number.isInteger(m.CAMPFIRE_GROUND_RIM.x) &&
+      Number.isInteger(m.CAMPFIRE_GROUND_RIM.y) &&
+      Number.isInteger(m.CAMPFIRE_GROUND_RIM.rx) &&
+      Number.isInteger(m.CAMPFIRE_GROUND_RIM.ry),
+    "rim geometry is integer pixel-grid aligned",
+  );
+  const d = CAMPFIRE_YARD_DEST;
+  assert.ok(
+    m.CAMPFIRE_GROUND_RIM.x - m.CAMPFIRE_GROUND_RIM.rx >= d.dx &&
+      m.CAMPFIRE_GROUND_RIM.x + m.CAMPFIRE_GROUND_RIM.rx <= d.dx + d.dw,
+    "rim horizontal span stays within campfire yard destination footprint",
+  );
+  const noonDry = m.campfireGroundRimAlpha(0, 0, "clear", 0);
+  const nightDry = m.campfireGroundRimAlpha(0, m.CAMPFIRE_SKY_WASH_MAX, "clear", 0);
+  const nightWetClear = m.campfireGroundRimAlpha(0, m.CAMPFIRE_SKY_WASH_MAX, "clear", 1);
+  const nightDryStorm = m.campfireGroundRimAlpha(0, m.CAMPFIRE_SKY_WASH_MAX, "storm", 0);
+  const nightWetStorm = m.campfireGroundRimAlpha(0, m.CAMPFIRE_SKY_WASH_MAX, "storm", 1);
+  assert.ok(noonDry < 0.02, "noon dry rim near-invisible");
+  assert.ok(nightDry > noonDry * 5 && nightDry <= 0.15, "night dry rim clearly visible and bounded");
+  assert.ok(nightWetClear > nightDry, "wet clear ground reflects warmer than dry clear ground");
+  assert.ok(Math.abs(nightWetClear / nightDry - 1.275) < 1e-9, "wet/dry clear contrast ratio is 0.85 * 1.5 = 1.275");
+  assert.ok(nightWetStorm > nightDryStorm && nightWetStorm > 0.05 && nightWetStorm <= 0.15, "soaked storm night rim readable and brighter than dry storm");
+  assert.equal(m.campfireGroundRimAlpha(0, m.CAMPFIRE_SKY_WASH_MAX, "clear", -0.5), nightDry, "clamps wet below 0");
+  assert.equal(m.campfireGroundRimAlpha(0, m.CAMPFIRE_SKY_WASH_MAX, "clear", 2.5), nightWetClear, "clamps wet above 1");
+  assert.equal(m.campfireGroundRimAlpha(0, m.CAMPFIRE_SKY_WASH_MAX, "rain", Number.NaN), m.campfireGroundRimAlpha(0, m.CAMPFIRE_SKY_WASH_MAX, "rain", 0), "non-finite wet treated as 0");
+  const drawSrc = readFileSync("src/game/draw.ts", "utf8");
+  const fnBody = drawSrc.slice(drawSrc.indexOf("function drawCampfire("), drawSrc.indexOf("function drawSvarga("));
+  assert.ok(/fillOval\(\s*ctx,\s*CAMPFIRE_GROUND_RIM\.x,\s*CAMPFIRE_GROUND_RIM\.y,\s*CAMPFIRE_GROUND_RIM\.rx,\s*CAMPFIRE_GROUND_RIM\.ry,/.test(fnBody), "drawCampfire draws integer-stepped ground rim via fillOval");
+  assert.ok(/campfireGroundRimAlpha\(frame,\s*washAlpha,\s*weather,\s*wet\)/.test(fnBody), "drawCampfire computes rim alpha from frame/time/weather/wet");
+});

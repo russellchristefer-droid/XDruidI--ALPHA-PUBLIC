@@ -129,3 +129,32 @@ export function campfireWeatherScale(weather: CampfireWeather, wet: number): num
   const skyFactor = CAMPFIRE_WEATHER_SCALE[weather] ?? 1;
   return Math.max(CAMPFIRE_WEATHER_DAMP_FLOOR, skyFactor * wetFactor);
 }
+
+// ART-LIGHT-016 (2026-12-20): campfire warm ground rim / wet-ground specular contrast.
+// Anchored horizontally to CAMPFIRE_YARD_GLOW.x (44, derived from file pivot (23,47)) and vertically
+// to CAMPFIRE_YARD_FOOT_ROW (84, integer foot row of the wired cut). Drawn via draw.ts fillOval
+// (integer pixel-stepped fillRect spans, no sub-pixel smoothing). Dry soil receives a matte warm pool
+// (0.45x of the weather/time/frame-driven flame halo); wet ground (s.wet in 0..1) boosts ground
+// reflection up to 1.5x (net 1.275x vs dry under the same sky), giving clear wet-vs-dry material
+// response around the cook-fire without adding any asset or changing rate/collision/saves.
+export const CAMPFIRE_GROUND_RIM = {
+  x: CAMPFIRE_YARD_GLOW.x,
+  y: CAMPFIRE_YARD_FOOT_ROW,
+  rx: 12,
+  ry: 4,
+} as const;
+export const CAMPFIRE_RIM_DRY_RATIO = 0.45;
+export const CAMPFIRE_RIM_WET_BOOST = 0.5;
+export function campfireGroundRimAlpha(
+  frame: number,
+  washAlpha: number,
+  weather: CampfireWeather,
+  wet: number,
+): number {
+  const w = Math.max(0, Math.min(1, Number.isFinite(wet) ? wet : 0));
+  const base =
+    campfireGlowAlpha(frame) *
+    campfireDayNightScale(washAlpha) *
+    campfireWeatherScale(weather, w);
+  return base * CAMPFIRE_RIM_DRY_RATIO * (1 + w * CAMPFIRE_RIM_WET_BOOST);
+}
