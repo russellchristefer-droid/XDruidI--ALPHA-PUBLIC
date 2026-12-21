@@ -271,3 +271,2279 @@
 - Provenance: asset read only (Pillow and the test decoder; not modified, not copied): public/game/fx/campfire.png, verified (Farm Life by sophi-x-x, byte-identical to pack Campfire/Campfire animation.png per manifest campfire row). Credited-unverified: none. Owner custom: none. Unknown: none touched; campfire pack frame rate and the glow y/r origin remain UNKNOWN. Manifest delta for asset-manifest-generator: drawCampfire now adds an integer pixel-stepped warm ground rim (fillOval at (44,84) rx 12 ry 4, anchored to pivot-derived x and wired foot row y=84) scaling with frame/time/weather and wet-ground specular boost (1.5x at wet=1, net 1.275x vs dry under the same sky); lit-pixel counts 641/638/638/640, halo centre (44,78), radius 7, cut/dest, and rate (6 fps) unchanged. No PNG in the diff. Credit: sophi-x-x.
 - Autonomy: ran without stopping
 - Blockers and escalations: none for this lane. Carried for Chief of Staff / Release Gate Reporter: origin/main aac6672 still fails tsc and `npm run build:ci` (changelog.tsx:134, RISK-AMG-MAIN-TSC-001). Visual ruling still wanted before an integer 1:1 campfire draw (proposal only, not a stop).
+- Pushed: 0f230de904935730ddc4056f2c157748c23782b6 bot/art-technical-artist/daily 11:39 ET by box clock (fast-forward 8c9406c..0f230de, non-force; includes merge f56af94 of origin/main, slice 83a05c2, record commit; ls-remote confirms tip). Guards: (1) `git merge-base --is-ancestor 83ce135 HEAD` exit 128 (object absent) PASS; (2) `git rev-list --objects HEAD | grep -c ^2bd98464` = 0 PASS; (3) token doc in tree = 0 PASS (not opened); (4) secret-pattern lines added 8c9406c..HEAD = 0 PASS; (5) non-force, not main; (6) PNG/audio/pack files in diff vs origin/main = 0 PASS. Not a deploy; no PR opened. This Pushed line is not in the pushed tree.
+## art-technical-artist daily 2026-12-21 11:34 ET, run 17
+- Window: slot 11:25, grace to 12:24
+- Inputs read:  in /workspace/druidi-repo (branch tip 092b219eb519c1169a64d9c9dab970014c98b74a): 157 lines, sha256 5c691424bc5e214a830b82f3056742f4b839335847996c3bddbc0d7b72cb3317; /workspace/druidi/docs/DRUIDI_BOT_CONTRACT.md 220 lines (sha256/16 e4075049ea22e3e1, unchanged), appended sections L155-220 read (Dec 4 hard constraint, daily game development, multi-year horizon, missed-window rule, boundary 11, Amendment 3/3a). Clone /workspace/scratch/art-technical-artist/repo:  exit 0; origin/main aac66726d7bb24dcd65cfa993e163426bd26bb2e (CHANGELOG-017, already merged via f56af94); 37 37; origin/bot/art-technical-artist/daily = HEAD = 0f230de904935730ddc4056f2c157748c23782b6 before work. Live https://Xdruidi.grok.me: HTTP 200, HTML 4543 bytes sha256 04c880be1dea2098bca7f25073945bb148ecc0f8633f18eda5eebb9ca9143f9b; main bundle /assets/index-BbO0e1p3.js 431982 bytes sha256 b9528d6eae3e7409e4b261a1e9ac421a7bb02491d3b9c774ed9f164ae3df1c18 (same bundle as runs 10-16). Docs (lines, sha256/16, before append): DRUIDI_ASSET_USAGE.md 593 b453f6752674526a; DRUIDI_ASSET_MANIFEST.md 649 ba633a822f0e29ba; VISUAL_STYLE_GUIDE.md 120 4a12aed8b0e1f20c; DRUIDI_RISK_REGISTER.md 241 c15da05b2de6dc37; daily/art-technical-artist_DAILY.md 274 a06ab0c29ca1321f (last record run 16, 2026-12-20). Farm Life listing /workspace/druidi/analysis/farm-life-src/Farm Life (77 files total under farm-life-src; unchanged). Latest partner records: geometry-socket-checker run 18 (2026-12-21 07:04 ET), asset-manifest-generator run 17 (2026-12-21 07:41 ET), audio-lead run 17 (2026-12-21 08:25 ET).
+- Slice: ART-GRID-017, crop-bed integer pixel alignment and wet-vs-dry tilled soil material response (from run 16's next increment: pixel-grid audit of yard/crop-bed overlay props in draw.ts for integer placement and weather readability)
+- Pillar: survival (readable wet-vs-dry tilled soil material response from hand watering and rain); tile-click world (integer pixel-grid alignment for crop-bed soil rects and watered-crop droplet overlays)
+- Work done: in /workspace/scratch/art-technical-artist/repo on local branch bot/art-technical-artist/daily (origin/main aac6672 already merged at f56af94). Audit of BEDS in src/game/content.ts and drawPlotSoil/drawPlotCrop/drawWorld in src/game/draw.ts found two presentation defects: (a) odd-height beds bed-w (h=29) and bed-c (h=29) give half-pixel centre y=135.5, so drawWorld's watered-crop droplet  drew at fractional y=128.5/129.5 (sub-pixel blur); (b) drawPlotSoil rendered tilled soil identically whether dry, rain-wet, or hand-watered. Added src/game/plotSoil.ts (+59): pure helpers  (integer soil rect matching BEDS x0/y0/w/h),  (0 dry, 0..0.18 rain-only, 0.22..0.30 hand-watered), and  (strictly integer x/y with 1px bob). Updated src/game/draw.ts (+12 -12): drawPlotSoil accepts , uses , and applies a clipped integer warm dark-loam tint () when ; drawPlotCrop shares ; drawWorld passes  to drawPlotSoil and renders the watered droplet at integer . Added src/game/plotSoil.test.ts (+101, 5 tests) and wired it into package.json "test" (+1 -1). Commit exit 0 -> a591cb47ee82e4f49d198946676fbda2798aa95d (4 files, +173 -13). Also visually reviewed asset-manifest-generator's amg/lane-20261221 (11 commits on aac6672, head 99e1985): test/manifest guards only, 0 art/render changes, no art-gate defect. No PNG, scale, rate, collision, interaction, navigation, or save change; flowers.png (ON HOLD) untouched. Not visible at https://Xdruidi.grok.me (not deployed).
+- Tests: TAP version 13
+# Subtest: ART-GRID-017: tilled soil and crop sheets sit on the 16x16 lattice
+ok 1 - ART-GRID-017: tilled soil and crop sheets sit on the 16x16 lattice
+  ---
+  duration_ms: 1.776298
+  type: 'test'
+  ...
+# Subtest: ART-GRID-017: plotRect returns exact integer BEDS rectangles even for odd-height beds
+ok 2 - ART-GRID-017: plotRect returns exact integer BEDS rectangles even for odd-height beds
+  ---
+  duration_ms: 0.381079
+  type: 'test'
+  ...
+# Subtest: ART-GRID-017: plotWateredDropPos stays on integer pixels across odd-height beds
+ok 3 - ART-GRID-017: plotWateredDropPos stays on integer pixels across odd-height beds
+  ---
+  duration_ms: 0.326824
+  type: 'test'
+  ...
+# Subtest: ART-GRID-017: plotSoilWetAlpha separates dry, rain-wet, and hand-watered soil cleanly
+ok 4 - ART-GRID-017: plotSoilWetAlpha separates dry, rain-wet, and hand-watered soil cleanly
+  ---
+  duration_ms: 0.219488
+  type: 'test'
+  ...
+# Subtest: ART-GRID-017: draw.ts wires plotRect, plotSoilWetAlpha, and integer plotWateredDropPos
+ok 5 - ART-GRID-017: draw.ts wires plotRect, plotSoilWetAlpha, and integer plotWateredDropPos
+  ---
+  duration_ms: 1.254341
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 143.845305 exit 0, tests 5 pass 5 fail 0. Mutation probe ( replaced with 0 in draw.ts via sed, restored from copy): exit 1, tests 5 pass 4 fail 1 as intended. 
+> test
+> node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/game/logic.test.ts src/game/modding.test.ts src/game/birdsong.test.ts src/game/tiles.test.ts src/game/house.test.ts src/game/audio.test.ts src/lib/sentry/options.test.ts src/game/save.test.ts src/game/anim.test.ts src/game/save.migration.test.ts src/game/errorLog.test.ts src/game/telemetry.test.ts src/game/spriteFit.test.ts src/game/stationCuts.test.ts src/game/gridRuling.test.ts src/game/offLattice.test.ts src/game/blitScale.test.ts src/game/drawImageScale.test.ts src/game/drawImageStretch.test.ts src/game/campfireFrames.test.ts src/game/plotSoil.test.ts
+
+✔ non-canvas app with no custom card gets a soft BRAND NOTE (utility exception) (2.443682ms)
+✔ non-canvas app with a compliant card is silent (1.759571ms)
+✔ card file without site.json card=custom warns (1.206321ms)
+✔ card file with missing site.json warns for card=custom (1.097189ms)
+✔ card file with invalid site.json warns for card=custom (0.867186ms)
+✔ oversized card warns for non-canvas apps too (1.34888ms)
+✔ canvas app with no card warns 'missing' and missing og:type (0.828822ms)
+✔ canvas card without type still warns for og:type (1.875235ms)
+✔ oversized card warns on the scraper budget (jpg and legacy png) (4.964557ms)
+✔ compliant game (custom card + site.json type + x-banner) is silent (2.525701ms)
+✔ __root.tsx og:type no longer satisfies the canvas gate (1.575308ms)
+✔ oversized x-banner warns on the same scraper budget as og.jpg (2.446062ms)
+✔ legacy png + site.json type still needs the X feed card (1.027825ms)
+✔ siteDeclaresOgTypeGame reads the site contract (0.660912ms)
+✔ a fresh og-pending marker silences the whole gate view (0.675944ms)
+✔ a stale og-pending marker is ignored and the warnings return (0.613725ms)
+✔ the marker goes stale on the clock, not on the file (0.738173ms)
+✔ no marker means nothing is in flight (0.677359ms)
+✔ parseBrandCheckArgs takes --game, --placeholder-ok and --root, and rejects the rest (0.293521ms)
+✔ cli: a game missing its card reports JSON and exits 1 (50.348813ms)
+✔ cli: a compliant game passes (42.543282ms)
+✔ cli: the task's own marker is reported, not honoured (43.695171ms)
+✔ cli: a bad argument fails with JSON on stderr (30.282635ms)
+✔ cli: a non-game with no card fails too — the pass exists to produce one (34.560521ms)
+✔ cli: --placeholder-ok is how a plain-utility pass reports no card as expected (70.00318ms)
+✔ cli: a non-game with a compliant card passes (33.031573ms)
+✔ SKILL.md and AGENTS.md name the marker path and bound this script uses (0.558157ms)
+✔ the sections that own the brand-task prohibition never affirm a wait (0.916854ms)
+✔ SKILL.md tells the pass to self-check with the flag this CLI accepts (0.244582ms)
+✔ normalizes whitespace before hashing (1.854882ms)
+✔ nullish and blank body text normalize to the empty string (0.166783ms)
+✔ body text prefix is normalized and capped (0.117676ms)
+✔ identical runs do not diverge (0.79819ms)
+✔ status change diverges (0.261809ms)
+✔ title change diverges (0.128763ms)
+✔ title comparison is skipped when either side lacks one (0.110972ms)
+✔ canvas disappearing diverges; canvas appearing does not (0.227104ms)
+✔ horizontal overflow appearing diverges; clearing does not (0.220252ms)
+✔ new console errors diverge (0.335538ms)
+✔ errors already present in the baseline do not re-diverge (0.123015ms)
+✔ body text collapse diverges (0.092921ms)
+✔ body text dropping to zero reports collapse (0.085881ms)
+✔ zero-length baseline reports growth via the hash branch, not collapse (0.084821ms)
+✔ hash mismatch with a trivial length delta and same page start is tolerated (0.08204ms)
+✔ hash mismatch with a trivial length delta but changed page start diverges (0.077488ms)
+✔ prefix check is skipped when either side lacks a prefix (0.172006ms)
+✔ length-delta tolerance boundary: 50 tolerated, 51 diverges (500-char baseline) (0.103793ms)
+✔ length-delta floor dominates small baselines: 20 tolerated, 21 diverges (100-char baseline) (0.064892ms)
+✔ collapse boundary: exactly half is 'changed', one below is 'collapsed' (0.079858ms)
+✔ missing baseline viewport diverges (0.082169ms)
+✔ empty or null baseline diverges for every viewport (0.090949ms)
+✔ degenerate current verdict fails closed (0.188376ms)
+✔ multiple signals across viewports all accumulate (0.083065ms)
+✔ baselineComparison round-trips a valid baseline (0.13411ms)
+✔ baselineComparison fails closed on malformed or wrong-shape baselines (0.217483ms)
+✔ parseSmokeArgs defaults (0.149446ms)
+✔ parseSmokeArgs consumes --baseline without shifting positionals (0.059922ms)
+✔ parseSmokeArgs rejects a trailing --baseline flag (0.045702ms)
+✔ parseSmokeArgs supports the --baseline= form (0.053794ms)
+✔ parseSmokeArgs rejects unknown flags instead of treating them as positionals (0.052286ms)
+✔ parseSmokeArgs env fallback and flag precedence (0.057407ms)
+✔ derivedPaths handles .png, .PNG, and extensionless inputs (0.156023ms)
+✔ exitCodeFor: clean run exits 0 (0.111241ms)
+✔ exitCodeFor: errors in any single viewport exit 2 (0.060967ms)
+✔ exitCodeFor: navigation failure in any viewport exits 1, beating errors (0.06463ms)
+✔ exitCodeFor: 4xx boundary and missing status (0.054344ms)
+✔ exitCodeFor: no viewport data is a failure (0.068538ms)
+✔ browser-smoke wires the guard and verdict helpers (0.333491ms)
+✔ browser-smoke file I/O only touches guarded paths (0.380721ms)
+✔ the flag predicate matches src/lib/auth (1.840294ms)
+✔ reads the value a live dev server resolved (0.385698ms)
+✔ a server started without the flag reads as sign-in on (0.153117ms)
+✔ agreement passes (0.165934ms)
+✔ divergence fails in either direction (0.322215ms)
+✔ an unobservable dev server is indeterminate, not agreement (0.168663ms)
+✔ a dev server that cannot be reached probes as null (0.259033ms)
+✔ a server without the endpoint probes as null, not as agreement (0.344725ms)
+✔ only a divergence warns the smoke verdict (1.018817ms)
+✔ the build side resolves the template's shipped app-env (0.707133ms)
+✔ the CLI reports rather than silently passing when run via a symlink (79.575214ms)
+✔ injects before </head> (4.041849ms)
+✔ injects the extensions script without a project id (0.489964ms)
+✔ injects project id on the script and meta when provided (1.143524ms)
+✔ does not duplicate grok:app_id (0.608079ms)
+✔ omits x:creator tags without both creator values (0.919336ms)
+✔ injects x:creator tags when both creator values are set (0.242342ms)
+✔ escapes x:creator values (0.399122ms)
+✔ does not duplicate x:creator tags (0.594244ms)
+✔ platform chrome overwrites share-card metas and always sets og:title (1.27746ms)
+✔ does not duplicate twitter:card or og:title (0.766658ms)
+✔ a baked site.image is treated as a custom card (0.812667ms)
+✔ baked identity does not need a workspace filesystem (0.664621ms)
+✔ a public card file wins over a baked site without card=custom (0.596587ms)
+✔ public/og.png wins when jpg is absent (0.676301ms)
+✔ resolveOgCardAsset: disk file, then bake, then empty (placeholder) (0.80014ms)
+✔ snapshotOgIdentity stamps card=custom from a public card file (0.608586ms)
+✔ snapshotOgIdentity stamps banner from public/x-banner.jpg (0.625357ms)
+✔ emits x:game:image for a public host when site.banner is set (0.247457ms)
+✔ does not emit x:game:image without a public host or banner (0.229568ms)
+✔ site title Grok App is a real name, not a sentinel (0.241136ms)
+✔ published grok.me slug is still a title fallback (0.305809ms)
+✔ rejects Vercel system hosts as og:image origins (0.159793ms)
+✔ published VITE_PUBLIC_HOSTNAME wins over request Host for og:image (0.321101ms)
+✔ vercel Host without a public hostname emits no og:image (0.168589ms)
+✔ emits og:image for a public host and prefers a custom card (0.291259ms)
+✔ placeholder og:image appends site.color when it is 6-digit hex (0.26337ms)
+✔ document title entities are not double-escaped on og:title (0.284632ms)
+✔ site.json title wins over the host slug (0.187407ms)
+✔ injects into documents with no head element (0.415302ms)
+✔ streaming injector matches </HEAD> case-insensitively (0.6831ms)
+✔ does not duplicate the extensions script (0.512058ms)
+✔ is idempotent (0.291202ms)
+✔ uses the app name in the injected title tag (0.240402ms)
+✔ streaming injector handles </head> split across chunks (1.171029ms)
+✔ streaming injector passes post-head chunks through untouched (0.579534ms)
+✔ streaming injector falls back when no </head> is seen (0.325838ms)
+✔ detects install query (0.353134ms)
+✔ filters non-document paths (0.30821ms)
+✔ strips install params from the app link (0.146896ms)
+✔ names the install page from host slug (0.075615ms)
+✔ rejects hosts that are not plain slugs (0.063802ms)
+✔ renders install page markup (0.358324ms)
+✔ escapes host-derived values in the install page (0.149701ms)
+✔ renders the manifest with the per-app name (0.142294ms)
+✔ vite config keeps the nitro serverDir wiring (0.18307ms)
+✔ nitro middleware and its bundled assets exist (0.916655ms)
+✔ vite plugin bakes og identity as a virtual module (0.170429ms)
+✔ _migrations keys on basename, not path (0.789138ms)
+✔ a file already applied from another directory does not re-apply (0.709336ms)
+✔ pending migrations are returned in name order (7.383698ms)
+✔ non-.sql entries are dropped (readdir also yields the auth/ directory) (0.161872ms)
+✔ the auth schema ships outside the globbed directory (0.45041ms)
+✔ this workspace's auth schema copy is byte-identical to its source (0.305498ms)
+✔ the copy check reads both files and catches an edit (0.977438ms)
+✔ parsePreviewArgs accepts the two actions (2.509876ms)
+✔ parsePreviewArgs rejects missing, unknown and extra arguments (0.354313ms)
+✔ parsePid reads a pidfile and rejects junk (0.395144ms)
+✔ parsePgid reads the pgrp field past a comm containing spaces (0.397371ms)
+✔ parseListenerInodes picks LISTEN sockets on the wanted port only (0.636324ms)
+✔ parseListenerInodes reads the tcp6 dump the same way (0.456505ms)
+✔ looksLikePreviewProcess matches the npm wrapper and its vite child (0.560496ms)
+✔ looksLikePreviewProcess spares the sibling scripts and re-used pids (0.386304ms)
+✔ previewOwners trusts port owners and dedupes the pidfile pid (0.673687ms)
+✔ previewOwners adds a pidfile pid whose command line is still the preview (0.707591ms)
+✔ previewOwners drops a stale pidfile pid re-used by another process (1.453107ms)
+✔ previewOwners drops a pidfile pid that no longer exists (0.275478ms)
+✔ previewOwners on a free port with no pidfile signals nothing (0.145854ms)
+✔ stopOutcome fails when a pid survives or the port is still held (2.150427ms)
+✔ stopOutcome reports a verified free port (0.219601ms)
+✔ stopOutcome fails on a listener whose owner cannot be attributed (0.151571ms)
+✔ terminatePids SIGTERMs live pids and skips dead ones (0.341097ms)
+✔ terminatePids escalates to SIGKILL when SIGTERM is ignored (0.282706ms)
+✔ terminatePids reports a pid that survives SIGKILL as stubborn (0.314403ms)
+✔ terminatePids on a free port signals nothing (0.094824ms)
+✔ preview: a successful sign-out clears the token, then redirects (1.871332ms)
+✔ preview: a rejected sign-out still clears the token and redirects (0.243263ms)
+✔ preview: a sign-out that throws synchronously still clears and redirects (0.275404ms)
+✔ preview: a sign-out that never settles clears and redirects once the wait expires (9.883305ms)
+✔ preview: no bearer means nothing to invalidate, so no request is made (0.368133ms)
+✔ preview: a stored bearer is still invalidated server-side (0.1644ms)
+✔ deployed: a confirmed sign-out clears the token, then redirects (0.3561ms)
+✔ deployed: a sign-out that never settles throws and does NOT redirect (20.749107ms)
+✔ deployed: a rejected sign-out throws and does NOT redirect (0.621302ms)
+✔ deployed: the timeout is distinguishable from a rejection (20.154322ms)
+✔ settleWithin reports the outcome and never rejects (20.758748ms)
+✔ settleWithin waits its full window, then gives up rather than hanging (0.758722ms)
+✔ pre-sign-in: the preview clear gives up at the preview bound (0.626827ms)
+✔ pre-sign-in: a deployed session gets the deployed window, not the preview one (0.660371ms)
+✔ pre-sign-in: a failed clear never blocks sign-in (0.335982ms)
+✔ pre-sign-in: the preview skips the request when there is no bearer (0.171094ms)
+✔ every sign-out bound comes from one rule (0.151407ms)
+✔ the defaults are bounded, and deployed waits longer than preview (0.284383ms)
+✔ keeps VITE_-prefixed string entries (1.444507ms)
+✔ drops non-VITE keys, non-string values and malformed documents (0.18447ms)
+✔ a missing app-env.json is a clean no-op (0.456771ms)
+✔ reads the app env from a workspace (0.439741ms)
+✔ an explicit process-env override wins over the file (0.234975ms)
+✔ the template ships auth off (0.226324ms)
+✔ vite loadEnv resolves the wrapped value (0.424921ms)
+✔ the wrapped command runs with the app env applied (69.055196ms)
+✔ the wrapped command sees an explicit override, not the file value (69.926033ms)
+✔ the wrapper propagates the command's exit code (55.995898ms)
+✔ a signal-killed command is never reported as success (57.01728ms)
+✔ the CLI still runs when invoked through a symlinked path (62.909811ms)
+✔ parseWriteAtomicArgs needs exactly a staged file and a target (1.483114ms)
+✔ stagingError refuses a temp inside public/ and a no-op move (0.255949ms)
+✔ handOver replaces the target and clears the staged file (0.921936ms)
+✔ handOver creates a missing target directory (0.642887ms)
+✔ an interrupted pass leaves the target on its old bytes, temp-free (1.146229ms)
+✔ a failed hand-over creates no directory for the target it never wrote (0.556908ms)
+✔ a staged file on another filesystem is refused, not copied (0.955311ms)
+✔ cli: hands the file over, and refuses a temp staged in public/ (69.452512ms)
+✔ cli: relative paths follow the script's root, not the caller's cwd (32.783467ms)
+✔ every hand-over the og skill prints is one this script accepts (1.073403ms)
+✔ cli: a missing staged file fails without touching the target (31.895034ms)
+ℹ tests 195
+ℹ suites 0
+ℹ pass 195
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 464.331586
+✔ walk fps follows speed and stays inside the clamps (0.829996ms)
+✔ a reset returns to frame 0, and a steady walk does not (0.415757ms)
+✔ a mid-walk speed change does not rewind or skip a frame (0.15266ms)
+✔ east and west put the pivot on the same world x (0.132699ms)
+✔ getAnim is only offered when the url asks for qa (0.152851ms)
+✔ the anim clock is not written into the save (17.799096ms)
+✔ heavy wind stays in range and is not always on (0.724694ms)
+✔ each bird has the song shape of a real species (0.958398ms)
+✔ the old tone is the only phrase that climbs every pitch and returns (0.933165ms)
+✔ a storm keeps them quiet and night leaves only the dove's coo (3.420139ms)
+✔ the old tone mends only after it resolves, and only for someone close and hurt (0.74455ms)
+✔ every blit() scale in draw.ts matches the pinned inventory (21 calls) (2.139517ms)
+✔ every blitAether() scale in draw.ts matches the pinned inventory (1 call) (0.332515ms)
+✔ integer vs fractional split: 6 integer literals, 9 fractional literals, 7 named/computed (0.62772ms)
+✔ named scale constants keep their observed (fractional) values (0.458324ms)
+✔ blit and blitAether keep nearest-neighbour sampling and rounded destinations (0.311253ms)
+✔ sheet size matches the file (1.023151ms)
+✔ 4 lit frames in row 1, pivot (23,47) from every lit cell (3.605127ms)
+✔ yard cut keeps the base row and every lit pixel (ART-SCALE-011: frame 0 no longer clipped) (0.204807ms)
+✔ frame index cycles 0-3 at 6 fps; yard dest re-anchored (foot row 84 kept) (0.805355ms)
+✔ proposed integer placement is 1:1 with the file pivot on the foot point (0.345384ms)
+✔ drawCampfire reads its cut and dest from campfireFrames.ts (0.719834ms)
+✔ no-clip proposal keeps every lit pixel and the foot row at y 84 (0.545468ms)
+✔ timing comparison: yard 6 fps cycle vs ratified firepit 200 ms/frame (0.264303ms)
+✔ before/after: wired cut samples sheet row 55 on dest row 57, foot row 84 identical (1.28802ms)
+✔ ART-SCALE-012: glow centre x derived from the file pivot, visual unchanged (44,78) r 7 (0.983939ms)
+✔ ART-LIGHT-013: glow alpha follows the drawn frame's lit-pixel count read from the file (1.172094ms)
+✔ ART-LIGHT-014: glow alpha scales with draw.ts skyWash darkness (dim at noon, brighter at night) (1.005512ms)
+✔ ART-LIGHT-015: glow alpha damps with s.weather (rain/storm) and s.wet ground wetness (3.264246ms)
+✔ ART-LIGHT-016: pixel-stepped warm ground rim anchored at foot row reflects brighter on wet ground (0.939172ms)
+✔ draw.ts has exactly the pinned number of drawImage calls (0.730547ms)
+✔ drawImage calls split into the pinned classes (0.736736ms)
+✔ literal resamples are exactly the pinned known exceptions (off the integer-scale rule) (0.227738ms)
+✔ 5-arg stretches are exactly the pinned list (0.153551ms)
+✔ every resampling call (a5, a9lit, a9var) has imageSmoothingEnabled = false earlier in its function (5.606248ms)
+✔ constants match observed 2026-12-12 (2.058953ms)
+✔ space and both sky sheets are drawn 1:1 (IHDR equals destination) (2.449246ms)
+✔ veil overlay is the one fractional stretch, pinned 80x112 -> 34x47 (0.300522ms)
+✔ nothing in src turns image smoothing on (8.022138ms)
+✔ drawCampfire inherits smoothing off from drawSpace inside drawWorld (5.303157ms)
+✔ paintGrovePlots (sitSprite resamples) runs only on ensureGrove's smoothing-off context (9.885185ms)
+[XDruid defect] {
+  t: 1797870856709,
+  message: 'test',
+  stack: 'Error: test\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/errorLog.test.ts:20:24)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.start (node:internal/test_runner/test:1262:17)\n' +
+    '    at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)',
+  stateSnapshot: undefined,
+  context: 'unit',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856718,
+  message: 'partial',
+  stack: 'Error: partial\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/errorLog.test.ts:23:25)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.start (node:internal/test_runner/test:1262:17)\n' +
+    '    at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)',
+  stateSnapshot: {
+    version: 1,
+    x: 10,
+    y: undefined,
+    wing: undefined,
+    packCount: undefined,
+    rng: undefined
+  },
+  context: 'unit',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856719,
+  message: 'boom',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'context',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856720,
+  message: 'priv',
+  stack: 'Error: priv\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/errorLog.test.ts:62:24)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'priv-unit',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856721,
+  message: 'fresh',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'c5',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856722,
+  message: 'e0',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856722,
+  message: 'e1',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856722,
+  message: 'e2',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856722,
+  message: 'e3',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856723,
+  message: 'e4',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856723,
+  message: 'e5',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856723,
+  message: 'e6',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856723,
+  message: 'e7',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856723,
+  message: 'e8',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856723,
+  message: 'e9',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856723,
+  message: 'e10',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856723,
+  message: 'e11',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856723,
+  message: 'e12',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856723,
+  message: 'e13',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856723,
+  message: 'e14',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856723,
+  message: 'e15',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856723,
+  message: 'e16',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856723,
+  message: 'e17',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856724,
+  message: 'e18',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856724,
+  message: 'e19',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856724,
+  message: 'e20',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856724,
+  message: 'e21',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856724,
+  message: 'e22',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856724,
+  message: 'e23',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856724,
+  message: 'e24',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856724,
+  message: 'e25',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856724,
+  message: 'e26',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856724,
+  message: 'e27',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856724,
+  message: 'e28',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856724,
+  message: 'e29',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856724,
+  message: 'e30',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856724,
+  message: 'e31',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856730,
+  message: 'e32',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856730,
+  message: 'e33',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856730,
+  message: 'e34',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856730,
+  message: 'e35',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856730,
+  message: 'e36',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856730,
+  message: 'e37',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856730,
+  message: 'e38',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856730,
+  message: 'e39',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856731,
+  message: 'e40',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856731,
+  message: 'e41',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856731,
+  message: 'e42',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856731,
+  message: 'e43',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856731,
+  message: 'e44',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856732,
+  message: 'e45',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856732,
+  message: 'e46',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856732,
+  message: 'e47',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856732,
+  message: 'e48',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856732,
+  message: 'e49',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856732,
+  message: 'e50',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856732,
+  message: 'e51',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856733,
+  message: 'e52',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856733,
+  message: 'e53',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797870856733,
+  message: 'e54',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+✔ safe snapshot does not throw on partial or null state (10.326328ms)
+✔ recovery list includes an unreadable main save as damaged, with its reason (0.315891ms)
+✔ every logged error files a defect record (0.351431ms)
+✔ records carry the pathname only and no user-agent (0.563392ms)
+✔ legacy records are sanitized on read and on the next write, none are dropped (1.477266ms)
+✔ the 50-record cap and the storage key are kept (11.176543ms)
+✔ ART-GRID-004: GROVE_SOLIDS are integer-pixel footprints inside the grove field (0.923631ms)
+✔ ART-GRID-004: GROVE_SOLIDS are not lattice-snapped by art work (values pinned) (7.505392ms)
+✔ ART-GRID-004: character frame cells are on the lattice, pivots are sprite-local integers inside the cell (0.246801ms)
+✔ ART-GRID-004 observation: solids identical to their station's interaction rect (known, not fixed here) (0.176997ms)
+✔ the locked yard square is grass and one rock, not a house (0.945031ms)
+[XDruid defect] {
+  t: 1797870856839,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:213:20)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856842,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:225:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856949,
+  message: 'future',
+  stack: 'Error: future\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:616:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856951,
+  message: 'future',
+  stack: 'Error: future\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:630:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856959,
+  message: 'save readback',
+  stack: 'Error: save readback\n' +
+    '    at writeSave (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:744:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856960,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:759:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856961,
+  message: 'future',
+  stack: 'Error: future\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:773:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856964,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:823:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856964,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:823:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak1',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856965,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:823:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856965,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:823:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.farmland',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856965,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:840:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856966,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:840:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak1',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856966,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:840:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856970,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:913:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856971,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:921:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857274,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2194:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857276,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2216:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857278,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2243:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857280,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at arm (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2269:5)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2288:16)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857283,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at arm (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2269:5)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2296:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857284,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:428:14)\n' +
+    '    at arm (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2282:19)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2296:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857285,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:428:14)\n' +
+    '    at arm (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2286:96)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2296:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857286,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2312:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857287,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2331:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857288,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2333:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857289,
+  message: 'future',
+  stack: 'Error: future\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2349:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857291,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2366:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857291,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2366:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak1',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857293,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2404:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak1',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857293,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2404:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857293,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2416:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857296,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2455:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak1',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857296,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2455:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857298,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2472:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857299,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2501:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857300,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2505:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857301,
+  message: 'shape',
+  stack: 'Error: shape\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2529:20)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak1',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857302,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2562:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857302,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2567:19)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857303,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2567:19)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857303,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2567:19)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857304,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2582:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857305,
+  message: 'save index',
+  stack: 'Error: save index\n' +
+    '    at writeSave (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2589:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857306,
+  message: 'save index',
+  stack: 'Error: save index\n' +
+    '    at writeSave (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2597:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857306,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2608:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857309,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2630:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857309,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2630:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857309,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2638:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857310,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2638:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857311,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2651:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857313,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2695:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857314,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2704:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857314,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2713:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857314,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2717:16)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857316,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2727:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857317,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2739:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857318,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2752:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857319,
+  message: 'save index',
+  stack: 'Error: save index\n' +
+    '    at writeSave (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2756:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857321,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:2795:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857335,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:3316:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857335,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:3320:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870857336,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/logic.test.ts:3331:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+✔ spawn is open and the well blocks (2.719001ms)
+✔ A moves left and D moves right (3.975805ms)
+✔ watering then dawn advances a crop; a dry bed wilts (2.412641ms)
+✔ floor shaves, notes weigh nothing, pack stays 28, coins stack (1.518906ms)
+✔ fine can costs 48 and will not buy twice (0.460435ms)
+✔ Q eats food on the hotbar and refuses a note (0.382503ms)
+✔ watering keeps the painted bed, and night at the shed sleeps (0.775989ms)
+✔ the house stores open at night and do not skip to dawn (0.334252ms)
+✔ save checksum round trip, and a bad primary falls back without deleting the backup (11.701806ms)
+✔ a swing out of reach stops at the contact marker and does not water (0.537529ms)
+✔ a tool swing faces the work and plays every frame of the strip (0.320163ms)
+✔ rain waters the beds and the grove (10.163172ms)
+✔ he feeds himself when hungry and you are not steering (0.651084ms)
+✔ farm trips stay on the rock (4.789813ms)
+✔ he waters a dry bed on his own, and stops when autonomy is off (0.764975ms)
+✔ clothes and tools can be equipped from the pack (0.449543ms)
+✔ he strolls the yard on his own (4.328329ms)
+✔ he fishes on his own once the beds are tended (3.009816ms)
+✔ animal wander is the same for the same seed (26.00465ms)
+✔ starting pack ids resolve, and the watcher names a dry bed (0.37918ms)
+✔ the farm pond is not walkable, and a rod catches a fish from the bank (14.473548ms)
+✔ he trains a spell on his own when magic is the lesson (11.797856ms)
+✔ a dirty farmer leaves the pond and walks toward Svarga (10.813882ms)
+✔ he crosses the fence gate without getting stuck (9.819141ms)
+✔ mana refills like stamina when he is still (0.711277ms)
+✔ the grim reaper does not walk the courtyard (3.866905ms)
+✔ a new homestead archives the main save and leaves the backups (0.63682ms)
+✔ a newer main save is kept, and nothing else is written (3.584011ms)
+✔ a trial migration adds a field, keeps old values, and writes pre-migrate once (1.625033ms)
+✔ autonomy is an intent applied on the next step (3.83103ms)
+✔ autonomy sleep asks the game to save and keeps the day-14 summary (0.489498ms)
+✔ a failed write is reported and does not remove the previous main (2.250322ms)
+✔ new game clears a save lock only when the main key is not a newer save (1.503623ms)
+✔ a bad main is not copied into the backups (1.225641ms)
+✔ the title probe reads a day and writes nothing (0.575753ms)
+✔ T1 every bad copy shows a recovery notice and keeps each source (1.481958ms)
+✔ T2 identical backups are both recorded and share one copy (0.616502ms)
+✔ T3 each good save recopies bak2 from the previous bak1 (1.656384ms)
+✔ T4 enter does not leave the yard (0.091889ms)
+✔ a deleted or superseded save does not come back on load (1.967305ms)
+✔ T5 a title wait does not restore deleted quarantine keys (1.465352ms)
+✔ T6 a load keeps a valid stable hand and fills stablePlace (3.295883ms)
+✔ T7 continue keeps the day and drops the message (1.174429ms)
+✔ T8 save version and key stay put (1.20312ms)
+✔ U1 strain never drops health below 10 and faints on that step (12.821823ms)
+✔ U2 stamina 0 cancels the action and does not drop the pack (0.290269ms)
+✔ U3 a faint at 0.30 wakes at 0.55 in the same place (0.151617ms)
+✔ U4 faint drift is a quarter of the tend rates over 240s (0.130806ms)
+✔ U5 a faint after 18:00 rolls the day and is not a sleep (0.173464ms)
+✔ U6 a ring bite stays at 20 and does not faint (0.687014ms)
+✔ U7 the same faint resolves the same way at 60fps and 20fps (9.683732ms)
+✔ U8 a mid-faint save resumes to the same wake time (2.542774ms)
+✔ U9 an old downed save stands up and names the backpack (2.754404ms)
+✔ U10 wake grace holds health at 25 and halves stamina regen (209.341947ms)
+✔ U11 exhaustion is 0.7 speed for 30s and drops nothing (11.823052ms)
+✔ U12 a faint rollover wilts an unwatered bed (0.279808ms)
+✔ U13 a day-14 faint does not open the summary; the next sleep does (0.189083ms)
+✔ U14 a faint at 0.95 wakes at 06:48 plus the leftover (0.140731ms)
+✔ U15 a faint does not write pāpa (0.091924ms)
+✔ U16 wake grace round trips, and a save without it loads false (1.332887ms)
+✔ load keeps a message that is still in the envelope (0.99193ms)
+✔ a faint save requests a save and does not keep the overlay (0.760136ms)
+✔ a new game starts healthy and a saved health of 25 loads unchanged (1.413064ms)
+✔ the health meter is green at 60, amber from 30, and red below (0.990432ms)
+✔ health cause prefers a faint, then a bite, then the higher need (0.683253ms)
+✔ a thirsty druid drinks at the well and leaves a realm that has none (3.465306ms)
+✔ a faint note maps to one overlay line, and hunger with thirst uses thirst (0.144284ms)
+✔ a thirst faint names thirst on the overlay and not the weak line (0.148886ms)
+✔ a hunger faint names hunger, and both needs name thirst (0.185011ms)
+✔ a harm faint names wounds, the overlay source is one line, and the save drops the note (3.360732ms)
+✔ T1 a click resolves to an object, a gate, a tile, or unreachable (2.317569ms)
+✔ T2 open ground routes, a walled cell steps to a free tile, and a sealed cell is no path (0.569473ms)
+✔ T2b click failure ids keep their lines, and gateClosed is only reserved (0.76001ms)
+✔ T3 a far click walks and acts once, and a second click replaces the first (6.687851ms)
+✔ T4 drinkAt is shared, and a click drinks once inside reach (1.588499ms)
+✔ T4b each well branch matches its inspect label (0.99814ms)
+✔ a far yard click arrives, a solid says no path, and a gate click crosses (6.537826ms)
+✔ a click pauses autonomy, a key cancels it, and the save keeps the old route (1.764129ms)
+✔ T5 a click adds no save keys (1.02532ms)
+✔ T6 the map row emits mapview and does not write the realm (0.78295ms)
+✔ a wing change the click did not make drops the walk (1.270392ms)
+✔ a step walk in Svarga and the grove uses that land's feet (0.912629ms)
+✔ T1 gate stand, Svarga (0.858684ms)
+✔ T2 gate stand, Naraka (1.235642ms)
+✔ T3 a gate with no in-zone open cell is no path, and a non-gate keeps 3 cells (0.37114ms)
+✔ T4 one path per gate click (0.626253ms)
+✔ T5 a click walk regens at the walking rate (1.453895ms)
+✔ recover 1 corrupt main lists backups and one key loads backup 1 (2.116256ms)
+✔ recover 2 picking backup 2 uses the same load as the auto pick (2.041295ms)
+✔ recover 3 the first save keeps the old bak2 and the quarantined main (2.299139ms)
+✔ recover 4 a full pre-rotate leaves bak2 and still tries main (5.406506ms)
+✔ recover 5 an open panel locks saves and does not enter play (1.56858ms)
+✔ recover 6 a reload during the panel repeats the list and writes nothing (2.007396ms)
+✔ recover 7 a future main stays locked and offers no panel (1.123027ms)
+✔ recover 8 a damaged backup is kept, skipped, and not selectable (2.304166ms)
+✔ recover 9 a missing main with a valid backup opens the panel on that backup (0.508683ms)
+✔ recover 10 a missing main with nothing valid stays a new game (0.453026ms)
+✔ recover 11 only the landmark is selectable (0.892456ms)
+✔ recover 12 a valid main skips the panel and still rotates (1.760655ms)
+✔ recover 13 damaged backups stay quarantined when the landmark is chosen (1.274004ms)
+✔ recover 14 new-game writers stay locked while the panel is open (1.119416ms)
+✔ recover 15 a failed quarantine is not overwritten on the next save (1.734589ms)
+✔ recover 16 a version below 1 is a shape error and does not migrate (1.040727ms)
+✔ recover 17 three saves after a failed copy add at most one key (1.962636ms)
+✔ recover 18 an unreadable index does not retry or show storeFull (2.729715ms)
+✔ recover 19 matching quarantine bytes count as kept (1.862106ms)
+✔ recover 20 a damaged copy after the pick is kept (3.973651ms)
+✔ recover 21a a full store does not claim a copy was kept (2.856157ms)
+✔ recover 21b a copy key counts as kept when the index cannot be written (1.842924ms)
+✔ recover 21c a healthy pick still says a copy was kept (1.277021ms)
+✔ recover 21d an unreadable index does not claim the copy was confirmed (1.58534ms)
+✔ recover 22a a missing main does not claim a copy was kept (0.650898ms)
+✔ recover 22b a missing main with only the landmark names that landmark (0.683364ms)
+✔ recover 22c a valid main with a corrupt backup keeps today's notice (1.009785ms)
+✔ T6 a well click in reach is one drink plus standing regen (0.358769ms)
+✔ T1 desktop prompt clamps to two lines (0.439559ms)
+✔ T2 notice prompts are unclamped on desktop and touch (0.280193ms)
+✔ T3 every prompt div has a title (0.70809ms)
+✔ T4 notice kind maps to the prompt class (0.160515ms)
+✔ T5 saveFail is still set after the loader timer (0.596752ms)
+✔ T6 saveFail clears on the next successful save (0.206748ms)
+✔ T7 a loader notice clears at 6s and on click (0.646838ms)
+✔ T8 a save failure is not in the clean copy (0.593671ms)
+✔ T9 the home cue waits while a save is failing (0.78966ms)
+✔ T10 message text does not count as a save failure (0.16423ms)
+✔ T11 a click clears a loader notice and not a save failure (0.586779ms)
+✔ T12 a new game clears only a real save (0.699341ms)
+✔ T13 a snag still suppresses the home cue (0.307258ms)
+✔ T14 kind routing for practice and skill gain (1.937511ms)
+✔ T14c discarded eat records nothing (1.14072ms)
+✔ T14b HUD rewrite keeps the record (1.201633ms)
+✔ T15 no text routing (0.116086ms)
+✔ T16 a system notice is not saved (0.686477ms)
+✔ T17 the quota toast matches the live line (3.751488ms)
+✔ T18 the quota line is never clamped (0.678467ms)
+✔ T19 saveFailStep keeps the live rules (0.238093ms)
+✔ T20 one writer and a read-only probe (2.088786ms)
+✔ T21 the sticky line survives the toast (0.979078ms)
+✔ T7 prompt text is 16px and the touch prompt is 14px (0.191236ms)
+✔ a completed fill at the well writes its message (0.695927ms)
+✔ F-1 a timed action and a queued use finishing in one frame save once and keep the oldest backup (1.617512ms)
+✔ F-1 a single timed action still saves exactly once, and an idle frame does not save (0.796775ms)
+✔ F-1 a gamepad goat release on the frame an action finishes gives one save and keeps the oldest backup (1.64035ms)
+✔ F-1 a gamepad goat release on an idle frame saves once through the frame consumer (0.494625ms)
+✔ a finished harvest asks for a save and survives a reload (1.796737ms)
+▶ ContentRegistry
+  ✔ accepts a valid crop (5.372864ms)
+  ✔ rejects bad id (0.339387ms)
+  ✔ quarantines broken JSON (0.285809ms)
+  ✔ rejects wrong apiVersion (0.20337ms)
+  ✔ exposes stable version (0.283616ms)
+✔ ContentRegistry (12.13143ms)
+✔ ART-GRID-005: off-lattice char sheets are exactly the known-exception list (5.396869ms)
+✔ ART-GRID-005: milkmaid sheets match manifest frame data (72x72 cells, 6/6/5 frames, pivot (36,70)) (0.860169ms)
+✔ ART-GRID-005: goddess sheets have UNKNOWN frame data and stay uncut by draw code (2.09277ms)
+✔ ART-GRID-017: tilled soil and crop sheets sit on the 16x16 lattice (1.891749ms)
+✔ ART-GRID-017: plotRect returns exact integer BEDS rectangles even for odd-height beds (0.39177ms)
+✔ ART-GRID-017: plotWateredDropPos stays on integer pixels across odd-height beds (7.437948ms)
+✔ ART-GRID-017: plotSoilWetAlpha separates dry, rain-wet, and hand-watered soil cleanly (0.292906ms)
+✔ ART-GRID-017: draw.ts wires plotRect, plotSoilWetAlpha, and integer plotWateredDropPos (0.923658ms)
+[XDruid defect] {
+  t: 1797870856946,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/save.migration.test.ts:91:13)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+✔ historical v1 baseline (pre-memory) loads losslessly through the live loader and gains defaults (7.390407ms)
+✔ ensureCreatureMemory is additive and idempotent (0.36032ms)
+✔ current save round-trips through encode/decode and keeps creature memory (2.092898ms)
+✔ backup rotation is restorable and checksummed (live: player picks, bad main kept aside) (4.850014ms)
+[XDruid defect] {
+  t: 1797870856942,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/save.test.ts:62:13)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856947,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/save.test.ts:83:13)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856947,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/save.test.ts:83:13)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak1',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856947,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/save.test.ts:83:13)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797870856950,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/art-technical-artist/repo/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/save.test.ts:100:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+✔ a clean load says so (8.218206ms)
+✔ a bad main save falls back to a backup and tells the player (6.413638ms)
+✔ when main and both backups are bad, every one is kept and the player is told (3.571985ms)
+✔ a later bad load does not overwrite evidence quarantined earlier (2.960488ms)
+✔ no save at all is a fresh start, not an error (0.190394ms)
+✔ a bad copy at load is logged once with its key, a clean round trip logs nothing (3.577352ms)
+✔ integer mode draws every grove station sprite at exactly 1x (no fractional scale) (1.072309ms)
+✔ integer mode stands the sprite on the plot's bottom edge, centred (0.178502ms)
+✔ legacy-fit keeps the old shrink rule for the off-scale tree art (0.820782ms)
+✔ visual change leaves collision and interaction geometry untouched (0.119996ms)
+✔ ART-GRID-002: Tilled Bed crop frames sit at 1x with manifest pivots on integer pixels (0.428086ms)
+✔ ART-GRID-002: last strip frame is the ripe stage and never negative (0.121422ms)
+✔ ART-GRID-003: every grove station cut is an integer rect inside its real sheet (18.883744ms)
+✔ ART-GRID-003: no grove station cut is empty (opaque pixels > 0) (3.985485ms)
+✔ ART-GRID-003: Tilled Bed ripe frames (ART-GRID-002) are inside their sheets and not empty (2.054353ms)
+✔ ART-GRID-003: cutInSheet rejects out-of-sheet, empty and fractional cuts (0.175949ms)
+[XDruid defect] {
+  t: 1797870856903,
+  message: 'forwarded',
+  stack: 'Error: forwarded\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/art-technical-artist/repo/src/game/telemetry.test.ts:40:12)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.start (node:internal/test_runner/test:1262:17)\n' +
+    '    at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)',
+  stateSnapshot: undefined,
+  context: 'telemetry-unit',
+  path: undefined
+}
+✔ opted-in player: zero network calls from timer flush, 40+ buffer flush, session end and the errorLog forward (8.126437ms)
+✔ opt-in state and local events persist as before (0.620062ms)
+✔ the notice is plain, the /telemetry page and the title page use it, and 'No personal data' is gone (1.630399ms)
+✔ a drag snaps to the 8px grid (0.730604ms)
+✔ an order names the square and the note (0.490433ms)
+▶ callTool failure memo
+  ✔ replays an identical failure within the memo window without refetching (4.629467ms)
+  ✔ keys by token identity so a reminted token shares the memo entry (1.17643ms)
+  ✔ sweeps expired entries on write so unique keys do not accumulate (1.810195ms)
+  ✔ never memoizes login-required 401s (1.122055ms)
+✔ callTool failure memo (9.930637ms)
+▶ callTool in the workspace preview vs deployed
+  ✔ returns pending (no loginRequired) when the preview has no token yet (0.77613ms)
+  ✔ returns a plain error (no sign-in CTA) when a deployed app has no token (0.388861ms)
+  ✔ treats a gate 401 in the preview as pending and parks the rejected token (0.93083ms)
+  ✔ keeps loginRequired for a gate 401 on a deployed app (0.650709ms)
+✔ callTool in the workspace preview vs deployed (3.189077ms)
+▶ callTool
+  ✔ resolves ok:false for non-serializable args instead of rejecting (0.376843ms)
+✔ callTool (0.506097ms)
+▶ isLoginRequired
+  ✔ is true only for login-required failures (0.191909ms)
+✔ isLoginRequired (0.265101ms)
+▶ redirectToLoginIfRequired
+  ✔ no-ops when login is not required (0.261082ms)
+  ✔ navigates to the server-built loginUrl in the browser (0.132475ms)
+  ✔ opens a new tab instead of navigating when framed (0.113505ms)
+  ✔ falls back to navigation when framed and the popup is blocked (0.094127ms)
+  ✔ returns false when the result has no loginUrl (0.086982ms)
+  ✔ returns false on the server (no window) (0.053207ms)
+✔ redirectToLoginIfRequired (0.964629ms)
+▶ GoogleCalendarTools
+  ✔ does not expose a list_events name (0.108975ms)
+✔ GoogleCalendarTools (0.193856ms)
+▶ classifyCallToolError
+  ✔ returns null for successful results (0.187651ms)
+  ✔ classifies a pending preview token as pending before any other kind (0.100569ms)
+  ✔ classifies a deployed missing token as error, not a login CTA (0.093157ms)
+  ✔ classifies gate loginRequired without a missing-token message as login (0.052722ms)
+  ✔ classifies not_connected and failed_precondition (0.135309ms)
+  ✔ classifies scope_denied without claiming a missing grant (0.086366ms)
+  ✔ classifies access_denied (0.085017ms)
+  ✔ falls back to a generic error with the raw message (0.096732ms)
+✔ classifyCallToolError (1.079843ms)
+▶ readinessProbeDelayMs
+  ✔ backs off through the schedule and then holds the last delay (1.054475ms)
+  ✔ clamps a negative attempt to the first delay (0.153523ms)
+✔ readinessProbeDelayMs (2.182378ms)
+▶ readinessProbeExhausted
+  ✔ gives up only once the total wait budget has elapsed (0.199978ms)
+✔ readinessProbeExhausted (0.326196ms)
+▶ verifyGateIdentityToken
+  ✔ returns the identity for a valid token (10.303197ms)
+  ✔ omits optional claims as nulls (1.871111ms)
+  ✔ rejects a wrong audience (1.480476ms)
+  ✔ rejects a wrong issuer (2.352416ms)
+  ✔ rejects an expired token (1.51235ms)
+  ✔ rejects a token without exp (0.992178ms)
+  ✔ rejects a token signed by a different key with the same kid (1.162888ms)
+  ✔ refetches the JWKS when the kid rotates (2.252769ms)
+✔ verifyGateIdentityToken (23.630844ms)
+▶ gateIdentityFromHeaders
+  ✔ verifies the header token end to end and fails closed without it (18.124296ms)
+  ✔ activates on a deployed-shaped request without GROK_GATE_ORIGIN (4.669347ms)
+  ✔ verifies a preview-audience token with no gate env vars via the loopback default (1.339313ms)
+  ✔ rejects a wrong-issuer token in the loopback default mode (1.380685ms)
+  ✔ verifies a preview-audience token when only GROK_GATE_ORIGIN is set (1.141711ms)
+  ✔ rejects a preview-audience token when GROK_PROJECT_ID is set (0.971191ms)
+  ✔ rejects an app-audience token in preview mode (0.910121ms)
+✔ gateIdentityFromHeaders (29.16098ms)
+▶ gateIdentityEnabled
+  ✔ is enabled by default with no gate env vars (0.107064ms)
+  ✔ is disabled when VITE_AUTH_ENABLED is false (0.106863ms)
+✔ gateIdentityEnabled (0.317431ms)
+▶ gateTokenAudience
+  ✔ pins app:<id> when GROK_PROJECT_ID is set, even alongside GROK_GATE_ORIGIN (0.126088ms)
+  ✔ pins preview when GROK_PROJECT_ID is unset (0.063852ms)
+✔ gateTokenAudience (0.298951ms)
+▶ gateIdentityUserInfo
+  ✔ falls back to a synthetic email and name for sub-only claims (0.2078ms)
+  ✔ keeps real claims, lowercasing the email and marking it verified (0.09192ms)
+✔ gateIdentityUserInfo (0.408315ms)
+▶ sessionBoundToGateIdentity
+  ✔ keeps the session when it is bound to the same gate sub (0.158976ms)
+  ✔ rotates when the session belongs to a different gate sub (0.077649ms)
+  ✔ rotates when the session user has no gate-bound account (0.050979ms)
+✔ sessionBoundToGateIdentity (0.416864ms)
+▶ resolveSignInGateState
+  ✔ is pending while the session check is in flight, user or not (0.61473ms)
+  ✔ is signed_in once a user is present (0.122728ms)
+  ✔ is signed_out only after the check resolved with no user (0.096288ms)
+✔ resolveSignInGateState (1.82142ms)
+✔ no DSN means Sentry stays off (0.820123ms)
+✔ a malformed DSN is ignored instead of crashing the SDK (0.186334ms)
+✔ a valid DSN turns it on with no personal data and no tracing (0.201155ms)
+✔ environment and release can be set explicitly (0.130377ms)
+ℹ tests 294
+ℹ suites 17
+ℹ pass 294
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 964.177279 exit 0: tests 195 pass 195 fail 0 (scripts) and tests 294 pass 294 fail 0 (src; was 289). 
+/workspace/scratch/art-technical-artist/repo/src/game/draw.ts
+     1:123  warning  'DEFS' is defined but never used. Allowed unused vars must match /^_/u                 @typescript-eslint/no-unused-vars
+   333:7    warning  'SPELL_KIND' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
+   345:10   warning  'riteRing' is defined but never used. Allowed unused vars must match /^_/u             @typescript-eslint/no-unused-vars
+   656:10   warning  'paintSigil' is defined but never used. Allowed unused vars must match /^_/u           @typescript-eslint/no-unused-vars
+  1009:10   warning  'paintCircleRite' is defined but never used. Allowed unused vars must match /^_/u      @typescript-eslint/no-unused-vars
+  1434:10   warning  'drawHat' is defined but never used. Allowed unused vars must match /^_/u              @typescript-eslint/no-unused-vars
+  1513:10   warning  'drawFace' is defined but never used. Allowed unused vars must match /^_/u             @typescript-eslint/no-unused-vars
+  1667:10   warning  'paintReaper' is defined but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+  1806:10   warning  'paintStable' is defined but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+  2521:10   warning  'shade' is defined but never used. Allowed unused vars must match /^_/u                @typescript-eslint/no-unused-vars
+  2593:10   warning  'vimanaSeat' is defined but never used. Allowed unused vars must match /^_/u           @typescript-eslint/no-unused-vars
+  2813:10   warning  'paintCrescent' is defined but never used. Allowed unused vars must match /^_/u        @typescript-eslint/no-unused-vars
+  2826:10   warning  'paintRing' is defined but never used. Allowed unused vars must match /^_/u            @typescript-eslint/no-unused-vars
+  2838:10   warning  'paintGalaxy' is defined but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+  2850:10   warning  'paintRocklet' is defined but never used. Allowed unused vars must match /^_/u         @typescript-eslint/no-unused-vars
+  2859:10   warning  'paintPulsar' is defined but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+  2874:10   warning  'paintBinary' is defined but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+  2884:10   warning  'paintVimana' is defined but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+  3134:10   warning  'giltOver' is defined but never used. Allowed unused vars must match /^_/u             @typescript-eslint/no-unused-vars
+  3146:10   warning  'drawApsara' is defined but never used. Allowed unused vars must match /^_/u           @typescript-eslint/no-unused-vars
+  3158:10   warning  'drawAmaravatI' is defined but never used. Allowed unused vars must match /^_/u        @typescript-eslint/no-unused-vars
+  3205:10   warning  'drawAiravata' is defined but never used. Allowed unused vars must match /^_/u         @typescript-eslint/no-unused-vars
+  3242:10   warning  'drawKamadhenu' is defined but never used. Allowed unused vars must match /^_/u        @typescript-eslint/no-unused-vars
+  3259:10   warning  'drawMoonstone' is defined but never used. Allowed unused vars must match /^_/u        @typescript-eslint/no-unused-vars
+  3288:10   warning  'drawKalpa' is defined but never used. Allowed unused vars must match /^_/u            @typescript-eslint/no-unused-vars
+  3310:10   warning  'drawParijata' is defined but never used. Allowed unused vars must match /^_/u         @typescript-eslint/no-unused-vars
+  3756:10   warning  'drawFurnace' is defined but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+  3776:10   warning  'drawRaurava' is defined but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+  3789:10   warning  'drawVaitarani' is defined but never used. Allowed unused vars must match /^_/u        @typescript-eslint/no-unused-vars
+  3826:10   warning  'drawKalasutra' is defined but never used. Allowed unused vars must match /^_/u        @typescript-eslint/no-unused-vars
+  3836:10   warning  'drawAsipatra' is defined but never used. Allowed unused vars must match /^_/u         @typescript-eslint/no-unused-vars
+  3851:10   warning  'drawSabha' is defined but never used. Allowed unused vars must match /^_/u            @typescript-eslint/no-unused-vars
+  3882:10   warning  'drawSalmali' is defined but never used. Allowed unused vars must match /^_/u          @typescript-eslint/no-unused-vars
+  3898:10   warning  'drawAvici' is defined but never used. Allowed unused vars must match /^_/u            @typescript-eslint/no-unused-vars
+  4064:10   warning  'drawRealmFringe' is defined but never used. Allowed unused vars must match /^_/u      @typescript-eslint/no-unused-vars
+
+✖ 35 problems (0 errors, 35 warnings) exit 0 (0 errors, 35 warnings, unchanged). src/routes/changelog.tsx(134,10): error TS1003: Identifier expected.
+src/routes/changelog.tsx(134,235): error TS1382: Unexpected token. Did you mean `{'>'}` or `&gt;`? exit 2, 2 errors, both src/routes/changelog.tsx(134,10) TS1003 and (134,235) TS1382 (origin/main aac6672, RISK-AMG-MAIN-TSC-001; 0 errors in our files). 
+> build:ci
+> node scripts/with-app-env.mjs vite build
+
+[nitro:vercel] ℹ Using nodejs24.x runtime.
+[nitro:vercel] ℹ Using web entry format.
+vite v8.3.1 building client environment for production...
+transforming...
+✓ 1728 modules transformed. exit 1, "Error transforming route file …changelog.tsx: SyntaxError: Unexpected token (134:9)" (origin/main). Pixel/grid check (Pillow): public/game/land/tilled.png 16x16 mod16=(0,0), public/game/crops/tomato.png 192x64 mod16=(0,0), public/game/crops/cabbage.png 192x32 mod16=(0,0), public/game/crops/greens.png 192x64 mod16=(0,0). Logs: /workspace/scratch/art-technical-artist/{tap,npmtest,lint,tsc,build}-20261221.log.
+- Status: Implemented - unverified   Evidence: commit a591cb4 on bot/art-technical-artist/daily; plotSoil.test.ts exit 0, 5/5; mutation probe exit 1, 1 fail as expected; npm test exit 0, 195/195 and 294/294; eslint exit 0; tsc exit 2 and build:ci exit 1 from origin/main changelog.tsx:134
+- Next increment: ART-GRID-018, integer pixel-grid audit of ground-item and branch fallback markers plus pond ripple overlays in drawWorld (draw.ts L5675-5720), fixing any fractional fillRect/strokeRect coordinates and pinning with unit tests; no new asset, no scale/rate change.
+- Verifier: QA & Playtest (qa-playtest), pending
+- Verified (for the partner you verify): (1) geometry-socket-checker run 18 "local commit ea8dbd9 … geometry.test.ts … exit 0 (28 tests, 27 pass, 0 fail, 1 todo)": Confirmed.  -> ea8dbd9d71416dd2ec6d195392963ad26cd19ddc in /workspace/scratch/geometry-socket-checker (1 file, +118); detached worktree TAP exit 0, tests 28 pass 27 fail 0 todo 1; worktree removed. (2) asset-manifest-generator run 17 " exit 0 (311 public files vs 314 rows, 1 unlisted, 4 no-file, 200 dims checked, 0 mismatches, 283/230 licence/source unknown, stockpile 4 ok 0 bad)", "amg/lane-20261221 … 99e1985 (11 lane commits on aac6672)", and "manifest-jpg-svg.test.ts exit 0, tests 2 pass 2 fail 0": Confirmed. Re-run in /workspace/scratch/asset-manifest-generator exit 0: ref aac66726d7bb24dcd65cfa993e163426bd26bb2e, public_files 311, rows 314, unlisted 1, nofile 4, dims_checked 200, mismatches 0, unk_lic 283, unk_src 230, stockpile_ok 4, stockpile_bad 0, fail []; amg/lane-20261221 = 99e198582a032aa99e55cfd870abc958306df979, count 11, aac6672 ancestor exit 0; detached worktree TAP exit 0, tests 2 pass 2 fail 0; worktree removed. (3) audio-lead run 17 "Pushed 56b66738… bot/audio-lead/daily", slice commit 64add9a ("birdsong-cadence.test.ts … exit 0: tests 6 pass 6 fail 0"), licence side ("no audio file added"): Confirmed. 56b66738547b8d13d6b98c17b4f1f7b1df40691d	refs/heads/bot/audio-lead/daily -> 56b66738547b8d13d6b98c17b4f1f7b1df40691d; 64add9a391178ddbc1ed4af55e950e52f58f78d7 is ancestor (exit 0), 2 files +265 -1, audio files in commit 0; detached worktree TAP exit 0, tests 6 pass 6 fail 0; worktree removed.
+- Provenance: assets read only (Pillow and test IHDR check; not modified, not copied): public/game/land/tilled.png (16x16), public/game/crops/tomato.png (192x64), public/game/crops/cabbage.png (192x32), public/game/crops/greens.png (192x64) — all four classified as unknown (source and licence UNKNOWN in DRUIDI_ASSET_MANIFEST.md rows 313, 315, 316, 362; listed as unknowns, no asset added or altered). Verified: none touched this run. Credited-unverified: none. Owner custom: none. Manifest delta for asset-manifest-generator: no asset file or frame/pivot change; drawPlotSoil now renders an integer-clipped wet-soil darkening pass (rgba(24, 15, 9, alpha), 0 dry / 0..0.18 rain / 0.22..0.30 watered) and drawWorld renders the 2x2 watered-crop droplet on integer pixels via plotWateredDropPos. No PNG in the diff. Credit: sophi-x-x (Farm Life pack rule retained).
+- Autonomy: ran without stopping
+- Blockers and escalations: none for this lane. Carried for Chief of Staff / Release Gate Reporter: origin/main aac6672 still fails tsc and 
+> build:ci
+> node scripts/with-app-env.mjs vite build
+
+[nitro:vercel] ℹ Using nodejs24.x runtime.
+[nitro:vercel] ℹ Using web entry format.
+vite v8.3.1 building client environment for production...
+transforming...
+✓ 1728 modules transformed. (changelog.tsx:134, RISK-AMG-MAIN-TSC-001). Visual ruling still wanted before an integer 1:1 campfire draw (proposal only, not a stop).
