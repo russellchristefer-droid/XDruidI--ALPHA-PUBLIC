@@ -1,0 +1,15 @@
+day=1 8:00 AM hour=8.001 skyWash: dawn-amber -> none
+day=1 9:00 AM hour=9.000 birdPace: dawn -> day
+day=1 12:00 PM hour=12.000 toll: 1 -> 2
+day=1 5:00 PM hour=17.001 skyWash: none -> dusk-violet
+day=1 5:00 PM hour=17.001 birdPace: day -> dusk
+day=1 6:00 PM hour=18.001 toll: 2 -> 3
+day=1 8:00 PM hour=20.001 skyWash: dusk-violet -> night-blue
+day=1 8:00 PM hour=20.001 birdPace: dusk -> day
+day=1 8:00 PM hour=20.001 night: day -> night
+day=2 6:48 AM hour=6.800 skyWash: night-blue -> dawn-amber
+day=2 6:48 AM hour=6.800 birdPace: day -> dawn
+day=2 6:48 AM hour=6.800 night: night -> day
+day=2 6:48 AM hour=6.800 toll: 3 -> 1
+day=2 8:00 AM hour=8.001 skyWash: dawn-amber -> none
+day=2 9:00 AM hour=9.000 birdPace: dawn -> day

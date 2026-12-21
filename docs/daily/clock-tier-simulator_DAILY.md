@@ -413,3 +413,2455 @@ Append-only. Take a timestamped .bak before each append. Status words only: Prop
 - Verified (for the partner you verify): none
 - Autonomy: ran without stopping
 - Blockers and escalations: none blocking in this lane. Main type-check break still open (outside lane, not changed).
+- Pushed: e631656a5d89e14c67ee33768549af16f90f2f7b bot/clock-tier-simulator/daily 07:19 ET (plain fast-forward push 9710461..e631656; git ls-remote tip equals pushed sha; guards 1-6 passed: 83ce135 not a valid object, blob 2bd98464 not reachable, LIVE_RECON_NITRO_TOKEN.md not in tree, secret scan of diff vs github/main found 0 token or key hits, not force, not main, no pack or stockpile files)
+
+## clock-tier-simulator daily 2026-12-21 07:20 ET, run 17
+- Window: slot 07:15, record due by 08:14
+- Inputs read: docs/DRUIDI_BOT_CONTRACT.md via # DRUIDI Bot Contract
+
+**Dated:** 2026-11-28 (process ownership reaffirmed and elevated under current instruction; four locations read in full; prior elevations retained)  
+**Status:** Living constitution. Owner's latest explicit instruction supersedes all prior text.  
+**Hyper-realism check:** This document and every process that cites it must themselves read as god-tier professional craft. The most exacting webmaster and art director must approve the workflow without reservation.
+
+## Purpose
+
+This file is the shared production contract that every specialist bot (Chief of Staff, Repo Engine Auditor, World & Content, Audio Lead, QA & Playtest, and all others) must read first and obey. It is the single source of truth for process, quality bar, ownership, and escalation.
+
+## Current governing sources (in order)
+
+1. Owner's latest explicit instruction (including this elevation).
+2. This contract (`docs/DRUIDI_BOT_CONTRACT.md`).
+3. `AGENTS.project.md` (vision, pillars, non-negotiable rules, asset gap policy).
+4. `src/game/xdruid-mandate.ts` (brief-writing contract).
+5. Verified repository state.
+6. Live site https://xdruidi.grok.me.
+7. Farm Life pack listing (https://sophi-x-x.itch.io/farm-life-pixel-art-pack-animated-asset-pack).
+
+## Four locations every bot must read in full before any work
+
+1. Knowledge base and asset stockpile (this docs/ folder + .grok/project_memory.md + AGENTS.project.md + this contract).
+2. Implementation workspace and build history (the git repo itself, especially `src/game/`).
+3. Live deployed build (https://xdruidi.grok.me).
+4. Art pack reference (https://sophi-x-x.itch.io/farm-life-pixel-art-pack-animated-asset-pack).
+
+## Professional standard (locked 2026-10-28, reaffirmed 2026-10-29, elevated and locked 2026-11-03, reaffirmed and elevated 2026-11-05, reaffirmed and elevated 2026-11-16, reaffirmed and elevated 2026-11-22, reaffirmed and elevated 2026-11-23, reaffirmed and elevated 2026-11-28)
+
+All Druidi / XDruid I / Assay Homestead development must start and remain at god-tier professional webmaster and hyper-realistic 2D game development level — better than the combined output of every major studio and MMORPG team. This is non-negotiable and applies to every bot, every slice, every automation, and every human decision.
+
+Concretely this means:
+
+- Perfect pixel-grid integrity. Nearest-neighbor sampling only. Disciplined 16×16 density. No mixed resolutions, no smoothed scaling, no visual noise that fakes detail.
+- Material-accurate response (wood, soil, stone, cloth, metal, water, leaves, food, fire each behave and sound distinctly). Wet soil differs from dry. Particles come from the pack or code-driven overlays that respect it.
+- Cause-and-effect realism in every system. Realism arrives from animation timing, lighting, material response, weather, contact, persistent consequence, and readable behavior — never from unrelated high-resolution art or decorative noise.
+- Version-controlled discipline, documented decisions (dated entries), test-first where feasible, no shortcuts, no half-finished slices, no placeholder text or art shipped as final, no broken links or dead systems, clean commit hygiene.
+- Every system readable, testable, and persistent. A system that cannot be unit-tested, explained in the watcher, and round-tripped through a save does not ship.
+- Craft that would survive scrutiny from the most demanding senior engineers and art directors in the world.
+
+Hyper-realism is non-negotiable. If a request for "hyperrealism" would break the pixel style, keep the pixel style and state the conflict.
+
+## Definition of done (every slice, before release-gate review) — locked 2026-10-28, enforced 2026-10-29, reaffirmed 2026-11-03, reaffirmed 2026-11-05, reaffirmed 2026-11-16, reaffirmed 2026-11-22, reaffirmed 2026-11-23, reaffirmed 2026-11-28
+
+A slice is not done until all of the following are true:
+
+1. Tests pass (unit, integration, or the specific tests named in the work order). No new lint errors.
+2. Docs updated with dated entries in the same slice (this contract, ARCHITECTURE, SAVE_FORMAT, SYSTEM_MAPS, DOC_FRESHNESS, or the relevant file).
+3. Hyper-realism check answered at the highest standard: does the change itself feel like god-tier professional craft? Would the most exacting webmaster and art director approve it without reservation? Pixel integrity, material response, timing, lighting, and persistent consequence preserved or improved.
+4. Uniqueness check answered where applicable (does this advance the living homestead identity without copying protected content?).
+5. No self-verification. Another bot or the owner must confirm; the implementing bot does not mark its own work complete.
+6. Live site remains runnable with no console errors after the change.
+7. Technical debt, if any was incurred, is filed as an explicit work-order issue (never left implicit).
+
+## Roster operating principles
+
+- Clear ownership. No overlapping mandates.
+- Escalation paths defined (owner for licensing, destructive migrations, major restructuring; Lead Engineer for engine integrity; Art Director for style conflicts).
+- Single source of truth: this contract + the verified repository state + the live site.
+- Technical debt is tracked explicitly as work orders (GitHub issues labeled `tech-debt` or `hyper-realism-gap`). Never accumulate silently.
+
+## Process ownership and audit log (locked 2026-10-29, reaffirmed and extended 2026-11-03, extended 2026-11-05, extended 2026-11-16, extended 2026-11-22, extended 2026-11-23, extended 2026-11-28)
+
+The professional development standard is owned by the roster under this contract. Every active automation's prompt must be audited for consistency with the elevated contract. Any that fall short of webmaster/hyper-realism excellence are flagged and either updated or retired. The definition-of-done checklist above is the release gate for every slice. Technical debt is filed as work orders immediately.
+
+- 2026-10-29: Contract reaffirmed as living constitution. DoD checklist locked and enforced. Automation prompts (resident in the owner's Grok Bot app, outside this repository) flagged for full audit against the god-tier standard. Work order PROCESS-001 filed for prompt alignment. Hyper-realism check for the development process itself: the combination of dated entries, explicit DoD, single source of truth, and explicit debt tracking would survive scrutiny from the most exacting senior engineers and art directors without reservation.
+- 2026-11-03: Restored after accidental truncation to empty in ERR-001 (commit 170bd50). Owner's latest elevation of the god-tier bar (perfect pixel-grid, nearest-neighbor only, disciplined 16x16 density, material-accurate response, cause-and-effect realism, version-controlled discipline, documented decisions, test-first, no shortcuts, no half-finished slices, no placeholders shipped as final, clean commit hygiene, craft that survives scrutiny from the most demanding senior engineers and art directors) is locked. DoD checklist reaffirmed as the release gate. Automation audit remains open under PROCESS-001. Hyper-realism check for the development process itself: yes — restoring the constitution, dating the elevation, enforcing the DoD, and tracking the accidental empty as explicit debt produces a workflow that the most exacting webmaster and art director would approve without reservation.
+- 2026-11-05: Owner's latest explicit instruction reaffirms and elevates the god-tier professional webmaster and hyper-realistic 2D game development standard (perfect pixel-grid integrity, nearest-neighbor only, disciplined 16x16 density, material-accurate response, cause-and-effect realism, version-controlled discipline, documented decisions, test-first where feasible, no shortcuts, no half-finished slices, no placeholders as final, clean commit hygiene, craft surviving scrutiny from the most demanding senior engineers and art directors). Process ownership, DoD checklist, and roster principles locked. Hyper-realism check for the development process itself: yes — the living constitution, dated entries, explicit DoD as release gate, single source of truth, and explicit debt tracking produce a workflow the most exacting webmaster and art director would approve without reservation. Automation audit (PROCESS-001) remains open; prompts in the owner's Grok Bot app must be reviewed for consistency.
+- 2026-11-16: Owner's latest explicit instruction reaffirms and elevates the god-tier professional webmaster and hyper-realistic 2D game development standard, and explicitly assigns process ownership to the roster: maintain and enforce this contract as living constitution with dated entries; audit every active automation's prompt for consistency with the elevated contract and flag shortfalls; establish and enforce the definition-of-done checklist as release gate; track technical debt explicitly as work orders; ensure the roster operates with clear ownership, no overlapping mandates, defined escalation paths, and single source of truth. Hyper-realism check for the development process itself: yes — locking the elevation, dating the ownership assignment, and continuing the open PROCESS-001 audit produce a workflow the most exacting webmaster and art director would approve without reservation. Automation audit (PROCESS-001) remains open.
+- 2026-11-23: Owner's latest explicit instruction reaffirms and elevates the god-tier professional webmaster and hyper-realistic 2D game development standard, and reassigns process ownership to the roster under this contract. Four locations read in full before any work. DoD checklist reaffirmed as release gate. Automation prompts audited as far as accessible and flagged for full consistency review under open PROCESS-001; none available for direct edit here. Technical debt remains explicit (PROCESS-001 open; live /changelog Not Found pending owner publish). Hyper-realism check for the development process itself: yes — dated living constitution, explicit ownership, four-location mandate, single source of truth, and debt tracking produce a workflow the most exacting webmaster and art director would approve without reservation.
+- 2026-11-22: Owner's latest explicit instruction reaffirms and elevates the god-tier professional webmaster and hyper-realistic 2D game development standard, and reassigns process ownership to the roster under this contract. Four locations read in full before any work: knowledge base (docs/ + AGENTS.project.md + this contract + historical .grok/project_memory.md), implementation workspace (git repo, especially src/game/ pure TypeScript engine), live deployed build (https://xdruidi.grok.me — runnable ONE YARD with pack, tools, Floor spend), and Farm Life pack listing (sophi-x-x, 16x16 PNG, commercial-ok, no raw redistribute, credit appreciated). DoD checklist reaffirmed as release gate. Automation prompts (Grok Bot app, outside repo) audited as far as accessible and flagged for full consistency review under open PROCESS-001; none available for direct edit here. Technical debt remains explicit (PROCESS-001 open; live /changelog Not Found pending owner publish). Hyper-realism check for the development process itself: yes — dated living constitution, explicit ownership, four-location mandate, single source of truth, and debt tracking produce a workflow the most exacting webmaster and art director would approve without reservation.
+- 2026-11-28: Owner's latest explicit instruction reaffirms and elevates the god-tier professional webmaster and hyper-realistic 2D game development standard, and reassigns process ownership to the roster under this contract. Four locations read in full before any work: knowledge base (docs/ folder + .grok/project_memory.md + AGENTS.project.md + this contract), implementation workspace (git repo, especially src/game/ pure TypeScript engine), live deployed build (https://xdruidi.grok.me — runnable ONE YARD with pack, tools, Floor spend), and Farm Life pack listing (sophi-x-x, 16x16 PNG, commercial-ok, no raw redistribute, credit appreciated). DoD checklist reaffirmed as release gate. Automation prompts (Grok Bot app, outside repo) audited as far as accessible and flagged for full consistency review under open PROCESS-001; none available for direct edit here. Technical debt remains explicit (PROCESS-001 open; live /changelog Not Found pending owner publish). Hyper-realism check for the development process itself: yes — dated living constitution, explicit ownership, four-location mandate, single source of truth, and debt tracking produce a workflow the most exacting webmaster and art director would approve without reservation.
+
+## Report format (for every slice)
+
+Work order ID  
+Files changed  
+Contract updates with dated entries  
+Audits performed  
+Tests  
+Acceptance criteria pass/fail  
+Unverified items  
+Risks  
+ONE next slice  
+No self-verification.
+
+## Freshness
+
+Update this contract whenever a new mandate, lane, or rule is added. Date every entry. Flag stale sections in DOC_FRESHNESS.md.
+
+## 2026-10-29 — Modding & extensibility framework (MOD-001)
+
+The extension contract is now live. New content is added by dropping typed definition files into the registry without touching engine code. Sandbox prevents broken mods from corrupting saves or crashing the simulation. API is versioned so old mods keep working. Documented in docs/MODDING.md. Hyper-realism check: a non-engineer can add one new crop by following the docs.
+
+## 2026-11-11 — Creature memory and bonding (MEMORY-001)
+
+Individual animals retain typed persistent memory across sessions. Bond emerges from repeated interaction. Schema lives on Animal and cat. Ensure function migrates old saves. Visible behavioral influence required. Hyper-realism check: a real farmer would notice the difference. No menu toggle.
+
+## 2026-11-13 — Public changelog maintenance (CHANGELOG-005)
+
+The public-facing changelog page remains the visible proof of continuous development. Dated entries in plain language, grouped by theme, newest first, each linking to its work-order ID, are kept in the public source. History is never removed. The east house is mentioned only when relevant. Publication to the live yard at https://xdruidi.grok.me/changelog awaits the owner; the address currently returns Not Found. Hyper-realism check: a returning visitor reading the public source sees immediately what has changed.
+
+## 2026-11-14 — Knowledge base ownership and freshness (DOCS-001)
+
+Docs/ is maintained as the complete, current knowledge base. Architecture overview, system maps, content registry schema reference, save format spec, extension API docs, style guide cross-links, and plain-English README are current. Doc-freshness check performed and updated. Hyper-realism check: a new developer reading the docs folder alone can understand the whole game in one afternoon. No docs describe code that no longer exists.
+
+## 2026-11-14 — Release management (REL-001)
+
+Semantic versioning (MAJOR.MINOR.PATCH) is established and tied to the contract's milestone definitions. Automated release notes are generated from the day's work orders and changelog entries. Version tags in the repo and a VERSION file the game reads at runtime for display in the HUD or main menu. Release archive via git tags so any prior version can be rebuilt. Version bumps happen only on successful gated deploys (coordinate with Build Pipeline). Public roadmap reflects committed versus aspirational work without overpromising. Documented in docs/RELEASE_MANAGEMENT.md and docs/ROADMAP.md. Hyper-realism check: a player or journalist looking at the version number and release notes can trust them as accurate for the public source.
+
+## 2026-11-14 — Public changelog maintenance (CHANGELOG-006)
+
+The public-facing changelog page remains the visible proof of continuous development. Dated entries in plain language a non-developer can read, grouped by theme (realism, systems, content, fixes), newest first, each linking to its work-order ID, are kept in the public source. History is never removed. The east house is mentioned only when relevant. Publication to the live yard at https://xdruidi.grok.me/changelog awaits the owner; the address currently returns Not Found. Hyper-realism check: a returning visitor reading the public source sees immediately what has changed since the last visit.
+
+## 2026-11-16 — Process ownership and god-tier standard elevation (PROCESS-004)
+
+Owner's latest explicit instruction locked. Process ownership of the professional development standard assigned to the roster under this contract. DoD checklist reaffirmed as release gate. Automation audit (PROCESS-001) remains open. Hyper-realism check: the development process itself, with dated living constitution, explicit ownership, and debt tracking, meets the god-tier bar.
+
+## 2026-11-16 — Public changelog maintenance (CHANGELOG-007)
+
+The public-facing changelog page remains the visible proof of continuous development. Dated entries in plain language a non-developer can read, grouped by theme (realism, systems, content, fixes), newest first, each linking to its work-order ID, are kept in the public source. History is never removed. The east house is mentioned only when relevant. Publication to the live yard at https://xdruidi.grok.me/changelog awaits the owner; the address currently returns Not Found. Hyper-realism check: a returning visitor reading the public source sees immediately what has changed since the last visit.
+
+## 2026-11-17 — Public changelog maintenance (CHANGELOG-008)
+
+The public-facing changelog page remains the visible proof of continuous development. Dated entries in plain language a non-developer can read, grouped by theme (realism, systems, content, fixes), newest first, each linking to its work-order ID, are kept in the public source. History is never removed. The east house is mentioned only when relevant. Publication to the live yard at https://xdruidi.grok.me/changelog awaits the owner; the address currently returns Not Found. Hyper-realism check: a returning visitor reading the public source sees immediately what has changed since the last visit.
+
+## 2026-11-19 — Public changelog maintenance (CHANGELOG-009)
+
+The public-facing changelog page remains the visible proof of continuous development. Dated entries in plain language a non-developer can read, grouped by theme (realism, systems, content, fixes), newest first, each linking to its work-order ID, are kept in the public source. History is never removed. The east house is mentioned only when relevant. Publication to the live yard at https://xdruidi.grok.me/changelog awaits the owner; the address currently returns Not Found. Hyper-realism check: a returning visitor reading the public source sees immediately what has changed since the last visit.
+
+## 2026-11-20 — Knowledge base freshness (DOCS-003)
+
+Docs/ maintained as the complete, current knowledge base. Architecture overview, system maps, content registry schema reference, save format spec, extension API docs, style guide cross-links, and plain-English README confirmed current against source and the four locations. Doc-freshness check performed and updated. Hyper-realism check: a new developer reading the docs folder alone can understand the whole game in one afternoon. No docs describe code that no longer exists.
+
+## 2026-11-22 — Process ownership reaffirmation and four-location mandate (PROCESS-005)
+
+Owner's latest explicit instruction locked. Process ownership of the god-tier professional webmaster and hyper-realistic 2D game development standard reassigned and enforced under this contract. Four locations read in full. DoD checklist reaffirmed as the release gate. Automation audit (PROCESS-001) remains open (prompts outside repository). Hyper-realism check: the development process itself, with dated living constitution, explicit ownership, four-location read mandate, single source of truth, and explicit debt tracking, meets the god-tier bar and would be approved without reservation by the most exacting webmaster and art director.
+
+## 2026-11-22 — Build pipeline ownership (PIPELINE-002)
+
+Ownership of the gated build pipeline locked. Dev server stability, production build configuration, bundle size budgets, tree-shaking verification, environment variable handling (no secrets in client bundles), deploy script to xdruidi.grok.me, rollback procedure, and build-time validation that fails the pipeline on TypeScript errors or test failures documented with exact commands in docs/BUILD_PIPELINE.md. A broken build must never reach live. Hyper-realism check: yes — the pipeline feels like something a real studio ships on, not a manual copy-paste deploy. The most exacting release engineer would approve without reservation.
+
+## 2026-11-22 — Public changelog maintenance (CHANGELOG-010)
+
+The public-facing changelog page remains the visible proof of continuous development. Dated entries in plain language a non-developer can read, grouped by theme (realism, systems, content, fixes), newest first, each linking to its work-order ID, are kept in the public source. History is never removed. The east house is mentioned only when relevant. Publication to the live yard at https://xdruidi.grok.me/changelog awaits the owner; the address currently returns Not Found. Hyper-realism check: a returning visitor reading the public source sees immediately what has changed since the last visit.
+
+## 2026-11-22 — Save schema archaeology and migration harness (SAVE-ARCH-001)
+
+Ownership of save-file archaeology locked. Catalog of every save schema version ever produced in this repository (envelope version 1 only; additive GameState evolution via ensure* chain) documented with exact field-by-field diffs in docs/SAVE_SCHEMA_CATALOG.md. Migration paths verified lossless and reversible. Migration test harness added at src/game/save.migration.test.ts that loads representative historical version 1 saves into the current build. Backup integrity confirmed: rotating backups restorable, checksums on write and re-verified on load. Hyper-realism check: yes — the save system feels like a real world that remembers; the farmer’s history (plots, animals with bonds, day, purse) survives across sessions and builds. Long-term players’ data is sacred.
+
+## 2026-11-23 — Process ownership reaffirmation (PROCESS-006)
+
+Owner's latest explicit instruction locked. Process ownership of the god-tier professional webmaster and hyper-realistic 2D game development standard reassigned and enforced under this contract. Four locations read in full (knowledge base including this contract and AGENTS.project.md, implementation workspace especially src/game/, live https://xdruidi.grok.me, Farm Life pack listing). DoD checklist reaffirmed as the release gate. Automation audit (PROCESS-001) remains open (prompts outside repository). Hyper-realism check: the development process itself, with dated living constitution, explicit ownership, four-location read mandate, single source of truth, and explicit debt tracking, meets the god-tier bar and would be approved without reservation by the most exacting webmaster and art director.
+
+## 2026-11-28 — Process ownership reaffirmation and four-location mandate (PROCESS-007)
+
+Owner's latest explicit instruction locked. Process ownership of the god-tier professional webmaster and hyper-realistic 2D game development standard reassigned and enforced under this contract. Four locations read in full (knowledge base including this contract, AGENTS.project.md and historical .grok/project_memory.md; implementation workspace especially src/game/ pure TypeScript engine; live https://xdruidi.grok.me runnable ONE YARD; Farm Life pack listing). DoD checklist reaffirmed as the release gate. Automation audit (PROCESS-001) remains open (prompts outside repository). Technical debt tracked explicitly. Hyper-realism check: the development process itself, with dated living constitution, explicit ownership, four-location read mandate, single source of truth, and explicit debt tracking, meets the god-tier bar and would be approved without reservation by the most exacting webmaster and art director. in /workspace/druidi-repo (157 lines); /workspace/druidi/docs/DRUIDI_BOT_CONTRACT.md (220 lines, md5 7febb5472a666f7227e71c64aa5047a2, unchanged); earlier records in this file (runs 1-16); clone docs/SYSTEM_MAPS.md (78 lines), docs/ARCHITECTURE.md (50 lines), docs/PERFORMANCE.md (35 lines), docs/DRUIDI_SURVIVAL_DESIGN.md, docs/DRUIDI_DEFECTS.md, sim/daily-pass.sh, sim/birdsong-tiers.ts, src/game/birdsong.ts, src/game/logic.ts, src/game/content.ts. origin/main aac66726d7bb24dcd65cfa993e163426bd26bb2e after git fetch (unchanged since run 16). Remote bot heads via git ls-remote: art-technical-artist 0f230de, audio-lead 1c5f899, clock-tier-simulator e631656, contract-to-engine-coder 9c5e16f, geometry-socket-checker fc30f08, hud-watcher-builder 1aded31, lead-engineer 2fd494f, paper-doll-builder 43c7f38, repo-engine-auditor 881aaad, test-suite-runner 08894db. https://xdruidi.grok.me HTTP 200, bundles index-BbO0e1p3.js (431982 bytes, md5 a1d38b8d9a2e103b5e129044f1f7a449), routes-BuT8CCZ0.js (347556 bytes, md5 3130d48b2584104efad4c4de18a1bc20), styles-pt9SUkOJ.css (39266 bytes, md5 dd526dea685c29c73b5281c1298d4785), unchanged since 2026-12-11. Farm Life pack listing https://sophi-x-x.itch.io/farm-life-pixel-art-pack-animated-asset-pack: curl HTTP 200 (pack files not used by this lane).
+- Slice: fold birdsong-tiers baseline diff into standing daily-pass (CLOCK-BIRDSONG-PASS-001) plus seed-7151 daily pass on main aac6672 (clone /workspace/scratch/clock-tier-simulator, local branch clock-tier-simulator/daily-2026-12-21 from bot/clock-tier-simulator/daily e631656, which already descends from github/main aac6672)
+- Pillar: readability (dawn/day/dusk/night/storm birdsong clock-tier counts and gating invariants are now checked automatically for drift on every daily pass), survival (weather silence & night dove-only cue gating), persistence
+- Work done: Rules re-cited on aac6672, unchanged: DAY_SECONDS 90 content.ts:44 (unused); DAY_LEN 960 content.ts:2507; hourOf content.ts:2509; isNight content.ts:2513; clockLabel content.ts:2517; unitRand logic.ts:470; 4-hour skip roll logic.ts:1862; rollDay logic.ts:1880; time advance + 0.999 cap logic.ts:2396; wing === 0 gate logic.ts:2404; tickBirdsong call logic.ts:2405; tickRooster call logic.ts:2412; takeSongs birdsong.ts:165; canSing (storm silence + night>=20 dove-only) birdsong.ts:210; wet/dawn multipliers birdsong.ts:230-231; b.seed LCG birdsong.ts:289. Updated sim/daily-pass.sh to run and baseline-diff birdsong-tiers (seed 7151, 2880 s, dt 0.05) with the same exit-3 missing-baseline guard (accepting run-16's birdsong-tiers-20261220-seed7151.txt fallback for 20261220 and writing birdsong-tiers-20261221.txt for future passes):  exit 0; day: BASELINE MISSING sim/out/day-19990101.txt (not drift; restore with git checkout -- sim/out) exit 3 (day missing); birdsong-tiers: BASELINE MISSING sim/out/birdsong-tiers-20261219.txt (not drift; restore with git checkout -- sim/out) exit 3 (birdsong-tiers missing); day: no drift vs 20261220
+f7cd8877fafd8227220ce223c2766114  sim/out/day-20261221.txt
+multiday: no drift vs 20261220
+49e92d63d8da60d6a4f52a4d332845a0  sim/out/multiday-20261221.txt
+rooster-crows: no drift vs 20261220
+283121e2eb22e3d4c863623eb8262945  sim/out/rooster-crows-20261221.txt
+birdsong-tiers: no drift vs 20261220
+9e9ac1c08a9a197dfb020a3ee9faf39b  sim/out/birdsong-tiers-20261221.txt
+time advance cap + DAY_LEN 960 (logic.ts:2396): 1
+hourOf 6+time*16 (content.ts:2509): 4
+isNight hour>=20 (content.ts:2513): 7
+clockLabel 6*60+time*16*60 (content.ts:2517): 2
+foreign day length 1440 near time advance: 0
+result: match
+daily-pass result: clean exit 0 "clean": day md5 f7cd8877fafd8227220ce223c2766114, multiday md5 49e92d63d8da60d6a4f52a4d332845a0, rooster-crows md5 283121e2eb22e3d4c863623eb8262945, birdsong-tiers md5 9e9ac1c08a9a197dfb020a3ee9faf39b (all no drift vs 20261220); live check "match" (cap + /960 x1, hourOf x4, isNight x7, clockLabel x2, 1440 x0). Multi-day: end day=4 time=0.58755 3:24 PM, maxTime 0.88068, secondsAtTimeCap 0.00; every tier value triggered (skyWash 4, birdPace 3, rooster 2, night 2, toll 3); sim saveRoundTrip time/clock/day true; no off-by-one. seed 7151: 15 clock-tier transitions, md5 4cb15680
+seed 1: 15 clock-tier transitions, md5 4cb15680
+seed 42: 15 clock-tier transitions, md5 4cb15680
+seed 99991: 15 clock-tier transitions, md5 4cb15680
+seed-sweep result: seed-independent exit 0 "seed-independent" (15 clock-tier transitions per seed, md5 4cb15680 across seeds 7151, 1, 42, 99991). Clone docs/DRUIDI_DEFECTS.md and 'Clock tier sims' in docs/DRUIDI_SURVIVAL_DESIGN.md appended (.bak-20261221-072043 for all). No tuning changed.
+- Tests: 
+> test
+> node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/game/logic.test.ts src/game/modding.test.ts src/game/birdsong.test.ts src/game/tiles.test.ts src/game/house.test.ts src/game/audio.test.ts src/lib/sentry/options.test.ts src/game/save.test.ts src/game/anim.test.ts src/game/save.migration.test.ts src/game/errorLog.test.ts src/game/telemetry.test.ts src/game/clock.test.ts src/game/clock-save.test.ts src/game/clock-cadence.test.ts src/game/clock-boundary.test.ts
+
+✔ non-canvas app with no custom card gets a soft BRAND NOTE (utility exception) (2.741215ms)
+✔ non-canvas app with a compliant card is silent (1.613161ms)
+✔ card file without site.json card=custom warns (0.867109ms)
+✔ card file with missing site.json warns for card=custom (1.648936ms)
+✔ card file with invalid site.json warns for card=custom (0.749976ms)
+✔ oversized card warns for non-canvas apps too (1.706721ms)
+✔ canvas app with no card warns 'missing' and missing og:type (0.604676ms)
+✔ canvas card without type still warns for og:type (0.851717ms)
+✔ oversized card warns on the scraper budget (jpg and legacy png) (3.158408ms)
+✔ compliant game (custom card + site.json type + x-banner) is silent (1.150951ms)
+✔ __root.tsx og:type no longer satisfies the canvas gate (1.159293ms)
+✔ oversized x-banner warns on the same scraper budget as og.jpg (1.67485ms)
+✔ legacy png + site.json type still needs the X feed card (1.187545ms)
+✔ siteDeclaresOgTypeGame reads the site contract (0.12999ms)
+✔ a fresh og-pending marker silences the whole gate view (0.578783ms)
+✔ a stale og-pending marker is ignored and the warnings return (0.754776ms)
+✔ the marker goes stale on the clock, not on the file (0.582997ms)
+✔ no marker means nothing is in flight (0.293715ms)
+✔ parseBrandCheckArgs takes --game, --placeholder-ok and --root, and rejects the rest (0.29805ms)
+✔ cli: a game missing its card reports JSON and exits 1 (42.845394ms)
+✔ cli: a compliant game passes (38.953636ms)
+✔ cli: the task's own marker is reported, not honoured (31.156018ms)
+✔ cli: a bad argument fails with JSON on stderr (32.107967ms)
+✔ cli: a non-game with no card fails too — the pass exists to produce one (33.614235ms)
+✔ cli: --placeholder-ok is how a plain-utility pass reports no card as expected (65.487122ms)
+✔ cli: a non-game with a compliant card passes (30.845876ms)
+✔ SKILL.md and AGENTS.md name the marker path and bound this script uses (0.613753ms)
+✔ the sections that own the brand-task prohibition never affirm a wait (0.949795ms)
+✔ SKILL.md tells the pass to self-check with the flag this CLI accepts (0.271157ms)
+✔ normalizes whitespace before hashing (2.166855ms)
+✔ nullish and blank body text normalize to the empty string (0.204681ms)
+✔ body text prefix is normalized and capped (0.136671ms)
+✔ identical runs do not diverge (0.747647ms)
+✔ status change diverges (0.278929ms)
+✔ title change diverges (0.138218ms)
+✔ title comparison is skipped when either side lacks one (0.105132ms)
+✔ canvas disappearing diverges; canvas appearing does not (1.063223ms)
+✔ horizontal overflow appearing diverges; clearing does not (0.464158ms)
+✔ new console errors diverge (0.402901ms)
+✔ errors already present in the baseline do not re-diverge (0.655127ms)
+✔ body text collapse diverges (0.182823ms)
+✔ body text dropping to zero reports collapse (0.334435ms)
+✔ zero-length baseline reports growth via the hash branch, not collapse (0.134487ms)
+✔ hash mismatch with a trivial length delta and same page start is tolerated (0.103998ms)
+✔ hash mismatch with a trivial length delta but changed page start diverges (0.094684ms)
+✔ prefix check is skipped when either side lacks a prefix (0.123179ms)
+✔ length-delta tolerance boundary: 50 tolerated, 51 diverges (500-char baseline) (0.083292ms)
+✔ length-delta floor dominates small baselines: 20 tolerated, 21 diverges (100-char baseline) (0.073159ms)
+✔ collapse boundary: exactly half is 'changed', one below is 'collapsed' (0.084578ms)
+✔ missing baseline viewport diverges (0.070136ms)
+✔ empty or null baseline diverges for every viewport (0.11559ms)
+✔ degenerate current verdict fails closed (0.249577ms)
+✔ multiple signals across viewports all accumulate (0.115833ms)
+✔ baselineComparison round-trips a valid baseline (0.160451ms)
+✔ baselineComparison fails closed on malformed or wrong-shape baselines (0.445718ms)
+✔ parseSmokeArgs defaults (0.262168ms)
+✔ parseSmokeArgs consumes --baseline without shifting positionals (0.182294ms)
+✔ parseSmokeArgs rejects a trailing --baseline flag (0.091525ms)
+✔ parseSmokeArgs supports the --baseline= form (0.07773ms)
+✔ parseSmokeArgs rejects unknown flags instead of treating them as positionals (0.080768ms)
+✔ parseSmokeArgs env fallback and flag precedence (0.083569ms)
+✔ derivedPaths handles .png, .PNG, and extensionless inputs (0.404437ms)
+✔ exitCodeFor: clean run exits 0 (0.181441ms)
+✔ exitCodeFor: errors in any single viewport exit 2 (0.104023ms)
+✔ exitCodeFor: navigation failure in any viewport exits 1, beating errors (0.353867ms)
+✔ exitCodeFor: 4xx boundary and missing status (0.099049ms)
+✔ exitCodeFor: no viewport data is a failure (0.05625ms)
+✔ browser-smoke wires the guard and verdict helpers (0.336644ms)
+✔ browser-smoke file I/O only touches guarded paths (0.366117ms)
+✔ the flag predicate matches src/lib/auth (0.880556ms)
+✔ reads the value a live dev server resolved (0.244201ms)
+✔ a server started without the flag reads as sign-in on (0.128241ms)
+✔ agreement passes (0.162937ms)
+✔ divergence fails in either direction (0.340798ms)
+✔ an unobservable dev server is indeterminate, not agreement (0.106632ms)
+✔ a dev server that cannot be reached probes as null (0.229852ms)
+✔ a server without the endpoint probes as null, not as agreement (0.198668ms)
+✔ only a divergence warns the smoke verdict (1.386612ms)
+✔ the build side resolves the template's shipped app-env (0.663938ms)
+✔ the CLI reports rather than silently passing when run via a symlink (68.604706ms)
+✔ injects before </head> (4.960293ms)
+✔ injects the extensions script without a project id (0.450294ms)
+✔ injects project id on the script and meta when provided (1.127962ms)
+✔ does not duplicate grok:app_id (0.837662ms)
+✔ omits x:creator tags without both creator values (0.788146ms)
+✔ injects x:creator tags when both creator values are set (0.214294ms)
+✔ escapes x:creator values (0.105282ms)
+✔ does not duplicate x:creator tags (0.371245ms)
+✔ platform chrome overwrites share-card metas and always sets og:title (1.418777ms)
+✔ does not duplicate twitter:card or og:title (0.73757ms)
+✔ a baked site.image is treated as a custom card (0.584173ms)
+✔ baked identity does not need a workspace filesystem (0.470191ms)
+✔ a public card file wins over a baked site without card=custom (0.484267ms)
+✔ public/og.png wins when jpg is absent (0.376955ms)
+✔ resolveOgCardAsset: disk file, then bake, then empty (placeholder) (0.396459ms)
+✔ snapshotOgIdentity stamps card=custom from a public card file (0.392333ms)
+✔ snapshotOgIdentity stamps banner from public/x-banner.jpg (0.48563ms)
+✔ emits x:game:image for a public host when site.banner is set (0.270014ms)
+✔ does not emit x:game:image without a public host or banner (0.23546ms)
+✔ site title Grok App is a real name, not a sentinel (0.209411ms)
+✔ published grok.me slug is still a title fallback (0.307002ms)
+✔ rejects Vercel system hosts as og:image origins (0.118303ms)
+✔ published VITE_PUBLIC_HOSTNAME wins over request Host for og:image (0.251725ms)
+✔ vercel Host without a public hostname emits no og:image (0.127119ms)
+✔ emits og:image for a public host and prefers a custom card (0.204544ms)
+✔ placeholder og:image appends site.color when it is 6-digit hex (0.201783ms)
+✔ document title entities are not double-escaped on og:title (0.158794ms)
+✔ site.json title wins over the host slug (0.121829ms)
+✔ injects into documents with no head element (0.350257ms)
+✔ streaming injector matches </HEAD> case-insensitively (0.404427ms)
+✔ does not duplicate the extensions script (0.229032ms)
+✔ is idempotent (0.160317ms)
+✔ uses the app name in the injected title tag (0.111779ms)
+✔ streaming injector handles </head> split across chunks (1.055869ms)
+✔ streaming injector passes post-head chunks through untouched (0.50991ms)
+✔ streaming injector falls back when no </head> is seen (0.268499ms)
+✔ detects install query (0.300056ms)
+✔ filters non-document paths (0.3179ms)
+✔ strips install params from the app link (0.135951ms)
+✔ names the install page from host slug (0.072539ms)
+✔ rejects hosts that are not plain slugs (0.051841ms)
+✔ renders install page markup (0.305985ms)
+✔ escapes host-derived values in the install page (0.124515ms)
+✔ renders the manifest with the per-app name (0.136378ms)
+✔ vite config keeps the nitro serverDir wiring (0.15621ms)
+✔ nitro middleware and its bundled assets exist (0.731043ms)
+✔ vite plugin bakes og identity as a virtual module (0.16483ms)
+✔ _migrations keys on basename, not path (1.07988ms)
+✔ a file already applied from another directory does not re-apply (1.197812ms)
+✔ pending migrations are returned in name order (10.825175ms)
+✔ non-.sql entries are dropped (readdir also yields the auth/ directory) (0.18308ms)
+✔ the auth schema ships outside the globbed directory (0.951667ms)
+✔ this workspace's auth schema copy is byte-identical to its source (0.243267ms)
+✔ the copy check reads both files and catches an edit (0.915305ms)
+✔ parsePreviewArgs accepts the two actions (1.476629ms)
+✔ parsePreviewArgs rejects missing, unknown and extra arguments (0.227279ms)
+✔ parsePid reads a pidfile and rejects junk (0.171151ms)
+✔ parsePgid reads the pgrp field past a comm containing spaces (0.22225ms)
+✔ parseListenerInodes picks LISTEN sockets on the wanted port only (0.389736ms)
+✔ parseListenerInodes reads the tcp6 dump the same way (0.156666ms)
+✔ looksLikePreviewProcess matches the npm wrapper and its vite child (0.333076ms)
+✔ looksLikePreviewProcess spares the sibling scripts and re-used pids (0.240268ms)
+✔ previewOwners trusts port owners and dedupes the pidfile pid (0.222928ms)
+✔ previewOwners adds a pidfile pid whose command line is still the preview (0.218253ms)
+✔ previewOwners drops a stale pidfile pid re-used by another process (0.15113ms)
+✔ previewOwners drops a pidfile pid that no longer exists (0.11093ms)
+✔ previewOwners on a free port with no pidfile signals nothing (1.436286ms)
+✔ stopOutcome fails when a pid survives or the port is still held (0.19337ms)
+✔ stopOutcome reports a verified free port (0.115967ms)
+✔ stopOutcome fails on a listener whose owner cannot be attributed (0.088567ms)
+✔ terminatePids SIGTERMs live pids and skips dead ones (0.356498ms)
+✔ terminatePids escalates to SIGKILL when SIGTERM is ignored (0.294706ms)
+✔ terminatePids reports a pid that survives SIGKILL as stubborn (0.345099ms)
+✔ terminatePids on a free port signals nothing (0.1019ms)
+✔ preview: a successful sign-out clears the token, then redirects (2.006556ms)
+✔ preview: a rejected sign-out still clears the token and redirects (0.259217ms)
+✔ preview: a sign-out that throws synchronously still clears and redirects (0.316572ms)
+✔ preview: a sign-out that never settles clears and redirects once the wait expires (8.710586ms)
+✔ preview: no bearer means nothing to invalidate, so no request is made (0.375314ms)
+✔ preview: a stored bearer is still invalidated server-side (0.162137ms)
+✔ deployed: a confirmed sign-out clears the token, then redirects (0.433913ms)
+✔ deployed: a sign-out that never settles throws and does NOT redirect (19.817211ms)
+✔ deployed: a rejected sign-out throws and does NOT redirect (0.394384ms)
+✔ deployed: the timeout is distinguishable from a rejection (21.002694ms)
+✔ settleWithin reports the outcome and never rejects (20.701074ms)
+✔ settleWithin waits its full window, then gives up rather than hanging (0.545435ms)
+✔ pre-sign-in: the preview clear gives up at the preview bound (0.487592ms)
+✔ pre-sign-in: a deployed session gets the deployed window, not the preview one (0.39837ms)
+✔ pre-sign-in: a failed clear never blocks sign-in (0.238528ms)
+✔ pre-sign-in: the preview skips the request when there is no bearer (0.134706ms)
+✔ every sign-out bound comes from one rule (0.060801ms)
+✔ the defaults are bounded, and deployed waits longer than preview (0.211599ms)
+✔ keeps VITE_-prefixed string entries (1.807858ms)
+✔ drops non-VITE keys, non-string values and malformed documents (0.201434ms)
+✔ a missing app-env.json is a clean no-op (0.375816ms)
+✔ reads the app env from a workspace (0.382284ms)
+✔ an explicit process-env override wins over the file (0.191693ms)
+✔ the template ships auth off (0.178577ms)
+✔ vite loadEnv resolves the wrapped value (0.288906ms)
+✔ the wrapped command runs with the app env applied (58.436398ms)
+✔ the wrapped command sees an explicit override, not the file value (61.699702ms)
+✔ the wrapper propagates the command's exit code (61.215316ms)
+✔ a signal-killed command is never reported as success (48.938851ms)
+✔ the CLI still runs when invoked through a symlinked path (59.200668ms)
+✔ parseWriteAtomicArgs needs exactly a staged file and a target (1.418361ms)
+✔ stagingError refuses a temp inside public/ and a no-op move (0.222107ms)
+✔ handOver replaces the target and clears the staged file (0.76048ms)
+✔ handOver creates a missing target directory (0.499297ms)
+✔ an interrupted pass leaves the target on its old bytes, temp-free (0.766952ms)
+✔ a failed hand-over creates no directory for the target it never wrote (0.324324ms)
+✔ a staged file on another filesystem is refused, not copied (0.472028ms)
+✔ cli: hands the file over, and refuses a temp staged in public/ (60.452075ms)
+✔ cli: relative paths follow the script's root, not the caller's cwd (37.904534ms)
+✔ every hand-over the og skill prints is one this script accepts (1.103261ms)
+✔ cli: a missing staged file fails without touching the target (40.022777ms)
+ℹ tests 195
+ℹ suites 0
+ℹ pass 195
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 432.0815
+✔ walk fps follows speed and stays inside the clamps (0.83889ms)
+✔ a reset returns to frame 0, and a steady walk does not (0.416099ms)
+✔ a mid-walk speed change does not rewind or skip a frame (0.151932ms)
+✔ east and west put the pivot on the same world x (0.134021ms)
+✔ getAnim is only offered when the url asks for qa (0.157603ms)
+✔ the anim clock is not written into the save (12.20304ms)
+✔ heavy wind stays in range and is not always on (1.070668ms)
+✔ each bird has the song shape of a real species (0.934353ms)
+✔ the old tone is the only phrase that climbs every pitch and returns (0.693725ms)
+✔ a storm keeps them quiet and night leaves only the dove's coo (3.053579ms)
+✔ the old tone mends only after it resolves, and only for someone close and hurt (0.79062ms)
+✔ each tier boundary hour maps back from its time exactly or within float noise (0.751199ms)
+✔ clock label reads the boundary minute, never one minute early (0.194943ms)
+✔ night flag flips at 8 PM and not before (0.204782ms)
+✔ the 0.999 time cap reads 9:59 PM, inside the night tier (0.099596ms)
+✔ seed 7151: three days of night onsets and day rolls land on the recorded times (2145.551151ms)
+✔ seed 7151: the clock never sits at the 0.999 time cap over three days (1562.271018ms)
+✔ clock state round-trips at morning (time 0.08) (5.98688ms)
+✔ clock state round-trips at noon (time 0.375) (1.247258ms)
+✔ clock state round-trips at dusk (time 0.6875) (0.935394ms)
+✔ clock state round-trips at night onset (time 0.875) (0.924757ms)
+✔ clock state round-trips at cap (time 0.999) (1.60133ms)
+✔ clock state round-trips after a stepped day rollover (734.257591ms)
+✔ one in-game day is DAY_LEN real seconds from 6 AM to 10 PM (0.757615ms)
+✔ night begins exactly at 8 PM (time 0.875) (0.191075ms)
+✔ clock label reads morning, noon and the cap (0.113758ms)
+✔ a new game starts on day 1 at 7:16 AM with the clock at zero (0.789863ms)
+✔ step advances time by dt / DAY_LEN and the real clock by dt (14.441714ms)
+✔ step clamps dt to 0.05 so a long frame cannot skip a tier (14.470713ms)
+[XDruid defect] {
+  t: 1797855655273,
+  message: 'test',
+  stack: 'Error: test\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/errorLog.test.ts:20:24)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.start (node:internal/test_runner/test:1262:17)\n' +
+    '    at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)',
+  stateSnapshot: undefined,
+  context: 'unit',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655278,
+  message: 'partial',
+  stack: 'Error: partial\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/errorLog.test.ts:23:25)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.start (node:internal/test_runner/test:1262:17)\n' +
+    '    at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)',
+  stateSnapshot: {
+    version: 1,
+    x: 10,
+    y: undefined,
+    wing: undefined,
+    packCount: undefined,
+    rng: undefined
+  },
+  context: 'unit',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655283,
+  message: 'boom',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'context',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655284,
+  message: 'priv',
+  stack: 'Error: priv\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/errorLog.test.ts:62:24)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'priv-unit',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655285,
+  message: 'fresh',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'c5',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655285,
+  message: 'e0',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e1',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e2',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e3',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e4',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e5',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e6',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e7',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e8',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e9',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e10',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e11',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e12',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e13',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e14',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e15',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e16',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e17',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e18',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e19',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e20',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e21',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e22',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e23',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e24',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655286,
+  message: 'e25',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655287,
+  message: 'e26',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655287,
+  message: 'e27',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655287,
+  message: 'e28',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655287,
+  message: 'e29',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655287,
+  message: 'e30',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655287,
+  message: 'e31',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655287,
+  message: 'e32',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655287,
+  message: 'e33',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655287,
+  message: 'e34',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655287,
+  message: 'e35',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655287,
+  message: 'e36',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655287,
+  message: 'e37',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655287,
+  message: 'e38',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655287,
+  message: 'e39',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655287,
+  message: 'e40',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655288,
+  message: 'e41',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655288,
+  message: 'e42',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655288,
+  message: 'e43',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655288,
+  message: 'e44',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655288,
+  message: 'e45',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655288,
+  message: 'e46',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655288,
+  message: 'e47',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655288,
+  message: 'e48',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655288,
+  message: 'e49',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655288,
+  message: 'e50',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655288,
+  message: 'e51',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655288,
+  message: 'e52',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655288,
+  message: 'e53',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+[XDruid defect] {
+  t: 1797855655288,
+  message: 'e54',
+  stack: undefined,
+  stateSnapshot: undefined,
+  context: 'cap',
+  path: '/play/yard'
+}
+✔ safe snapshot does not throw on partial or null state (6.787267ms)
+✔ recovery list includes an unreadable main save as damaged, with its reason (3.01435ms)
+✔ every logged error files a defect record (0.497523ms)
+✔ records carry the pathname only and no user-agent (0.58385ms)
+✔ legacy records are sanitized on read and on the next write, none are dropped (1.119264ms)
+✔ the 50-record cap and the storage key are kept (3.141544ms)
+✔ the locked yard square is grass and one rock, not a house (1.269074ms)
+[XDruid defect] {
+  t: 1797855655446,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:213:20)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655448,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:225:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655541,
+  message: 'future',
+  stack: 'Error: future\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:616:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655542,
+  message: 'future',
+  stack: 'Error: future\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:630:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655548,
+  message: 'save readback',
+  stack: 'Error: save readback\n' +
+    '    at writeSave (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:744:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655549,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:759:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655550,
+  message: 'future',
+  stack: 'Error: future\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:773:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655557,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:823:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655557,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:823:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak1',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655557,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:823:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655557,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:823:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.farmland',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655558,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:840:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655558,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:840:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak1',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655558,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:840:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655563,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:913:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655563,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:921:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655867,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2194:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655870,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2216:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655872,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2243:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655874,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at arm (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2269:5)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2288:16)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655876,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at arm (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2269:5)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2296:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655878,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:428:14)\n' +
+    '    at arm (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2282:19)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2296:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655878,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:428:14)\n' +
+    '    at arm (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2286:96)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2296:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655879,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2312:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655881,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2331:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655882,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2333:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655883,
+  message: 'future',
+  stack: 'Error: future\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2349:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655884,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2366:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655885,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2366:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak1',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655886,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2404:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak1',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655886,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2404:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655887,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2416:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655890,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2455:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak1',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655890,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2455:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655891,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2472:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655893,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2501:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655894,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2505:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655894,
+  message: 'shape',
+  stack: 'Error: shape\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2529:20)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak1',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655896,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2562:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655896,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2567:19)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655897,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2567:19)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655897,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2567:19)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655898,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2582:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655898,
+  message: 'save index',
+  stack: 'Error: save index\n' +
+    '    at writeSave (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2589:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655899,
+  message: 'save index',
+  stack: 'Error: save index\n' +
+    '    at writeSave (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2597:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655899,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2608:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655902,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2630:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655902,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2630:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655902,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2638:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655903,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2638:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655904,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2651:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655905,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2695:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655906,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2704:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655906,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2713:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655907,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2717:16)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655908,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2727:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655910,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2739:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655911,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2752:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655912,
+  message: 'save index',
+  stack: 'Error: save index\n' +
+    '    at writeSave (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2756:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655914,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:2795:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655926,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:3316:18)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655927,
+  message: 'save quota',
+  stack: 'Error: save quota\n' +
+    '    at writeSave (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:428:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:3320:17)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'writeSave',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655928,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/logic.test.ts:3331:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+✔ spawn is open and the well blocks (2.831123ms)
+✔ A moves left and D moves right (4.427864ms)
+✔ watering then dawn advances a crop; a dry bed wilts (2.3771ms)
+✔ floor shaves, notes weigh nothing, pack stays 28, coins stack (1.486464ms)
+✔ fine can costs 48 and will not buy twice (0.379311ms)
+✔ Q eats food on the hotbar and refuses a note (0.44924ms)
+✔ watering keeps the painted bed, and night at the shed sleeps (0.773851ms)
+✔ the house stores open at night and do not skip to dawn (0.43068ms)
+✔ save checksum round trip, and a bad primary falls back without deleting the backup (12.484628ms)
+✔ a swing out of reach stops at the contact marker and does not water (0.683841ms)
+✔ a tool swing faces the work and plays every frame of the strip (0.300912ms)
+✔ rain waters the beds and the grove (9.750553ms)
+✔ he feeds himself when hungry and you are not steering (0.82864ms)
+✔ farm trips stay on the rock (1.300573ms)
+✔ he waters a dry bed on his own, and stops when autonomy is off (5.332114ms)
+✔ clothes and tools can be equipped from the pack (0.569928ms)
+✔ he strolls the yard on his own (11.475975ms)
+✔ he fishes on his own once the beds are tended (2.943262ms)
+✔ animal wander is the same for the same seed (23.043921ms)
+✔ starting pack ids resolve, and the watcher names a dry bed (1.103597ms)
+✔ the farm pond is not walkable, and a rod catches a fish from the bank (8.62046ms)
+✔ he trains a spell on his own when magic is the lesson (2.536013ms)
+✔ a dirty farmer leaves the pond and walks toward Svarga (7.994462ms)
+✔ he crosses the fence gate without getting stuck (1.859316ms)
+✔ mana refills like stamina when he is still (0.375517ms)
+✔ the grim reaper does not walk the courtyard (6.593382ms)
+✔ a new homestead archives the main save and leaves the backups (0.889895ms)
+✔ a newer main save is kept, and nothing else is written (5.797187ms)
+✔ a trial migration adds a field, keeps old values, and writes pre-migrate once (1.175136ms)
+✔ autonomy is an intent applied on the next step (2.322445ms)
+✔ autonomy sleep asks the game to save and keeps the day-14 summary (0.450991ms)
+✔ a failed write is reported and does not remove the previous main (1.736425ms)
+✔ new game clears a save lock only when the main key is not a newer save (5.643336ms)
+✔ a bad main is not copied into the backups (1.087287ms)
+✔ the title probe reads a day and writes nothing (0.564419ms)
+✔ T1 every bad copy shows a recovery notice and keeps each source (1.048338ms)
+✔ T2 identical backups are both recorded and share one copy (0.501946ms)
+✔ T3 each good save recopies bak2 from the previous bak1 (1.340835ms)
+✔ T4 enter does not leave the yard (0.080599ms)
+✔ a deleted or superseded save does not come back on load (2.899265ms)
+✔ T5 a title wait does not restore deleted quarantine keys (0.75533ms)
+✔ T6 a load keeps a valid stable hand and fills stablePlace (2.439801ms)
+✔ T7 continue keeps the day and drops the message (0.720019ms)
+✔ T8 save version and key stay put (0.623503ms)
+✔ U1 strain never drops health below 10 and faints on that step (11.672779ms)
+✔ U2 stamina 0 cancels the action and does not drop the pack (0.295153ms)
+✔ U3 a faint at 0.30 wakes at 0.55 in the same place (0.148828ms)
+✔ U4 faint drift is a quarter of the tend rates over 240s (0.104828ms)
+✔ U5 a faint after 18:00 rolls the day and is not a sleep (0.131487ms)
+✔ U6 a ring bite stays at 20 and does not faint (0.644707ms)
+✔ U7 the same faint resolves the same way at 60fps and 20fps (7.099043ms)
+✔ U8 a mid-faint save resumes to the same wake time (2.051813ms)
+✔ U9 an old downed save stands up and names the backpack (0.908006ms)
+✔ U10 wake grace holds health at 25 and halves stamina regen (218.631984ms)
+✔ U11 exhaustion is 0.7 speed for 30s and drops nothing (11.663126ms)
+✔ U12 a faint rollover wilts an unwatered bed (0.283607ms)
+✔ U13 a day-14 faint does not open the summary; the next sleep does (0.201932ms)
+✔ U14 a faint at 0.95 wakes at 06:48 plus the leftover (0.150692ms)
+✔ U15 a faint does not write pāpa (0.098708ms)
+✔ U16 wake grace round trips, and a save without it loads false (1.356251ms)
+✔ load keeps a message that is still in the envelope (0.939686ms)
+✔ a faint save requests a save and does not keep the overlay (0.806715ms)
+✔ a new game starts healthy and a saved health of 25 loads unchanged (1.719147ms)
+✔ the health meter is green at 60, amber from 30, and red below (1.02373ms)
+✔ health cause prefers a faint, then a bite, then the higher need (0.747134ms)
+✔ a thirsty druid drinks at the well and leaves a realm that has none (3.000544ms)
+✔ a faint note maps to one overlay line, and hunger with thirst uses thirst (0.132486ms)
+✔ a thirst faint names thirst on the overlay and not the weak line (0.145749ms)
+✔ a hunger faint names hunger, and both needs name thirst (0.1808ms)
+✔ a harm faint names wounds, the overlay source is one line, and the save drops the note (3.241818ms)
+✔ T1 a click resolves to an object, a gate, a tile, or unreachable (2.366569ms)
+✔ T2 open ground routes, a walled cell steps to a free tile, and a sealed cell is no path (1.0818ms)
+✔ T2b click failure ids keep their lines, and gateClosed is only reserved (0.943126ms)
+✔ T3 a far click walks and acts once, and a second click replaces the first (6.38496ms)
+✔ T4 drinkAt is shared, and a click drinks once inside reach (2.113664ms)
+✔ T4b each well branch matches its inspect label (0.994449ms)
+✔ a far yard click arrives, a solid says no path, and a gate click crosses (6.088527ms)
+✔ a click pauses autonomy, a key cancels it, and the save keeps the old route (1.966952ms)
+✔ T5 a click adds no save keys (1.040272ms)
+✔ T6 the map row emits mapview and does not write the realm (0.84431ms)
+✔ a wing change the click did not make drops the walk (0.91244ms)
+✔ a step walk in Svarga and the grove uses that land's feet (0.931475ms)
+✔ T1 gate stand, Svarga (0.900195ms)
+✔ T2 gate stand, Naraka (1.623325ms)
+✔ T3 a gate with no in-zone open cell is no path, and a non-gate keeps 3 cells (0.389611ms)
+✔ T4 one path per gate click (0.3649ms)
+✔ T5 a click walk regens at the walking rate (1.466645ms)
+✔ recover 1 corrupt main lists backups and one key loads backup 1 (2.10161ms)
+✔ recover 2 picking backup 2 uses the same load as the auto pick (2.022113ms)
+✔ recover 3 the first save keeps the old bak2 and the quarantined main (2.640968ms)
+✔ recover 4 a full pre-rotate leaves bak2 and still tries main (4.955845ms)
+✔ recover 5 an open panel locks saves and does not enter play (1.627495ms)
+✔ recover 6 a reload during the panel repeats the list and writes nothing (2.015585ms)
+✔ recover 7 a future main stays locked and offers no panel (1.085316ms)
+✔ recover 8 a damaged backup is kept, skipped, and not selectable (2.025282ms)
+✔ recover 9 a missing main with a valid backup opens the panel on that backup (0.526497ms)
+✔ recover 10 a missing main with nothing valid stays a new game (0.412492ms)
+✔ recover 11 only the landmark is selectable (0.890757ms)
+✔ recover 12 a valid main skips the panel and still rotates (1.900715ms)
+✔ recover 13 damaged backups stay quarantined when the landmark is chosen (1.342913ms)
+✔ recover 14 new-game writers stay locked while the panel is open (1.440959ms)
+✔ recover 15 a failed quarantine is not overwritten on the next save (1.845988ms)
+✔ recover 16 a version below 1 is a shape error and does not migrate (0.996843ms)
+✔ recover 17 three saves after a failed copy add at most one key (2.018053ms)
+✔ recover 18 an unreadable index does not retry or show storeFull (1.800252ms)
+✔ recover 19 matching quarantine bytes count as kept (1.825259ms)
+✔ recover 20 a damaged copy after the pick is kept (3.734984ms)
+✔ recover 21a a full store does not claim a copy was kept (2.79723ms)
+✔ recover 21b a copy key counts as kept when the index cannot be written (1.837356ms)
+✔ recover 21c a healthy pick still says a copy was kept (1.258532ms)
+✔ recover 21d an unreadable index does not claim the copy was confirmed (1.822432ms)
+✔ recover 22a a missing main does not claim a copy was kept (0.679432ms)
+✔ recover 22b a missing main with only the landmark names that landmark (0.574541ms)
+✔ recover 22c a valid main with a corrupt backup keeps today's notice (1.000392ms)
+✔ T6 a well click in reach is one drink plus standing regen (0.328015ms)
+✔ T1 desktop prompt clamps to two lines (0.398887ms)
+✔ T2 notice prompts are unclamped on desktop and touch (0.260113ms)
+✔ T3 every prompt div has a title (0.683109ms)
+✔ T4 notice kind maps to the prompt class (0.175247ms)
+✔ T5 saveFail is still set after the loader timer (0.604936ms)
+✔ T6 saveFail clears on the next successful save (0.178201ms)
+✔ T7 a loader notice clears at 6s and on click (0.502317ms)
+✔ T8 a save failure is not in the clean copy (0.624393ms)
+✔ T9 the home cue waits while a save is failing (0.310864ms)
+✔ T10 message text does not count as a save failure (0.133067ms)
+✔ T11 a click clears a loader notice and not a save failure (0.623085ms)
+✔ T12 a new game clears only a real save (0.682357ms)
+✔ T13 a snag still suppresses the home cue (0.227709ms)
+✔ T14 kind routing for practice and skill gain (1.702795ms)
+✔ T14c discarded eat records nothing (1.138228ms)
+✔ T14b HUD rewrite keeps the record (1.130541ms)
+✔ T15 no text routing (0.131016ms)
+✔ T16 a system notice is not saved (0.693945ms)
+✔ T17 the quota toast matches the live line (4.559237ms)
+✔ T18 the quota line is never clamped (0.683869ms)
+✔ T19 saveFailStep keeps the live rules (0.236695ms)
+✔ T20 one writer and a read-only probe (1.892425ms)
+✔ T21 the sticky line survives the toast (0.813874ms)
+✔ T7 prompt text is 16px and the touch prompt is 14px (0.185032ms)
+✔ a completed fill at the well writes its message (0.670191ms)
+✔ F-1 a timed action and a queued use finishing in one frame save once and keep the oldest backup (1.480952ms)
+✔ F-1 a single timed action still saves exactly once, and an idle frame does not save (0.776889ms)
+✔ F-1 a gamepad goat release on the frame an action finishes gives one save and keeps the oldest backup (1.611231ms)
+✔ F-1 a gamepad goat release on an idle frame saves once through the frame consumer (0.445777ms)
+✔ a finished harvest asks for a save and survives a reload (1.713037ms)
+▶ ContentRegistry
+  ✔ accepts a valid crop (1.715993ms)
+  ✔ rejects bad id (0.324911ms)
+  ✔ quarantines broken JSON (0.369163ms)
+  ✔ rejects wrong apiVersion (0.30444ms)
+  ✔ exposes stable version (1.227089ms)
+✔ ContentRegistry (5.491871ms)
+[XDruid defect] {
+  t: 1797855655449,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/save.migration.test.ts:91:13)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+✔ historical v1 baseline (pre-memory) loads losslessly through the live loader and gains defaults (6.624562ms)
+✔ ensureCreatureMemory is additive and idempotent (0.298573ms)
+✔ current save round-trips through encode/decode and keeps creature memory (1.593377ms)
+✔ backup rotation is restorable and checksummed (live: player picks, bad main kept aside) (6.853449ms)
+[XDruid defect] {
+  t: 1797855655503,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/save.test.ts:62:13)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655507,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/save.test.ts:83:13)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655508,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/save.test.ts:83:13)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak1',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655508,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/save.test.ts:83:13)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855655512,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/save.test.ts:100:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+✔ a clean load says so (9.253111ms)
+✔ a bad main save falls back to a backup and tells the player (4.599985ms)
+✔ when main and both backups are bad, every one is kept and the player is told (4.415131ms)
+✔ a later bad load does not overwrite evidence quarantined earlier (3.450591ms)
+✔ no save at all is a fresh start, not an error (0.185529ms)
+✔ a bad copy at load is logged once with its key, a clean round trip logs nothing (3.358597ms)
+[XDruid defect] {
+  t: 1797855655467,
+  message: 'forwarded',
+  stack: 'Error: forwarded\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/telemetry.test.ts:40:12)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.start (node:internal/test_runner/test:1262:17)\n' +
+    '    at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)',
+  stateSnapshot: undefined,
+  context: 'telemetry-unit',
+  path: undefined
+}
+✔ opted-in player: zero network calls from timer flush, 40+ buffer flush, session end and the errorLog forward (2.961541ms)
+✔ opt-in state and local events persist as before (0.383883ms)
+✔ the notice is plain, the /telemetry page and the title page use it, and 'No personal data' is gone (2.652489ms)
+✔ a drag snaps to the 8px grid (0.722679ms)
+✔ an order names the square and the note (0.447297ms)
+▶ callTool failure memo
+  ✔ replays an identical failure within the memo window without refetching (4.120997ms)
+  ✔ keys by token identity so a reminted token shares the memo entry (1.261904ms)
+  ✔ sweeps expired entries on write so unique keys do not accumulate (2.484364ms)
+  ✔ never memoizes login-required 401s (1.26738ms)
+✔ callTool failure memo (10.340804ms)
+▶ callTool in the workspace preview vs deployed
+  ✔ returns pending (no loginRequired) when the preview has no token yet (1.331295ms)
+  ✔ returns a plain error (no sign-in CTA) when a deployed app has no token (0.611928ms)
+  ✔ treats a gate 401 in the preview as pending and parks the rejected token (1.338506ms)
+  ✔ keeps loginRequired for a gate 401 on a deployed app (0.749552ms)
+✔ callTool in the workspace preview vs deployed (4.430329ms)
+▶ callTool
+  ✔ resolves ok:false for non-serializable args instead of rejecting (0.455498ms)
+✔ callTool (0.572352ms)
+▶ isLoginRequired
+  ✔ is true only for login-required failures (0.169094ms)
+✔ isLoginRequired (0.237187ms)
+▶ redirectToLoginIfRequired
+  ✔ no-ops when login is not required (0.363953ms)
+  ✔ navigates to the server-built loginUrl in the browser (0.135198ms)
+  ✔ opens a new tab instead of navigating when framed (0.105463ms)
+  ✔ falls back to navigation when framed and the popup is blocked (0.085272ms)
+  ✔ returns false when the result has no loginUrl (0.250694ms)
+  ✔ returns false on the server (no window) (0.084156ms)
+✔ redirectToLoginIfRequired (1.229009ms)
+▶ GoogleCalendarTools
+  ✔ does not expose a list_events name (0.068635ms)
+✔ GoogleCalendarTools (0.127732ms)
+▶ classifyCallToolError
+  ✔ returns null for successful results (0.147028ms)
+  ✔ classifies a pending preview token as pending before any other kind (0.090741ms)
+  ✔ classifies a deployed missing token as error, not a login CTA (0.084115ms)
+  ✔ classifies gate loginRequired without a missing-token message as login (0.05472ms)
+  ✔ classifies not_connected and failed_precondition (0.28124ms)
+  ✔ classifies scope_denied without claiming a missing grant (0.182735ms)
+  ✔ classifies access_denied (0.49714ms)
+  ✔ falls back to a generic error with the raw message (0.124405ms)
+✔ classifyCallToolError (1.697837ms)
+▶ readinessProbeDelayMs
+  ✔ backs off through the schedule and then holds the last delay (1.10188ms)
+  ✔ clamps a negative attempt to the first delay (0.142022ms)
+✔ readinessProbeDelayMs (2.220472ms)
+▶ readinessProbeExhausted
+  ✔ gives up only once the total wait budget has elapsed (0.135438ms)
+✔ readinessProbeExhausted (0.262086ms)
+▶ verifyGateIdentityToken
+  ✔ returns the identity for a valid token (12.815263ms)
+  ✔ omits optional claims as nulls (2.661194ms)
+  ✔ rejects a wrong audience (5.618664ms)
+  ✔ rejects a wrong issuer (4.965958ms)
+  ✔ rejects an expired token (4.885097ms)
+  ✔ rejects a token without exp (1.774171ms)
+  ✔ rejects a token signed by a different key with the same kid (1.378654ms)
+  ✔ refetches the JWKS when the kid rotates (2.643132ms)
+✔ verifyGateIdentityToken (38.776733ms)
+▶ gateIdentityFromHeaders
+  ✔ verifies the header token end to end and fails closed without it (24.257316ms)
+  ✔ activates on a deployed-shaped request without GROK_GATE_ORIGIN (1.695373ms)
+  ✔ verifies a preview-audience token with no gate env vars via the loopback default (3.360518ms)
+  ✔ rejects a wrong-issuer token in the loopback default mode (1.44042ms)
+  ✔ verifies a preview-audience token when only GROK_GATE_ORIGIN is set (2.624934ms)
+  ✔ rejects a preview-audience token when GROK_PROJECT_ID is set (1.151994ms)
+  ✔ rejects an app-audience token in preview mode (1.247224ms)
+✔ gateIdentityFromHeaders (36.684115ms)
+▶ gateIdentityEnabled
+  ✔ is enabled by default with no gate env vars (0.121976ms)
+  ✔ is disabled when VITE_AUTH_ENABLED is false (0.063392ms)
+✔ gateIdentityEnabled (0.270056ms)
+▶ gateTokenAudience
+  ✔ pins app:<id> when GROK_PROJECT_ID is set, even alongside GROK_GATE_ORIGIN (0.080052ms)
+  ✔ pins preview when GROK_PROJECT_ID is unset (0.043945ms)
+✔ gateTokenAudience (0.191839ms)
+▶ gateIdentityUserInfo
+  ✔ falls back to a synthetic email and name for sub-only claims (0.117769ms)
+  ✔ keeps real claims, lowercasing the email and marking it verified (0.05993ms)
+✔ gateIdentityUserInfo (0.240393ms)
+▶ sessionBoundToGateIdentity
+  ✔ keeps the session when it is bound to the same gate sub (0.106289ms)
+  ✔ rotates when the session belongs to a different gate sub (0.037287ms)
+  ✔ rotates when the session user has no gate-bound account (0.034168ms)
+✔ sessionBoundToGateIdentity (0.250649ms)
+▶ resolveSignInGateState
+  ✔ is pending while the session check is in flight, user or not (0.593238ms)
+  ✔ is signed_in once a user is present (0.121276ms)
+  ✔ is signed_out only after the check resolved with no user (0.09613ms)
+✔ resolveSignInGateState (1.827962ms)
+✔ no DSN means Sentry stays off (0.750777ms)
+✔ a malformed DSN is ignored instead of crashing the SDK (0.188588ms)
+✔ a valid DSN turns it on with no personal data and no tracing (0.24951ms)
+✔ environment and release can be set explicitly (0.150569ms)
+ℹ tests 260
+ℹ suites 17
+ℹ pass 260
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3989.602786 exit 0, 195 pass / 0 fail and 260 pass / 0 fail; read-only ✔ each tier boundary hour maps back from its time exactly or within float noise (0.769982ms)
+✔ clock label reads the boundary minute, never one minute early (0.203945ms)
+✔ night flag flips at 8 PM and not before (0.21124ms)
+✔ the 0.999 time cap reads 9:59 PM, inside the night tier (0.136197ms)
+✔ clock state round-trips at morning (time 0.08) (4.945433ms)
+✔ clock state round-trips at noon (time 0.375) (1.109258ms)
+✔ clock state round-trips at dusk (time 0.6875) (0.907063ms)
+✔ clock state round-trips at night onset (time 0.875) (0.899997ms)
+✔ clock state round-trips at cap (time 0.999) (1.145159ms)
+✔ clock state round-trips after a stepped day rollover (589.468116ms)
+✔ one in-game day is DAY_LEN real seconds from 6 AM to 10 PM (0.797811ms)
+✔ night begins exactly at 8 PM (time 0.875) (0.177412ms)
+✔ clock label reads morning, noon and the cap (0.118986ms)
+✔ a new game starts on day 1 at 7:16 AM with the clock at zero (0.823457ms)
+✔ step advances time by dt / DAY_LEN and the real clock by dt (9.607813ms)
+✔ step clamps dt to 0.05 so a long frame cannot skip a tier (3.467741ms)
+[XDruid defect] {
+  t: 1797855659164,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/save.migration.test.ts:91:13)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+✔ historical v1 baseline (pre-memory) loads losslessly through the live loader and gains defaults (13.712479ms)
+✔ ensureCreatureMemory is additive and idempotent (0.316487ms)
+✔ current save round-trips through encode/decode and keeps creature memory (2.813785ms)
+✔ backup rotation is restorable and checksummed (live: player picks, bad main kept aside) (5.788572ms)
+[XDruid defect] {
+  t: 1797855659170,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/save.test.ts:62:13)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855659174,
+  message: 'unreadable',
+  stack: 'Error: unreadable\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/save.test.ts:83:13)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855659174,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/save.test.ts:83:13)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak1',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855659175,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/save.test.ts:83:13)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2.bak2',
+  path: undefined
+}
+[XDruid defect] {
+  t: 1797855659179,
+  message: 'checksum',
+  stack: 'Error: checksum\n' +
+    '    at readSaveFrom (file:///workspace/scratch/clock-tier-simulator/src/game/save.ts:750:14)\n' +
+    '    at TestContext.<anonymous> (file:///workspace/scratch/clock-tier-simulator/src/game/save.test.ts:100:3)\n' +
+    '    at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '    at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n' +
+    '    at Test.postRun (node:internal/test_runner/test:1542:19)\n' +
+    '    at Test.run (node:internal/test_runner/test:1467:12)\n' +
+    '    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)',
+  stateSnapshot: undefined,
+  context: 'readSave:assay-homestead-v2',
+  path: undefined
+}
+✔ a clean load says so (7.27572ms)
+✔ a bad main save falls back to a backup and tells the player (4.138678ms)
+✔ when main and both backups are bad, every one is kept and the player is told (4.424248ms)
+✔ a later bad load does not overwrite evidence quarantined earlier (3.059658ms)
+✔ no save at all is a fresh start, not an error (0.191048ms)
+✔ a bad copy at load is logged once with its key, a clean round trip logs nothing (3.200806ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 810.576804 exit 0, 26 pass / 0 fail (clock state round-trips through the save format); src/routes/changelog.tsx(134,10): error TS1003: Identifier expected.
+src/routes/changelog.tsx(134,235): error TS1382: Unexpected token. Did you mean `{'>'}` or `&gt;`? exit 2, 2 errors, both src/routes/changelog.tsx:134 (TS1003, TS1382; DEF-CTS-MAIN-TSC-001, unchanged on main aac6672), none in src/game.
+- Status: Implemented - unverified   Evidence: daily-pass exit 0 "clean" (day md5 f7cd8877, multiday md5 49e92d63, rooster-crows md5 283121e2, birdsong-tiers md5 9e9ac1c0, live "match"); guard checks exit 3 x2; seed-sweep exit 0 md5 4cb15680 x4; npm test exit 0 (195 + 260 pass, 0 fail); clock/save tests 26/26   Next increment: verifier review of CLOCK-BIRDSONG-PASS-001, CLOCK-BIRDSONG-TIERS-001, and CLOCK-ROOSTER-OVER3-001; add headless clock-tier probe for another clock-driven subsystem (e.g., skyWash / toll-bell or night-bed / survival-drain clock tiers); audio owner ruling on DEF-CTS-ROOSTER-OVER3-001; rulings still needed on DEF-CTS-NIGHTBED-DRIFT-001 and DEF-CTS-DAYSECONDS-DOC-001; changelog owner on DEF-CTS-MAIN-TSC-001
+- Drift vs previous day: none (day, multiday, rooster-crows, and birdsong-tiers byte-identical vs 20261220, live bundles unchanged, live clock constants match source).
+- Verifier: Needs & Autonomy Tuner, pending
+- Verified (for the partner you verify): none
+- Autonomy: ran without stopping
+- Blockers and escalations: none blocking in this lane. Main type-check break still open (outside lane, not changed).

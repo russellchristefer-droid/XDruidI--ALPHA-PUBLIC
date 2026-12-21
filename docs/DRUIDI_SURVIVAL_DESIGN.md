@@ -54,3 +54,23 @@ Sim (seed 7151, dt 0.05, sim/clock-tier-sim.ts): every tier value triggered; 8:0
 - 2026-12-19 07:26 ET CLOCK-ROOSTER-OVER3-001 (clock-tier-simulator run 15, Implemented - unverified): new read-only sim/rooster-over3.ts runs unmodified createGame() + step() + takeCrows() for 14400 real s (19 game days, dt 0.05) across seeds 7151, 1, 42, 99991. Proves empirically that a single 6-9 AM morning exceeds the documented 3 crows (roostersound.ts:22) when a mid-morning storm ends early enough: on day 12 (storm 7:46-8:05 AM resets left=3 at roostersound.ts:31-33), seed 1 queues 4 crows (6:50, 7:38, 8:08, 8:49 AM; md5 27a73703) and seed 42 queues 4 crows (6:50, 7:26, 8:08, 8:55 AM; md5 93883bd2); seeds 7151 and 99991 max at 3 crows. Filed DEF-CTS-ROOSTER-OVER3-001; no tuning changed. Standing `bash sim/daily-pass.sh 20261219 20261218 /tmp/cts-full-routes-BuT8CCZ0.js` exit 0 "clean" on main 171b8a1 (day md5 f7cd8877, multiday md5 49e92d63, rooster-crows md5 283121e2, all no drift vs 20261218; live routes-BuT8CCZ0.js clock constants match source). `bash sim/seed-sweep.sh 20261219` exit 0 "seed-independent" (md5 4cb15680 x4). Clock/save tests 26/26 pass; npm test exit 0 (195 + 260 pass, 0 fail). Verifier: Needs & Autonomy Tuner, pending.
 
 - 2026-12-20 07:19 ET CLOCK-BIRDSONG-TIERS-001 (clock-tier-simulator run 16, Implemented - unverified): new read-only sim/birdsong-tiers.ts runs unmodified createGame() + step() + takeSongs() (birdsong.ts:165, logic.ts:2405) for 960 s (1 day, seed 7151) and 2880 s (3 days, dt 0.05) across seeds 7151, 1, 42, 99991. All 4 non-storm clock tiers trigger (missingTiers=none), storm silence holds (stormSongs=0 over 344.5 real s), and night dove-only gating holds (nightNonDoveSongs=0 over 10.4 real s; 1 night takeoff alarm from threatened dove). Across all 4 seeds, counts are 100% seed-independent (dawn 859 songs / 221 full / 1 heal, day 2849 / 742 / 5 heal, dusk 908 / 232 / 3 heal, night 7 / 1 / 0 heal, storm 0; birdsong uses b.seed LCG at birdsong.ts:289 and unitRand, not Math.random). Standing `bash sim/daily-pass.sh 20261220 20261219 /tmp/cts-routes-20261220.js` exit 0 "clean" on main aac6672 (day md5 f7cd8877, multiday md5 49e92d63, rooster-crows md5 283121e2, all no drift vs 20261219; live routes-BuT8CCZ0.js clock constants match source). `bash sim/seed-sweep.sh 20261220` exit 0 "seed-independent" (md5 4cb15680 x4). Clock/save tests 26/26 pass; npm test exit 0 (195 + 260 pass, 0 fail). No tuning changed. Verifier: Needs & Autonomy Tuner, pending.
+
+- 2026-12-21 07:20 ET CLOCK-BIRDSONG-PASS-001 (clock-tier-simulator run 17, Implemented - unverified): folded sim/birdsong-tiers.ts (seed 7151, 2880 s, dt 0.05) into sim/daily-pass.sh with the same missing-baseline exit-3 guard as day, multiday, and rooster-crows (accepting run-16's birdsong-tiers-20261220-seed7151.txt fallback for 20261220 and emitting birdsong-tiers-YYYYMMDD.txt going forward).  exit 0; missing-baseline guard checks exit 3 for 19990101 (day missing) and 20261219 (birdsong-tiers missing); day: no drift vs 20261220
+f7cd8877fafd8227220ce223c2766114  sim/out/day-20261221.txt
+multiday: no drift vs 20261220
+49e92d63d8da60d6a4f52a4d332845a0  sim/out/multiday-20261221.txt
+rooster-crows: no drift vs 20261220
+283121e2eb22e3d4c863623eb8262945  sim/out/rooster-crows-20261221.txt
+birdsong-tiers: no drift vs 20261220
+9e9ac1c08a9a197dfb020a3ee9faf39b  sim/out/birdsong-tiers-20261221.txt
+time advance cap + DAY_LEN 960 (logic.ts:2396): 1
+hourOf 6+time*16 (content.ts:2509): 4
+isNight hour>=20 (content.ts:2513): 7
+clockLabel 6*60+time*16*60 (content.ts:2517): 2
+foreign day length 1440 near time advance: 0
+result: match
+daily-pass result: clean exit 0 "clean" on main aac6672 (day md5 f7cd8877, multiday md5 49e92d63, rooster-crows md5 283121e2, birdsong-tiers md5 9e9ac1c0, all no drift vs 20261220; live routes-BuT8CCZ0.js clock constants match source). seed 7151: 15 clock-tier transitions, md5 4cb15680
+seed 1: 15 clock-tier transitions, md5 4cb15680
+seed 42: 15 clock-tier transitions, md5 4cb15680
+seed 99991: 15 clock-tier transitions, md5 4cb15680
+seed-sweep result: seed-independent exit 0 "seed-independent" (15 clock-tier transitions per seed, md5 4cb15680 across seeds 7151, 1, 42, 99991). Clock/save tests 26/26 pass; npm test exit 0 (195 + 260 pass, 0 fail). No tuning changed. Verifier: Needs & Autonomy Tuner, pending.
