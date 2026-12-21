@@ -521,3 +521,34 @@ First-run record: file created 2026-12-05 by audio-lead (COS-2 daily routine, fi
 - Verified (for the partner you verify): none assigned
 - Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
 - Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
+
+- Guards on bot/audio-lead/daily at 1c5f8994 (Amendment 3/3a): (1) merge-base --is-ancestor 83ce135 exit 128 (object absent) PASS; (2) rev-list --objects grep 2bd98464 count 0 PASS; (3) LIVE_RECON_NITRO_TOKEN in tree 0 PASS (not opened); (4) secret-pattern scan of diff dd3392d..HEAD: 1 hit, the token-doc name inside run 15's own guard-line text, no token or key, PASS on review; (5) non-force push to bot/audio-lead/daily only; (6) png/gif/aseprite/zip added vs origin/main 0 PASS.
+- Pushed: 1c5f899437b75e112bebec79fc08f627cea81ba5 bot/audio-lead/daily 08:22 ET by box clock (fast-forward dd3392d..1c5f899, non-force; ls-remote confirms tip). Includes merge 306ab0f, slice commit f689a7a, and the record commit. Not a deploy; no PR opened. This guards/push line is appended after the pushed record copy, so the pushed copy lacks it.
+
+## audio-lead daily 2026-12-21 08:23 ET, run 17
+- Window: slot 07:55, record due by 08:54
+- Inputs read: contract cos/doc-copy-fixes-20261203:docs/DRUIDI_BOT_CONTRACT.md 157 lines sha256 5c691424… (via /workspace/druidi-repo); working-tree docs/DRUIDI_BOT_CONTRACT.md 220 lines sha256 e4075049… (owner directives 2026-12-04 4:10/4:15 PM and Amendment 3/3a re-read); origin/main aac66726d7bb24dcd65cfa993e163426bd26bb2e; origin/bot/audio-lead/daily 1c5f899437b75e112bebec79fc08f627cea81ba5; live https://Xdruidi.grok.me bundle index-BbO0e1p3.js sha256 b9528d6e…
+- Slice: AUDIO-BIRDSONG-002 (birdsong.ts dawn/dusk/night cadence and blackbird heal cooldown/gate tests, test only)
+- Pillar: survival / readability (time-of-day world life cadence and blackbird heal cue/cooldown, mute-safe)
+- Work done: in progress
+- Tests: pending
+- Status: In progress   Evidence: record appended before slice work
+- Next increment: final record for run 17 follows
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping
+- Blockers and escalations: none new
+
+## audio-lead daily 2026-12-21 08:25 ET, run 17
+- Window: slot 07:55, record due by 08:54
+- Inputs read: contract cos/doc-copy-fixes-20261203:docs/DRUIDI_BOT_CONTRACT.md 157 lines sha256 5c691424bc5e214a830b82f3056742f4b839335847996c3bddbc0d7b72cb3317 (via /workspace/druidi-repo); working-tree docs/DRUIDI_BOT_CONTRACT.md 220 lines sha256 e4075049ea22e3e1468512d39de99e525c158bee38431eb720b8d2d1cf713dde (owner directives 2026-12-04 4:10/4:15 PM and Amendment 3/3a re-read); docs/DRUIDI_AUDIO_MANIFEST.md 148 lines sha256 312c4885… (before this append); docs/DRUIDI_RISK_REGISTER.md 241 lines sha256 c15da05b… (read, not changed); docs/briefs/PLAN_V2_FULLTEXT.txt 151 lines sha256 0f36382d…; docs/daily/audio-lead_DAILY.md 526 lines sha256 688ceaa8… (before run 17 appends); repo origin/main aac66726d7bb24dcd65cfa993e163426bd26bb2e (unchanged since run 16), origin/bot/audio-lead/daily 1c5f899437b75e112bebec79fc08f627cea81ba5 before this run; live https://Xdruidi.grok.me HTTP 200 bundle index-BbO0e1p3.js sha256 b9528d6eae3e7409e4b261a1e9ac421a7bb02491d3b9c774ed9f164ae3df1c18 (unchanged since run 7).
+- Slice: AUDIO-BIRDSONG-002 (birdsong.ts dawn/dusk/night cadence, per-species wait ranges, and blackbird heal cooldown/gate tests, test only)
+- Pillar: survival / readability (time-of-day world life cadence and blackbird heal cue/cooldown, visual-twin glow, mute-safe)
+- Work done: Reconciled manifest fresh on origin/main aac66726: 103 audio files under public/game/audio/ (0 elsewhere), 103 of 103 unknown-source, licence UNKNOWN per file (RISK-AUD-LIC-REPO-001 open); 1 mods/sounds/*.json (mods/sounds/mantra_chant.json, owner hold GAP-AUDIO-CHANT-01, not wired). In private clone /workspace/scratch/audio-lead/repo on branch bot/audio-lead/daily (origin/main aac66726 already merged), added src/game/birdsong-cadence.test.ts (6 tests covering dawn 0.62x / dusk 0.8x / midday 1.0x cadence multipliers, per-species base inter-song waits robin/thrush 7 s / blackbird 8 s / wren 9 s / dove 11 s, night boundary at hour 20 / time 0.875 silencing non-dove takeoff/land/stand while dove still cues, blackbird heal tone clock >= 12 and distance < 92 px gates, hurt threshold health < 97 or mana < 90 with 3.2 s resolve delay and birdGlow start, and 58 s blackbird heal cooldown), wired it into package.json test script, and committed 64add9a391178ddbc1ed4af55e950e52f58f78d7. No audio file added, downloaded, generated, or wired; no playback change.
+- Tests: node --experimental-strip-types --test src/game/birdsong-cadence.test.ts exit 0: tests 6 pass 6 fail 0. npm test exit 0: tests 195 pass 195 fail 0; tests 309 pass 309 fail 0 (run 16: 303). npx tsc --noEmit exit 2: 2 errors, both src/routes/changelog.tsx(134) TS1003/TS1382 (RISK-AMG-MAIN-TSC-001, another lane), not re-logged; 0 errors in the new test.
+- Status: Implemented - unverified   Evidence: commit 64add9a; npm test exit 0, 309/309 pass
+- Next increment: AUDIO-NIGHT-001 stays Proposed (gameplay-programmer ruling on rooster cluck resting from 20:00). AUDIO-MUTE-007 review and AUDIO-LIVE-003 browser mute-persistence check stay Proposed. Candidate test-only slice: audio.ts bus/volume/mute persistence and concurrency/clamping tests. Unshipped until the live bundle changes.
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
+- Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
