@@ -74,3 +74,9 @@ seed 1: 15 clock-tier transitions, md5 4cb15680
 seed 42: 15 clock-tier transitions, md5 4cb15680
 seed 99991: 15 clock-tier transitions, md5 4cb15680
 seed-sweep result: seed-independent exit 0 "seed-independent" (15 clock-tier transitions per seed, md5 4cb15680 across seeds 7151, 1, 42, 99991). Clock/save tests 26/26 pass; npm test exit 0 (195 + 260 pass, 0 fail). No tuning changed. Verifier: Needs & Autonomy Tuner, pending.
+
+### 2026-12-22 07:27 ET (run 18, main 08c0253, slice CLOCK-NIGHTBED-TIERS-001)
+- `bash sim/daily-pass.sh 20261222 20261221 sim/live/routes-BuT8CCZ0.js`: exit 0 "clean" (day md5 `f7cd8877`, multiday md5 `49e92d63`, rooster-crows md5 `283121e2`, birdsong-tiers md5 `9e9ac1c0`, all no drift vs 20261221; live `routes-BuT8CCZ0.js` clock constants match source).
+- `bash sim/seed-sweep.sh 20261222`: exit 0 "seed-independent" (15 clock-tier transitions per seed, md5 `4cb15680` across seeds 7151, 1, 42, 99991).
+- `node --experimental-strip-types sim/night-bed-tiers.ts 7151 2880 0.05 > sim/out/night-bed-tiers-20261222.txt`: exit 0, md5 `159c9ca7f749a3def256c2fba35c5425` (nightOnsets=3, sleepRolls=3, maxTravelSec=5.45, timeCapHits=0, nonNightRolls=0, badWakeTimes=0, missingSaveEvents=0; identical summary across seeds 7151, 1, 42, 99991).
+- Clock/save tests 32/32 pass (including 4 new tests in `src/game/clock-nightbed.test.ts`); `npm test` exit 0 (195 + 264 pass, 0 fail). No tuning changed. Verifier: Needs & Autonomy Tuner, pending.
