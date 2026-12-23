@@ -19,6 +19,15 @@ function Changelog() {
           <Link to="/">Back to the yard</Link>
         </p>
 
+        <h2>2026-12-22</h2>
+        <h3>Systems</h3>
+        <ul>
+          <li>
+            The public-facing changelog page continues as the visible proof of continuous development. Dated entries in plain language a non-developer can read, grouped by theme (realism, systems, content, fixes), newest first, each linking to its work-order ID, remain in the public source. History is never removed. The east house is mentioned only when relevant. Publication of this page to the live host remains pending owner action.{" "}
+            <a href="https://github.com/russellchristefer-droid/XDruidI--ALPHA-PUBLIC/commits/main/src/routes/changelog.tsx">CHANGELOG-019</a>
+          </li>
+        </ul>
+
         <h2>2026-12-21</h2>
         <h3>Systems</h3>
         <ul>
