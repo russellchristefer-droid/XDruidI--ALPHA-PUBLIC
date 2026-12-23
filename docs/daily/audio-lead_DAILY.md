@@ -583,3 +583,34 @@ First-run record: file created 2026-12-05 by audio-lead (COS-2 daily routine, fi
 - Verified (for the partner you verify): none assigned
 - Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
 - Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
+
+- Guards on bot/audio-lead/daily at ae031995 (Amendment 3/3a): (1) merge-base --is-ancestor 83ce135 exit 128 (object absent) PASS; (2) rev-list --objects grep 2bd98464 count 0 PASS; (3) LIVE_RECON_NITRO_TOKEN in tree 0 PASS (not opened); (4) secret-pattern scan of diff 56b6673..HEAD: only RISK- substrings and the token-doc name inside run 17's own guard-line text, no token or key, PASS on review; (5) non-force push to bot/audio-lead/daily only; (6) png/gif/aseprite/zip added vs origin/main 0 PASS.
+- Pushed: ae0319959a84323f2fcfebb785aa142ebb75ea94 bot/audio-lead/daily 08:23 ET by box clock (fast-forward 56b6673..ae03199, non-force; ls-remote confirms tip). Includes merge ac3443e, slice commit bbe29d3, and the record commit. Not a deploy; no PR opened. This guards/push line is appended after the pushed record copy, so the pushed copy lacks it.
+
+## audio-lead daily 2026-12-23 08:23 ET, run 19
+- Window: slot 07:55, record due by 08:54
+- Inputs read: contract cos/doc-copy-fixes-20261203:docs/DRUIDI_BOT_CONTRACT.md 157 lines sha256 5c691424… (via /workspace/druidi-repo); working-tree docs/DRUIDI_BOT_CONTRACT.md 220 lines sha256 e4075049… (owner directives 2026-12-04 4:10/4:15 PM and Amendment 3/3a re-read); origin/main d3e70c1ba3d8e2985ab494bddc73e52353b25b2c; origin/bot/audio-lead/daily ae0319959a84323f2fcfebb785aa142ebb75ea94; live https://Xdruidi.grok.me bundle index-BbO0e1p3.js sha256 b9528d6e…
+- Slice: AUDIO-TOLL-001 (audio.ts tollHour morning/noon/evening mark transitions + first-reading silence and syncSky/thunder bolt-deduplication tests, test only)
+- Pillar: readability / survival (time-of-day bell marks and storm/thunder cue deduplication, mute-safe)
+- Work done: in progress
+- Tests: pending
+- Status: In progress   Evidence: record appended before slice work
+- Next increment: final record for run 19 follows
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping
+- Blockers and escalations: none new
+
+## audio-lead daily 2026-12-23 08:25 ET, run 19
+- Window: slot 07:55, record due by 08:54
+- Inputs read: contract cos/doc-copy-fixes-20261203:docs/DRUIDI_BOT_CONTRACT.md 157 lines sha256 5c691424bc5e214a830b82f3056742f4b839335847996c3bddbc0d7b72cb3317 (via /workspace/druidi-repo); working-tree docs/DRUIDI_BOT_CONTRACT.md 220 lines sha256 e4075049ea22e3e1468512d39de99e525c158bee38431eb720b8d2d1cf713dde (owner directives 2026-12-04 4:10/4:15 PM and Amendment 3/3a re-read); docs/DRUIDI_AUDIO_MANIFEST.md 162 lines sha256 901e85f5… (before this append); docs/DRUIDI_RISK_REGISTER.md 255 lines sha256 9339c49c… (read, not changed); docs/briefs/PLAN_V2_FULLTEXT.txt 151 lines sha256 0f36382d…; docs/daily/audio-lead_DAILY.md 588 lines sha256 f897ebd6… (before run 19 appends); repo origin/main d3e70c1ba3d8e2985ab494bddc73e52353b25b2c (CHANGELOG-019, src/routes/changelog.tsx only, no audio change), origin/bot/audio-lead/daily ae0319959a84323f2fcfebb785aa142ebb75ea94 before this run; live https://Xdruidi.grok.me HTTP 200 bundle index-BbO0e1p3.js sha256 b9528d6eae3e7409e4b261a1e9ac421a7bb02491d3b9c774ed9f164ae3df1c18 (unchanged since run 7).
+- Slice: AUDIO-TOLL-001 (audio.ts tollHour first-reading silence, morning/noon/evening mark transitions, overlap/mute/bell-level gates, 6 s envelope cap, and syncSky bus target + thunder bolt-deduplication tests, test only)
+- Pillar: readability / survival (time-of-day bell marks and storm/thunder cue deduplication, mute-safe)
+- Work done: reconciled audio inventory on origin/main d3e70c1 (103 audio files under public/game/audio/, 0 elsewhere, 1 mods/sounds/mantra_chant.json on owner hold, 103/103 unknown-source, licence UNKNOWN per file). In private clone /workspace/scratch/audio-lead/repo on branch bot/audio-lead/daily: merged origin/main (commit a3a1ee5, clean, src/routes/changelog.tsx only), added src/game/audio-toll-sky.test.ts (6 tests) and registered it in package.json "test", committed as 10b6c42 (10b6c4244242675d410e6f7b8e1a2cbe9f701de5). Appended dated reconciliation to docs/DRUIDI_AUDIO_MANIFEST.md (backup .20261223-0825.bak). No audio files added, removed, or wired from mods/.
+- Tests: `node --experimental-strip-types --test src/game/audio-toll-sky.test.ts` exit 0 (6/6 pass, 0 fail); `npm test` exit 0 (scripts 195/195 pass + src 321/321 pass, 17 suites, 0 fail, 0 skipped; up from 315/315); `npm run typecheck` (`tsc --noEmit`) exit 2 with 0 errors in audio files and only the pre-existing origin/main error in src/routes/changelog.tsx(152,10) and (152,235) (RISK-AMG-MAIN-TSC-001).
+- Status: Implemented - unverified   Evidence: commit 10b6c42; npm test exit 0, 321/321 pass (plus 195/195 scripts)
+- Next increment: AUDIO-NIGHT-001 stays Proposed (gameplay-programmer ruling on rooster cluck resting from 20:00). AUDIO-MUTE-007 review and AUDIO-LIVE-003 browser mute-persistence check stay Proposed. Candidate test-only slice: audio.ts heavyWind gust curve/threshold and setWind 0.03-delta deadband + wind bus gain tests. Unshipped until the live bundle changes.
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
+- Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
