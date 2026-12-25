@@ -92,3 +92,10 @@ seed-sweep result: seed-independent exit 0 "seed-independent" (15 clock-tier tra
 - `bash sim/seed-sweep.sh 20261224`: exit 0 "seed-independent" (15 clock-tier transitions per seed, md5 `4cb15680` across seeds 7151, 1, 42, 99991).
 - `node --experimental-strip-types sim/livestock-night.ts 7151 2880 0.05 > sim/out/livestock-night-20261224.txt`: exit 0, md5 `3667a5b9a79a4ee2b9dd3ab89ee283e4` (homestead-3d: bleats=39, maxBleatHour=19.977, moos=0; homestead-fullday: nightSec=120.00, bleats=12, maxBleatHour=18.855, moos=0; cow-direct-fullday: nightSec=120.00, moos=19, maxMooHour=19.562; nightViolations=0, stormViolations=0 across seeds 7151, 1, 42, 99991). Caught unreachable `tickCow(s)` gate mismatch (`logic.ts:2404` `wing === 0` vs `cowsound.ts:35` `wing !== 2`), filed as `DEF-CTS-COW-UNREACHABLE-001`.
 - Clock/save tests 36/36 pass (including 4 new tests in `src/game/clock-livestock-night.test.ts`); `npm test` exit 0 (195 + 268 pass, 0 fail). No tuning changed. Verifier: Needs & Autonomy Tuner, pending.
+
+### 2026-12-25 07:19 ET (run 21, main c74c254, slice CLOCK-LIVESTOCK-PASS-001)
+- Folded `sim/livestock-night.ts` baseline diff and missing-baseline guard into `sim/daily-pass.sh` (`CLOCK-LIVESTOCK-PASS-001`).
+- `bash sim/daily-pass.sh 20261225 20261224 sim/live/routes-BuT8CCZ0.js`: exit 0 "clean" (day md5 `f7cd8877`, multiday md5 `49e92d63`, rooster-crows md5 `283121e2`, night-bed-tiers md5 `159c9ca7`, livestock-night md5 `3667a5b9`, birdsong-tiers md5 `9e9ac1c0`, all no drift vs 20261224; live `routes-BuT8CCZ0.js` clock constants match source).
+- Missing-baseline guard check: `bash sim/daily-pass.sh 20261225 20261223 sim/live/routes-BuT8CCZ0.js` -> exit 3 (`livestock-night: BASELINE MISSING sim/out/livestock-night-20261223.txt`).
+- `bash sim/seed-sweep.sh 20261225`: exit 0 "seed-independent" (15 clock-tier transitions per seed, md5 `4cb15680` across seeds 7151, 1, 42, 99991).
+- Clock/save tests `node --test --experimental-strip-types src/game/clock*.test.ts src/game/save.test.ts` 32/32 pass; `npm test` exit 0 (195 + 268 pass, 0 fail). No tuning changed. Verifier: Needs & Autonomy Tuner, pending.
