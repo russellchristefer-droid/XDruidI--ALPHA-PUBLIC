@@ -674,3 +674,31 @@ First-run record: file created 2026-12-05 by audio-lead (COS-2 daily routine, fi
 - Verified (for the partner you verify): none assigned
 - Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
 - Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
+- Guards on bot/audio-lead/daily at 8208eb42 (Amendment 3/3a): (1) merge-base --is-ancestor 83ce135 exit 128 (object absent) PASS; (2) rev-list --objects grep 2bd98464 count 0 PASS; (3) LIVE_RECON_NITRO_TOKEN in tree 0 PASS (not opened); (4) secret-pattern scan of diff 502b213..HEAD: 1 hit, only the token-doc name inside run 20's own guard-line text, no token or key, PASS on review; (5) non-force push to bot/audio-lead/daily only; (6) png/gif/aseprite/zip/audio added vs origin/main 0 PASS.
+- Pushed: 8208eb4230d6c1d99f07635cb430780dbed7d7bb bot/audio-lead/daily 08:26 ET by box clock (fast-forward 502b213..8208eb4, non-force; ls-remote confirms tip). Includes slice commit 2228b0f and the record commit. Not a deploy; no PR opened. This guards/push line is appended after the pushed record copy, so the pushed copy lacks it.
+## audio-lead daily 2026-12-26 08:19 ET, run 22
+- Window: slot 07:55, record due by 08:54
+- Inputs read: contract cos/doc-copy-fixes-20261203:docs/DRUIDI_BOT_CONTRACT.md 157 lines sha256 5c691424… (via /workspace/druidi-repo); working-tree docs/DRUIDI_BOT_CONTRACT.md 220 lines sha256 e4075049… (owner directives 2026-12-04 4:10/4:15 PM and Amendment 3/3a re-read); origin/main 6025ffb09a2f3a09c111f559451a7a61cf96c1d9; origin/bot/audio-lead/daily 8208eb4230d6c1d99f07635cb430780dbed7d7bb; live https://Xdruidi.grok.me bundle index-BbO0e1p3.js sha256 b9528d6e…
+- Slice: AUDIO-ROTATE-001 (audio.ts preload ogg/mp3 negotiation & retry, initial ambient loop startup, 50 s rotate()/swap() crossfade, <2-buffer skip guard, and 1600 ms delayed stop/disconnect voice-release tests, test only)
+- Pillar: readability / autonomy (ambient weather loop rotation without voice leaks or abrupt cuts, mute-safe)
+- Work done: in progress
+- Tests: pending
+- Status: In progress   Evidence: record appended before slice work
+- Next increment: final record for run 22 follows
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping
+- Blockers and escalations: none new
+## audio-lead daily 2026-12-26 08:21 ET, run 22
+- Window: slot 07:55, record due by 08:54
+- Inputs read: contract cos/doc-copy-fixes-20261203:docs/DRUIDI_BOT_CONTRACT.md 157 lines sha256 5c691424bc5e214a830b82f3056742f4b839335847996c3bddbc0d7b72cb3317 (via /workspace/druidi-repo); working-tree docs/DRUIDI_BOT_CONTRACT.md 220 lines sha256 e4075049ea22e3e1468512d39de99e525c158bee38431eb720b8d2d1cf713dde (owner directives 2026-12-04 4:10/4:15 PM and Amendment 3/3a re-read); docs/DRUIDI_AUDIO_MANIFEST.md 182 lines sha256 53c08555… (before this append); docs/DRUIDI_RISK_REGISTER.md 273 lines sha256 160d8166… (read, not changed); docs/briefs/PLAN_V2_FULLTEXT.txt 151 lines sha256 0f36382d…; docs/daily/audio-lead_DAILY.md 678 lines sha256 f5574ce8… (before run 22 appends); repo origin/main 6025ffb09a2f3a09c111f559451a7a61cf96c1d9 (CHANGELOG-021, PROCESS-011, REL-004; no audio change), origin/bot/audio-lead/daily 8208eb4230d6c1d99f07635cb430780dbed7d7bb before this run; live https://Xdruidi.grok.me HTTP 200 bundle index-BbO0e1p3.js sha256 b9528d6eae3e7409e4b261a1e9ac421a7bb02491d3b9c774ed9f164ae3df1c18 (unchanged since run 7).
+- Slice: AUDIO-ROTATE-001 (audio.ts preload ogg/mp3 negotiation & retry, initial 4-layer ambient loop startup, 50 s rotate()/swap() crossfade, <2-buffer skip guard, and 1600 ms delayed stop/disconnect voice-release tests, test only)
+- Pillar: readability / autonomy (ambient weather loop rotation without voice leaks or abrupt cuts, mute-safe)
+- Work done: reconciled audio inventory on origin/main 6025ffb (103 audio files under public/game/audio/, 0 elsewhere, 1 mods/sounds/mantra_chant.json on owner hold, 103/103 unknown-source, licence UNKNOWN per file). In private clone /workspace/scratch/audio-lead/repo on branch bot/audio-lead/daily: merged origin/main (commit 9fe5fd8e8a0f75af455b39698556e8769ea166cb, clean, docs/DRUIDI_BOT_CONTRACT.md + docs/RELEASE_MANAGEMENT.md + docs/ROADMAP.md + src/routes/changelog.tsx), added src/game/audio-rotate.test.ts (6 tests) and registered it in package.json "test", committed as f119865 (f119865b263efdccfb0a68fa7257146bdc70c9da). Appended dated reconciliation to docs/DRUIDI_AUDIO_MANIFEST.md (backup .20261226-0821.bak). No audio files added, removed, or wired from mods/.
+- Tests: `node --experimental-strip-types --test src/game/audio-rotate.test.ts` exit 0 (6/6 pass, 0 fail); `npm test` exit 0 (scripts 195/195 pass + src 339/339 pass, 17 suites, 0 fail, 0 skipped; up from 333/333); `npm run typecheck` (`tsc --noEmit`) exit 2 with 0 errors in audio files and only the pre-existing origin/main error in src/routes/changelog.tsx(170,10) and (170,235) (RISK-AMG-MAIN-TSC-001).
+- Status: Implemented - unverified   Evidence: commit f119865; npm test exit 0, 339/339 pass (plus 195/195 scripts)
+- Next increment: AUDIO-NIGHT-001 stays Proposed (gameplay-programmer ruling on rooster cluck resting from 20:00). AUDIO-MUTE-007 review and AUDIO-LIVE-003 browser mute-persistence check stay Proposed. Candidate test-only slice: audio.ts thunder() weather-scaled one-shot playback + onended disconnect and bird/cat/rooster/cow/goat spatial pan + distance attenuation tests. Unshipped until the live bundle changes.
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
+- Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
