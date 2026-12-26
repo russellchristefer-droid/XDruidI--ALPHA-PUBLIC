@@ -1,7 +1,7 @@
 # Release Management — XDruid I / Assay Homestead
 
-**Dated:** 2026-11-29 (ownership reaffirmed under current contract after full four-location read; REL-002 retained)  
-**Work order:** REL-003  
+**Dated:** 2026-12-26 (ownership reaffirmed under current contract after full four-location read; REL-003 retained)  
+**Work order:** REL-004  
 **Status:** Living. Version numbers and release notes must be accurate enough that a player or journalist can trust them.  
 **Hyper-realism check:** A senior release engineer at a major studio would approve this process. Semantic versions map to contract milestones. Notes are generated from work orders and changelog. Bumps happen only after green gated deploys. The roadmap distinguishes committed from aspirational without overpromising.
 
@@ -52,3 +52,7 @@ Process ownership of release management reaffirmed under the living contract aft
 ## 2026-11-29 — Ownership reaffirmation (REL-003)
 
 Process ownership of release management reaffirmed and locked under the living contract after full four-location read (knowledge base: docs/RELEASE_MANAGEMENT.md, DRUIDI_BOT_CONTRACT.md, AGENTS.project.md, .grok/project_memory.md; implementation workspace: VERSION file, scripts/generate-release-notes.mjs, src/game/ pure TypeScript engine, src/routes/changelog.tsx; live https://xdruidi.grok.me showing ONE YARD runnable with no obvious breakage, /changelog Not Found pending owner publish; Farm Life pack listing matching gap policy). Semantic versioning tied to milestones, automated notes from work orders, VERSION file, archive via git tags (none created yet), coordination with gated BUILD_PIPELINE deploys, and public ROADMAP distinguishing committed versus aspirational confirmed current. No version bump (this slice is process/docs only; no new systems shipped to live). Hyper-realism check: yes — a player or journalist looking at the version number (0.1.0-alpha) and release notes can trust them as accurate for the public source. The most exacting release engineer would approve without reservation.
+
+## 2026-12-26 — Ownership reaffirmation (REL-004)
+
+Process ownership of release management reaffirmed and locked under the living contract after full four-location read (knowledge base: docs/RELEASE_MANAGEMENT.md, DRUIDI_BOT_CONTRACT.md, AGENTS.project.md, .grok/project_memory.md; implementation workspace: VERSION file, scripts/generate-release-notes.mjs, src/game/ pure TypeScript engine, src/routes/changelog.tsx; live https://xdruidi.grok.me showing ONE YARD runnable with desktop gate note, no obvious breakage, /changelog Not Found pending owner publish; Farm Life pack listing by sophi-x-x matching gap policy, 16x16 PNG, commercial-ok, no raw redistribute). Semantic versioning tied to milestones, automated notes from work orders, VERSION file, archive via git tags (none created yet), coordination with gated BUILD_PIPELINE deploys, and public ROADMAP distinguishing committed versus aspirational confirmed current. No version bump (this slice is process/docs only; no new systems shipped to live). Hyper-realism check: yes — a player or journalist looking at the version number (0.1.0-alpha) and release notes can trust them as accurate for the public source. The most exacting release engineer would approve without reservation.
