@@ -702,3 +702,35 @@ First-run record: file created 2026-12-05 by audio-lead (COS-2 daily routine, fi
 - Verified (for the partner you verify): none assigned
 - Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
 - Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
+- Guards on bot/audio-lead/daily at 25c9210b (Amendment 3/3a): (1) merge-base --is-ancestor 83ce135 exit 128 (object absent) PASS; (2) rev-list --objects grep 2bd98464 count 0 PASS; (3) LIVE_RECON_NITRO_TOKEN in tree 0 PASS (not opened); (4) secret-pattern scan of diff 8208eb4..HEAD: 1 hit, only the token-doc name inside run 21's own guard-line text, no token or key, PASS on review; (5) non-force push to bot/audio-lead/daily only; (6) png/gif/aseprite/zip/audio added vs origin/main 0 PASS.
+- Pushed: 25c9210b8d8db86a60ef660dd3e0965040137565 bot/audio-lead/daily 08:21 ET by box clock (fast-forward 8208eb4..25c9210, non-force; ls-remote confirms tip). Includes merge 9fe5fd8, slice commit f119865, and the record commit. Not a deploy; no PR opened. This guards/push line is appended after the pushed record copy, so the pushed copy lacks it.
+
+## audio-lead daily 2026-12-27 08:20 ET, run 23
+- Window: slot 07:55, record due by 08:54
+- Inputs read: in progress (contract working tree 220 lines sha256 e4075049…; four-location read under way)
+- Slice: candidate AUDIO-THUNDER-001 (thunder() one-shot + onended disconnect, animal spatial pan/attenuation tests, test only)
+- Pillar: readability / autonomy
+- Work done: in progress
+- Tests: pending
+- Status: In progress   Evidence: none yet
+- Next increment: complete this slice and append the final record
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping
+- Blockers and escalations: none new
+
+
+## audio-lead daily 2026-12-27 08:22 ET, run 23
+- Window: slot 07:55, record due by 08:54
+- Inputs read: docs/DRUIDI_BOT_CONTRACT.md working tree 220 lines sha256 e4075049ea22e3e1468512d39de99e525c158bee38431eb720b8d2d1cf713dde (owner-directive sections 2026-12-04 4:10 PM, 4:15 PM, 8:22 PM Amendment 3 and 3a re-read); the 157-line branch copy cos/doc-copy-fixes-20261203 was not readable this run (/workspace/druidi has no .git; origin/cos/doc-copy-fixes-20261203 not present in the private clone), so UNKNOWN; previous daily records (run 22); docs/DRUIDI_AUDIO_MANIFEST.md; src/game/audio.ts, roostersound.ts, audio-toll-sky.test.ts, rooster-cluck.test.ts, animal-cue-silence-2.test.ts in the clone. Repo: git fetch exit 0, origin/main 6025ffb09a2f3a09c111f559451a7a61cf96c1d9, origin/bot/audio-lead/daily 25c9210b8d8db86a60ef660dd3e0965040137565 before this run. Live https://Xdruidi.grok.me HTTP 200, bundle index-BbO0e1p3.js sha256 b9528d6eae3e7409e4b261a1e9ac421a7bb02491d3b9c774ed9f164ae3df1c18 (unchanged since run 7).
+- Slice: AUDIO-CROW-001 (audio.ts crow() playback via playBirdsongs: rooster.wav vs cluck.wav choice, stereo pan clamp +/-0.75 from bird world offset, distance attenuation gain*(0.28+0.72*near) over 240 px, animal-bus routing at 0.8*animals, one-rooster-voice gate, onended release of source/gain/panner, mute drain; test only)
+- Pillar: readability / autonomy (rooster cue positioned at the drawn bird, attenuated by real world distance, no voice leaks, mute-safe; rooster is visible so no information is audio-only)
+- Work done: reconciled inventory (103 audio files under public/game/audio/, 103/103 unknown-source, licence UNKNOWN per file; 1 mods/sounds/mantra_chant.json on owner hold, not wired). In /workspace/scratch/audio-lead/repo on bot/audio-lead/daily: git merge origin/main = "Already up to date"; added src/game/audio-crow.test.ts (5 tests) and registered it in package.json "test"; committed 543deb3cdf139b88e4bdae9218af15d8f8e924d5. Manifest dated section appended (backup .20261227-0822.bak). No audio files added, removed, generated or wired.
+- Tests: `node --experimental-strip-types --test src/game/audio-crow.test.ts` exit 0 (5/5 pass, 0 fail); `npm test` exit 0 (scripts 195/195 pass + src 344/344 pass, 17 suites, 0 fail, 0 skipped; up from 339/339); `npm run typecheck` exit 2, only the pre-existing origin/main errors src/routes/changelog.tsx(170,10) TS1003 and (170,235) TS1382 (RISK-AMG-MAIN-TSC-001), 0 in audio files.
+- Status: Implemented - unverified   Evidence: commit 543deb3; npm test exit 0, 344/344 pass (plus 195/195 scripts)
+- Next increment: candidate test-only slice: audio.ts moo()/bleat() cowSrc/goat voice gates, pan clamp and attenuation, and onended release (same shape as AUDIO-CROW-001). AUDIO-NIGHT-001, AUDIO-MUTE-007 review and AUDIO-LIVE-003 browser mute-persistence check stay Proposed. Unshipped until the live bundle changes.
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
+- Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
+
