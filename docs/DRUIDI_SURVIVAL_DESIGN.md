@@ -106,3 +106,8 @@ seed-sweep result: seed-independent exit 0 "seed-independent" (15 clock-tier tra
 - `bash sim/daily-pass.sh 20261226 20261225 sim/live/routes-BuT8CCZ0.js`: exit 0 "clean" (day md5 `f7cd8877`, multiday md5 `49e92d63`, rooster-crows md5 `283121e2`, night-bed-tiers md5 `159c9ca7`, livestock-night md5 `3667a5b9`, birdsong-tiers md5 `9e9ac1c0`, all no drift vs 20261225; live `routes-BuT8CCZ0.js` clock constants match source).
 - `bash sim/seed-sweep.sh 20261226`: exit 0 "seed-independent" (15 clock-tier transitions per seed, md5 `4cb15680` across seeds 7151, 1, 42, 99991).
 - Clock/save tests `node --test --experimental-strip-types src/game/clock*.test.ts src/game/save.test.ts` 36/36 pass; `npm test` exit 0 (195 + 272 pass, 0 fail). No tuning changed. Verifier: Needs & Autonomy Tuner, pending.
+
+### 2026-12-27 07:24 ET (run 23, main 6025ffb, slice CLOCK-WIND-TOLL-PASS-001)
+- `sim/daily-pass.sh` now runs `sim/wind-toll-tiers.ts 7151 2880 0.05`, guards its baseline (exit 3 when missing) and diffs it daily.
+- `bash sim/daily-pass.sh 20261227 20261226 sim/live/routes-BuT8CCZ0.js`: exit 0 "clean" (day `f7cd8877`, multiday `49e92d63`, rooster-crows `283121e2`, night-bed-tiers `159c9ca7`, livestock-night `3667a5b9`, wind-toll-tiers `915d0aa3`, birdsong-tiers `9e9ac1c0`, all no drift vs 20261226; live constants match).
+- `bash sim/seed-sweep.sh 20261227`: exit 0 "seed-independent" (md5 `4cb15680` x4). `npm test` exit 0 (195 + 272 pass, 0 fail). No tuning changed. Verifier: Needs & Autonomy Tuner, pending.
