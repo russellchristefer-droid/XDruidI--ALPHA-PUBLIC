@@ -734,3 +734,35 @@ First-run record: file created 2026-12-05 by audio-lead (COS-2 daily routine, fi
 - Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
 - Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
 
+- Guards on bot/audio-lead/daily at f612a5d (Amendment 3/3a): (1) merge-base --is-ancestor 83ce135 exit 128 (object absent) PASS; (2) rev-list --objects grep 2bd98464 count 0 PASS; (3) token doc in tree 0 PASS (not opened); (4) secret-pattern scan of diff 25c9210..HEAD: 1 hit, only the token-doc name inside run 22's own guard-line text, no token or key, PASS on review; (5) non-force push to bot/audio-lead/daily only; (6) png/gif/aseprite/zip/audio added vs origin/main 0 PASS.
+- Pushed: f612a5def3ad7ab22eb6bf1974b7d925c573b191 bot/audio-lead/daily 08:22 ET by box clock (fast-forward 25c9210..f612a5d, non-force; ls-remote confirms tip). Includes slice commit 543deb3 and the record commit. Not a deploy; no PR opened. This guards/push line is appended after the pushed record copy, so the pushed copy lacks it.
+
+## audio-lead daily 2026-12-28 08:17 ET, run 24
+- Window: slot 07:55, record due by 08:54
+- Inputs read: in progress (contract working tree 220 lines sha256 e4075049…, unchanged; four-location read under way)
+- Slice: candidate AUDIO-MOO-001 (audio.ts moo()/bleat() voice gates, pan clamp, attenuation, onended release; test only)
+- Pillar: readability / autonomy
+- Work done: in progress
+- Tests: pending
+- Status: In progress   Evidence: none yet
+- Next increment: complete this slice and append the final record
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping
+- Blockers and escalations: none new
+
+
+## audio-lead daily 2026-12-28 08:18 ET, run 24
+- Window: slot 07:55, record due by 08:54 (routine fired 08:16 ET by box clock)
+- Inputs read: docs/DRUIDI_BOT_CONTRACT.md working tree 220 lines sha256 e4075049ea22e3e1468512d39de99e525c158bee38431eb720b8d2d1cf713dde (unchanged; owner-directive sections 2026-12-04 4:10 PM, 4:15 PM, 8:22 PM Amendment 3 re-read via headings); 157-line branch copy cos/doc-copy-fixes-20261203 not read this run (UNKNOWN); previous daily records (run 23); docs/DRUIDI_AUDIO_MANIFEST.md (195 lines, sha256 13394ded… before append); src/game/audio.ts moo()/bleat()/playBirdsongs, cowsound.ts, goatsound.ts, audio-crow.test.ts in the clone. Repo: git fetch exit 0, origin/main 111d660e15eaaa0bd974dedef38680c2b28156a8, origin/bot/audio-lead/daily f612a5def3ad7ab22eb6bf1974b7d925c573b191 before this run. Live https://Xdruidi.grok.me HTTP 200, bundle index-BbO0e1p3.js sha256 b9528d6eae3e7409e4b261a1e9ac421a7bb02491d3b9c774ed9f164ae3df1c18 (unchanged).
+- Slice: AUDIO-MOO-001 (audio.ts moo()/bleat() via playBirdsongs: kind-to-buffer choice, pan clamp +/-0.75 from dx/150, attenuation cow gain*(0.32+0.68*near)/240 px and goat gain*(0.34+0.66*near)/220 px, animal-bus routing at 0.8, one-voice-per-animal gate, onended release of source/gain/panner, mute drain; test only)
+- Pillar: readability / autonomy (cow and goat cues positioned at the drawn animal, attenuated by real world distance, no voice leaks, mute-safe; animals are visible so no information is audio-only)
+- Work done: reconciled inventory (103 audio files on origin/main, 103/103 unknown-source, licence UNKNOWN per file; 1 mods/sounds/mantra_chant.json on owner hold, not wired). In /workspace/scratch/audio-lead/repo on bot/audio-lead/daily: git merge origin/main -> merge commit fde82fa; added src/game/audio-moo.test.ts (8 tests) and registered it in package.json "test"; committed 5e8012832f6d0a28e69ee7da0139e86474cd8148. Manifest dated section appended (backup taken). No audio files added, removed, generated or wired.
+- Tests: `node --experimental-strip-types --test src/game/audio-moo.test.ts` exit 0 (8/8 pass, 0 fail); `npm test` exit 0 (scripts 195/195 pass + src 352/352 pass, 17 suites, 0 fail, 0 skipped; up from 344/344); `npm run typecheck` exit 2, only pre-existing origin/main errors src/routes/changelog.tsx(179,10) TS1003 and (179,235) TS1382 (RISK-AMG-MAIN-TSC-001), 0 in audio files.
+- Status: Implemented - unverified   Evidence: commit 5e80128; npm test exit 0, 352/352 pass (plus 195/195 scripts)
+- Next increment: candidate test-only slice: audio.ts cat() cry playback (buffer choice, pan/attenuation, voice gate, onended release) or sing() birdsong voice limits. AUDIO-NIGHT-001, AUDIO-MUTE-007 review and AUDIO-LIVE-003 browser mute-persistence check stay Proposed. Unshipped until the live bundle changes.
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
+- Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
+

@@ -186,3 +186,17 @@ Source: `git ls-tree -r origin/main` in private clone /workspace/scratch/audio-l
 - mods/sounds/*.json: 1 (mods/sounds/mantra_chant.json), owner hold GAP-AUDIO-CHANT-01, not wired.
 - Unknown-source files: 103 of 103. Licence per file: UNKNOWN (no per-file licence citation found in this manifest; RISK-AUD-LIC-REPO-001 open).
 - Slice this run: AUDIO-ROTATE-001 tests only (preload ogg/mp3 negotiation & failure retry, initial 4-layer ambient loop startup with 0->1 0.35 s ramp and 50000 ms interval, rotate()/swap() crossfade with 0.4 s fade-out, <2-buffer skip guard, and 1600 ms delayed stop/disconnect voice-release including stop() throw resilience in src/game/audio.ts); no audio file added, removed, or referenced by path.
+
+## 2026-12-27 08:22 ET — audio-lead daily reconciliation (run 23)
+- Source: origin/main 6025ffb09a2f3a09c111f559451a7a61cf96c1d9 (git ls-tree -r, read in private clone /workspace/scratch/audio-lead/repo after git fetch exit 0).
+- Audio files (.ogg/.wav/.mp3/.flac/.m4a/.webm): 103, all under public/game/audio/; 0 elsewhere. Unknown-source count, re-counted fresh: 103/103 (no per-file provenance row cites a source). Licence per file: UNKNOWN (no citable licence row; RISK-AUD-LIC-REPO-001 open).
+- mods/sounds/*.json: 1 (mods/sounds/mantra_chant.json), owner hold GAP-AUDIO-CHANT-01, not wired.
+- Change vs 2026-12-26: none (same origin/main head). No audio files added, removed, generated, downloaded or wired. Slice AUDIO-CROW-001 is test-only (src/game/audio-crow.test.ts), exercising rooster.wav / cluck.wav already in the repo, licence UNKNOWN.
+
+
+
+## 2026-12-28 audio-lead dated append (run 24)
+- Inventory re-count (git ls-tree -r origin/main 111d660e…): 103 audio files (.ogg/.wav/.mp3/.flac/.m4a/.webm); unknown-source 103/103; licence UNKNOWN per file (no citable licence row in this manifest). mods/sounds/mantra_chant.json present, owner hold (GAP-AUDIO-CHANT-01), not wired.
+- No audio files added, removed, generated, downloaded or wired. Slice AUDIO-MOO-001 is test only (src/game/audio-moo.test.ts, 8 tests) in private clone commit 5e8012832f6d0a28e69ee7da0139e86474cd8148; covers cow/<kind>.wav and goat/<kind>.wav playback paths (files' licence remains UNKNOWN).
+- Live https://Xdruidi.grok.me bundle index-BbO0e1p3.js sha256 b9528d6e… unchanged; nothing from this lane shipped.
+
