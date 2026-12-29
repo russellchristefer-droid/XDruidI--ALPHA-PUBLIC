@@ -1,0 +1,5 @@
+seed=7151 total=2880s dt=0.05s
+pass=homestead-3d wing=0 auto=true dur=2880s nightSec=14.90 moos=0 bleats=39 maxBleatHour=19.977 nightMoos=0 nightBleats=0 stormMoos=0 stormBleats=0
+pass=homestead-fullday wing=0 auto=false dur=960s nightSec=120.00 moos=0 bleats=12 maxBleatHour=18.855 nightMoos=0 nightBleats=0 stormMoos=0 stormBleats=0
+pass=cow-direct-fullday wing=2 direct=true dur=960s nightSec=120.00 moos=19 maxMooHour=19.562 nightMoos=0
+summary: result=ok passA_bleats=39 passB_bleats=12 passC_moos=19 stepMoos=0 nightViolations=0 stormViolations=0
