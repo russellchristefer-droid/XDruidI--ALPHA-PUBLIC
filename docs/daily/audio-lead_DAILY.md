@@ -766,3 +766,34 @@ First-run record: file created 2026-12-05 by audio-lead (COS-2 daily routine, fi
 - Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
 - Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
 
+- Guards on bot/audio-lead/daily at 9a18d86 (Amendment 3/3a): (1) merge-base --is-ancestor 83ce135 exit 128 (object absent) PASS; (2) rev-list --objects grep 2bd98464 count 0 PASS; (3) token doc in tree 0 PASS (not opened); (4) secret-pattern scan of diff f612a5d..HEAD: only RISK- ids and run 23's own guard-line text, no token or key, PASS on review; (5) non-force push to bot/audio-lead/daily only; (6) png/gif/aseprite/zip/audio added vs origin/main 0 PASS.
+- Pushed: 9a18d862c5fb960b7be4f68c824a9112a49053d8 bot/audio-lead/daily by box clock 08:18 ET (fast-forward f612a5d..9a18d86, non-force, push exit 0; ls-remote confirms tip). Includes merge fde82fa, slice commit 5e80128 and the record commit. Not a deploy; no PR opened. This guards/push line is appended after the pushed record copy, so the pushed copy lacks it.
+
+
+## audio-lead daily 2026-12-29 08:20 ET, run 25
+- Window: slot 07:55, record due by 08:54 (routine fired 08:19 ET by box clock)
+- Inputs read: in progress (contract working tree 220 lines sha256 e4075049…, unchanged; four-location read under way)
+- Slice: candidate AUDIO-CAT-001 (audio.ts cat() cry playback: buffer choice, pan/attenuation, voice gate, onended release; test only)
+- Pillar: readability / autonomy
+- Work done: in progress
+- Tests: pending
+- Status: In progress   Evidence: none yet
+- Next increment: complete this slice and append the final record
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping
+- Blockers and escalations: none new
+
+## audio-lead daily 2026-12-29 08:21 ET, run 25
+- Window: slot 07:55, record due by 08:54 (routine fired 08:19 ET by box clock)
+- Inputs read: docs/DRUIDI_BOT_CONTRACT.md working tree 220 lines sha256 e4075049ea22e3e1468512d39de99e525c158bee38431eb720b8d2d1cf713dde (unchanged; owner-directive sections 2026-12-04 4:10 PM, 4:15 PM, 8:22 PM Amendment 3/3a re-read); 157-line branch copy not read this run (UNKNOWN); previous daily records (run 24); docs/DRUIDI_AUDIO_MANIFEST.md (202 lines, sha256 a76308c8… before append); src/game/audio.ts cat()/loadCat()/playBirdsongs, catsound.ts, cat-cry.test.ts, audio-queue-drain.test.ts, audio-moo.test.ts in the clone. Repo: git fetch exit 0, origin/main 2d2db30c1af15a2c4877170c2296d22efc239ba4, origin/bot/audio-lead/daily 9a18d862c5fb960b7be4f68c824a9112a49053d8 before this run. Live https://Xdruidi.grok.me HTTP 200, bundle index-BbO0e1p3.js sha256 b9528d6eae3e7409e4b261a1e9ac421a7bb02491d3b9c774ed9f164ae3df1c18 (unchanged).
+- Slice: AUDIO-CAT-001 (audio.ts cat() via playBirdsongs: kind-restricted buffer choice, authored gains 0.58/0.72, pan clamp +/-0.8 from dx/140, attenuation gain*(0.22+0.78*near)/220 px, animal-bus routing at 0.8, onended release of source/gain/panner, mute drain; test only)
+- Pillar: readability / autonomy (cat cries positioned at the drawn cat, attenuated by world distance, no voice leaks, mute-safe; the cat is visible so no information is audio-only)
+- Work done: reconciled inventory (103 audio files on origin/main, 103/103 unknown-source, licence UNKNOWN per file; 1 mods/sounds/mantra_chant.json on owner hold, not wired). In /workspace/scratch/audio-lead/repo on bot/audio-lead/daily: git merge origin/main exit 0 -> merge commit 326c017; added src/game/audio-cat.test.ts (6 tests) and registered it in package.json "test"; committed 7a6bda81e3c501d0837732c72a659d23a09159c1. Finding: cat() has no one-voice gate (other animal cues have one); recorded as current behaviour in the test, not changed. Manifest dated section appended (backup taken). No audio files added, removed, generated or wired.
+- Tests: `node --experimental-strip-types --test src/game/audio-cat.test.ts` exit 0 (6/6 pass, 0 fail); `npm test` exit 0 (scripts 195/195 pass + src 358/358 pass, 17 suites, 0 fail, 0 skipped; up from 352/352); `npm run typecheck` exit 2, only pre-existing origin/main errors src/routes/changelog.tsx(188,10) TS1003 and (188,235) TS1382 (RISK-AMG-MAIN-TSC-001), 0 in audio files.
+- Status: Implemented - unverified   Evidence: commit 7a6bda8; npm test exit 0, 358/358 pass (plus 195/195 scripts)
+- Next increment: AUDIO-CAT-002 proposal: a one-voice (or two-voice) cap for cat() matching moo/bleat, with test; or sing() birdsong voice-limit test. AUDIO-NIGHT-001, AUDIO-MUTE-007 review and AUDIO-LIVE-003 browser mute-persistence check stay Proposed. Unshipped until the live bundle changes.
+- Verifier: Art & Technical Artist (art-technical-artist), pending
+- Verified (for the partner you verify): none assigned
+- Autonomy: ran without stopping. No new boundary hit; RISK-AUD-LIC-REPO-001 (boundary 4 territory) still open, not re-logged.
+- Blockers and escalations: RISK-AUD-LIC-REPO-001 (owner licensing decision), open. origin/main typecheck failure (RISK-AMG-MAIN-TSC-001, another lane), open.
