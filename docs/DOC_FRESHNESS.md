@@ -1,6 +1,6 @@
 # Doc Freshness Check
 
-**Dated:** 2026-12-23  
+**Dated:** 2026-12-30  
 **Purpose:** Flag any section whose code has diverged.
 
 ## How to check
@@ -9,7 +9,7 @@
 2. If a constant, type, key, or ensure* list differs, mark the doc stale.
 3. Docs that describe code that no longer exists are defects — delete or rewrite them in the same slice.
 
-## Current known state (2026-12-23)
+## Current known state (2026-12-30)
 
 | Doc | Source | Status |
 |-----|--------|--------|
@@ -19,12 +19,12 @@
 | SYSTEM_MAPS.md | logic.ts + content.ts + README | Current for alpha scope |
 | STYLE_GUIDE.md | AGENTS.project.md + mandate + VISUAL_STYLE_GUIDE.md | Current |
 | VISUAL_STYLE_GUIDE.md | AGENTS.project.md + Farm Life pack + live realm references | Current (initial enforceable bar 2026-10-31) |
-| DRUIDI_BOT_CONTRACT.md | this file + AGENTS.project.md + mandate | Current (elevations through PROCESS-010 2026-12-19; full living text locked) |
+| DRUIDI_BOT_CONTRACT.md | this file + AGENTS.project.md + mandate | Current (elevations through PROCESS-013 2026-12-29; full living text locked) |
 | COMMUNITY_FEEDBACK.md | monitoring process | Current (COMM-001, 2026-11-26) |
 | FAQ.md | living answers | Current (COMM-001, 2026-11-26) |
 | Public changelog | src/routes/changelog.tsx | Current (CHANGELOG series through 2026-11-29, CHANGELOG-014; live /changelog still Not Found pending owner publish) |
 | CI | .github/workflows/ci.yml, package.json scripts | Current (CI-001, 2026-10-31) |
-| BUILD_PIPELINE.md | package.json scripts, .github/workflows/ci.yml, scripts/check-bundle-size.mjs, vite.config.ts | Current (PIPELINE-003, 2026-11-27) |
+| BUILD_PIPELINE.md | package.json scripts, .github/workflows/ci.yml, scripts/check-bundle-size.mjs, vite.config.ts | Current (PIPELINE-007, 2026-12-30) |
 | MODDING.md / EXTENSION_API.md | src/game/modding.ts | Current |
 | PERFORMANCE.md | src/game/draw.ts, logic.ts, assets.ts, telemetry.ts | Current (PERF-002, 2026-12-23) |
 | .grok/project_memory.md | historical notes | Stale for current alpha (describes prior Three.js / private-repo prototype; not authoritative for XDruidI canvas engine) |
@@ -63,3 +63,7 @@ Hyper-realism check: yes — a new developer can understand the whole game (arch
 Four locations read in full before performance budgets ownership reaffirmation (knowledge base: docs/ including PERFORMANCE.md, DRUIDI_BOT_CONTRACT.md through PROCESS-010, AGENTS.project.md, historical .grok/project_memory.md; implementation workspace: pure TypeScript engine in src/game/ with draw.ts (canvas 2D), logic.ts (simulation), assets.ts, telemetry.ts (perf_frame, perf_memory, perf_load); live https://xdruidi.grok.me showing ONE YARD runnable with desktop gate note, no obvious breakage; Farm Life pack listing matching gap policy). PERFORMANCE.md updated with PERF-002 dated entry and current tool measurements. Status table updated. Hyper-realism check: yes — hyper-realism must never cost playability. Budgets remain locked. Profiling mandate enforced.
 
 [Prior dated sections retained for history.]
+
+## 2026-12-30 — PIPELINE-007
+
+Four locations read in full before build pipeline ownership reaffirmation (knowledge base: docs/ including BUILD_PIPELINE.md and DRUIDI_BOT_CONTRACT.md through PROCESS-013, AGENTS.project.md, historical .grok/project_memory.md; implementation workspace: package.json, .github/workflows/ci.yml, scripts/check-bundle-size.mjs, vite.config.ts, src/game/ pure TypeScript engine; live https://xdruidi.grok.me showing ONE YARD runnable with desktop gate note, no obvious breakage; Farm Life pack listing matching gap policy). BUILD_PIPELINE.md updated with PIPELINE-007 dated entry. Status table updated. Hyper-realism check: yes — the pipeline is the one a real studio ships on. A broken build must never reach live.
