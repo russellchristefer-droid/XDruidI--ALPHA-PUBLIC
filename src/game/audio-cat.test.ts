@@ -9,7 +9,7 @@ import { mewNow, takeCatCries, type CatKind } from "./catsound.ts";
 // cat's world offset clamped to +/-0.8 (dx / 140), distance attenuation
 // gain*(0.22+0.78*near) over 220 px, routing through the animal (cat) bus at
 // 0.8, onended release of source, gain and panner, and the mute drain. Also
-// records current behaviour that cat() has no one-voice gate. Test only; no
+// AUDIO-CAT-002 (2026-12-30) adds a one-voice gate to cat(), tested below. Test only; no
 // playback or wiring change. The cat is drawn in the yard, so no information
 // is audio-only.
 type TargetCall = { value: number; startTime: number; timeConstant: number };
@@ -240,6 +240,7 @@ test("cat: each cry kind picks only buffers of that kind", async () => {
         }
         const srcs = catSrcs(ctx);
         assert.match(srcs[srcs.length - 1]!.buffer!.url, pattern[kind], kind + " r " + r);
+        srcs[srcs.length - 1]!.onended?.(); // end the voice so the one-voice gate (AUDIO-CAT-002) admits the next
       }
     }
     assert.equal(catSrcs(ctx).length, 15);
@@ -269,26 +270,30 @@ test("cat: pan follows the cat's side and clamps to +/-0.8; gain falls with dist
       const panner = gain.connectedTo[0] as FakePannerNode;
       assert.ok(Math.abs(panner.pan.values[0]!.value - c.pan) < 1e-9, "pan px " + c.px);
       assert.ok(Math.abs(gain.gain.values[0]!.value - c.loud) < 1e-9, "gain px " + c.px);
+      s.onended?.(); // release the voice before the next case (AUDIO-CAT-002 gate)
     }
   });
 });
 
-test("cat: overlapping cries each start (no per-cat gate) and each onended releases its source, gain and panner", async () => {
+test("cat: one voice at a time (AUDIO-CAT-002); a second cry while one plays is dropped, onended releases the voice and the gate", async () => {
   await withAudioEnv("cat-release", async (mod, ctx) => {
     mew(mod, "short", 20);
     mew(mod, "trill", 20);
-    const srcs = catSrcs(ctx);
-    assert.equal(srcs.length, 2, "current behaviour: cat() has no one-voice gate");
+    let srcs = catSrcs(ctx);
+    assert.equal(srcs.length, 1, "one-voice gate: overlapping cry dropped");
     assert.deepEqual(takeCatCries(), []);
-    for (const s of srcs) {
-      const gain = s.connectedTo[0] as FakeGainNode;
-      const panner = gain.connectedTo[0] as FakePannerNode;
-      assert.equal(s.disconnected, false);
-      s.onended?.();
-      assert.equal(s.disconnected, true);
-      assert.equal(gain.disconnected, true);
-      assert.equal(panner.disconnected, true);
-    }
+    const s = srcs[0]!;
+    const gain = s.connectedTo[0] as FakeGainNode;
+    const panner = gain.connectedTo[0] as FakePannerNode;
+    assert.equal(s.disconnected, false);
+    s.onended?.();
+    assert.equal(s.disconnected, true);
+    assert.equal(gain.disconnected, true);
+    assert.equal(panner.disconnected, true);
+    mew(mod, "trill", 20);
+    srcs = catSrcs(ctx);
+    assert.equal(srcs.length, 2, "gate released after onended: next cry starts");
+    assert.match(srcs[1]!.buffer!.url, /\/cat\/trill-0[1-4]\.wav$/);
   });
 });
 

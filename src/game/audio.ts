@@ -147,6 +147,8 @@ class Wind {
   private goatBufs = new Map<string, AudioBuffer>();
   private goatSrc: AudioBufferSourceNode | null = null;
   private goatLoading = false;
+  // AUDIO-CAT-002 (audio-lead, 2026-12-30): one cat voice at a time, matching moo/bleat.
+  private catSrc: AudioBufferSourceNode | null = null;
   private bellBuf: AudioBuffer | null = null;
   private bellBus: GainNode | null = null;
   private bellSrc: AudioBufferSourceNode | null = null;
@@ -736,7 +738,7 @@ class Wind {
   }
 
   cat(cry: CatCry) {
-    if (!this.ctx || !this.catBus || this.muted || this.catBufs.size === 0) return;
+    if (!this.ctx || !this.catBus || this.muted || this.catBufs.size === 0 || this.catSrc) return;
     const keys = [...this.catBufs.keys()].filter((k) => k.startsWith(`${cry.kind}-`));
     const key = keys[Math.floor(Math.random() * keys.length)];
     const buf = key ? this.catBufs.get(key) : undefined;
@@ -757,7 +759,9 @@ class Wind {
     src.buffer = buf;
     src.connect(gain);
     src.start(now);
+    this.catSrc = src;
     src.onended = () => {
+      if (this.catSrc === src) this.catSrc = null;
       try {
         src.disconnect();
         gain.disconnect();
