@@ -10,7 +10,7 @@
  * forbids any frame switch faster than 1500 ms.
  *
  * Pure and unwired: draw.ts, logic.ts and save code are untouched, and no session state is
- * persisted. Frames are table frames (0-based); the watcher line states both bases.
+ * persisted. Frames are table frames (0-based); the developer-only diagnostic line states both bases.
  */
 import {
   CHANT_ROUND_MS,
@@ -91,7 +91,13 @@ export function sampleChantSession(session: ChantSession): ChantSample {
   return sampleChant(session.elapsedMs);
 }
 
-/** Watcher line: the chant line plus session state and event count. */
+/**
+ * DEVELOPER-ONLY diagnostics: the chant diagnostic line plus session state, raw interruption
+ * reason and event count. Never shown to players: raw interruption reasons, milliseconds and
+ * event counts must not appear in player-facing text. A later player line, if needed, is a
+ * separate function built from session state only ("Chant paused." or "Chant interrupted
+ * before the end."); the chant stays silent. Not wired into the mantra cast.
+ */
 export function describeChantSession(session: ChantSession): string {
   const line = describeChant(session.elapsedMs);
   const events = " " + session.totalEvents + " chant events fired.";

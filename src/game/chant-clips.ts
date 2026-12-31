@@ -102,7 +102,12 @@ export function chantEventsBetween(fromMs: number, toMs: number): ChantEvent[] {
   return out;
 }
 
-/** Watcher line, e.g. "Chant phase 3 of 6, inhale, frame 1 (table frame 0, 0-based), 36 of 108 counts." */
+/**
+ * DEVELOPER-ONLY diagnostics (QA / watcher tooling), e.g. "Chant phase 3 of 6, inhale, frame 1
+ * (table frame 0, 0-based), 36 of 108 counts." Never shown to players: frame indices, counts and
+ * milliseconds must not appear in player-facing text. Player-facing chant text, if ever added,
+ * follows the existing MANTRA-001 presentation; the chant itself stays silent.
+ */
 export function describeChant(elapsedMs: number): string {
   const s = sampleChant(elapsedMs);
   const frame = "frame " + toWatcherFrame(s.frame) + " (table frame " + s.frame + ", 0-based)";
