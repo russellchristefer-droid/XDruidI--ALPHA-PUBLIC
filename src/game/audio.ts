@@ -323,8 +323,9 @@ class Wind {
     this.apply(0.4);
   }
 
-  private playClips(dest: AudioNode, now: number, loud: number, clips: ClipAt[]) {
-    if (!this.ctx) return;
+  private playClips(dest: AudioNode, now: number, loud: number, clips: ClipAt[], ended?: () => void): number {
+    if (!this.ctx) return 0;
+    let started = 0;
     for (const clip of clips) {
       const buf = this.birdBufs.get(clip.id);
       if (!buf) continue;
@@ -344,6 +345,7 @@ class Wind {
       src.connect(gain);
       src.start(when);
       src.stop(stop + 0.02);
+      started++;
       src.onended = () => {
         try {
           src.disconnect();
@@ -351,8 +353,10 @@ class Wind {
         } catch {
           /* already gone */
         }
+        ended?.();
       };
     }
+    return started;
   }
 
   sing(song: Sung) {
@@ -366,9 +370,24 @@ class Wind {
     const panner = this.ctx.createStereoPanner();
     panner.pan.setValueAtTime(pan, now);
     panner.connect(this.birdBus);
+    // AUDIO-SING-002: the per-song panner is released when its last voice ends
+    // (or at once if no voice started), so finished songs leave no nodes behind.
+    let live = 0;
+    const releasePanner = () => {
+      try {
+        panner.disconnect();
+      } catch {
+        /* already gone */
+      }
+    };
+    const voiceEnded = () => {
+      live--;
+      if (live === 0) releasePanner();
+    };
     const clips = isHealTone(song.notes) ? HEAL_CLIPS : yardClips(song.notes);
     if (clips.some((c) => this.birdBufs.has(c.id))) {
-      this.playClips(panner, now, loud, clips);
+      live = this.playClips(panner, now, loud, clips, voiceEnded);
+      if (live === 0) releasePanner();
       return;
     }
     song.notes.forEach((n, i) => {
@@ -386,6 +405,7 @@ class Wind {
       src.connect(gain);
       src.start(when);
       src.stop(when + buf.duration / rate + 0.02);
+      live++;
       src.onended = () => {
         try {
           src.disconnect();
@@ -393,8 +413,10 @@ class Wind {
         } catch {
           /* already gone */
         }
+        voiceEnded();
       };
     });
+    if (live === 0) releasePanner();
   }
 
   private async loadBirds() {

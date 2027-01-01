@@ -9,8 +9,8 @@ import { resetBirdsong, takeSongs, tickBirdsong, type Heard } from "./birdsong.t
 // (source and gain disconnect), and the mute drain (no voices, queue emptied).
 // Also records current behaviour: sing() has no voice cap of its own (one voice
 // set per queued song; tickBirdsong's perch slots are the only limiter) and the
-// per-song panner is not disconnected when its clips end. Test only; no
-// playback or wiring change. Birds are drawn, and the heal tone has the glow as
+// per-song panner was not disconnected when its clips end; AUDIO-SING-002
+// (2027-01-01) now releases it after the last voice ends. Birds are drawn, and the heal tone has the glow as
 // its readable equivalent (AUDIO-MUTE-006), so no information is audio-only.
 type TargetCall = { value: number; startTime: number; timeConstant: number };
 type ValueCall = { value: number; time: number };
@@ -225,21 +225,23 @@ test("sing: a calm takeoff note plays bird clip voices through a panner into the
   });
 });
 
-test("sing: clip voices release source and gain on onended; panner stays connected (recorded finding)", async () => {
+test("sing: clip voices release source and gain on onended; panner released after the last voice (AUDIO-SING-002)", async () => {
   await withAudioEnv("sing-release", async (mod, ctx) => {
     takeoff(["bird-1"]);
     const before = birdSrcs(ctx).length;
     mod.playBirdsongs();
     const srcs = birdSrcs(ctx).slice(before);
     assert.ok(srcs.length >= 1);
-    for (const s of srcs) {
+    const panner = (srcs[0]!.connectedTo[0] as FakeGainNode).connectedTo[0] as FakePannerNode;
+    srcs.forEach((s, i) => {
       assert.equal(typeof s.onended, "function");
+      assert.equal(panner.disconnected, false, "panner held while a voice is still live");
       s.onended!();
       assert.equal(s.disconnected, true, "source released");
       assert.equal((s.connectedTo[0] as FakeGainNode).disconnected, true, "gain released");
-    }
-    const panner = (srcs[0]!.connectedTo[0] as FakeGainNode).connectedTo[0] as FakePannerNode;
-    assert.equal(panner.disconnected, false, "current behaviour: per-song panner not disconnected");
+      if (i < srcs.length - 1) assert.equal(panner.disconnected, false, "panner held until the last voice ends");
+    });
+    assert.equal(panner.disconnected, true, "per-song panner released after its last voice");
   });
 });
 
