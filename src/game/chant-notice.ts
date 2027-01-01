@@ -19,7 +19,7 @@ import type { ChantSession } from "./chant-session.ts";
 type ChantStateView = Pick<ChantSession, "state">;
 
 export const CHANT_PAUSED_NOTICE = "Chant paused.";
-export const CHANT_INTERRUPTED_NOTICE = "The round is broken. Completed rounds still count.";
+export const CHANT_INTERRUPTED_NOTICE = "The round stopped. Completed rounds still count.";
 
 /** The player line for the current session state, or null when no extra line is shown. */
 export function chantNotice(session: ChantStateView): string | null {

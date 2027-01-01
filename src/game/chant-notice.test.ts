@@ -26,7 +26,7 @@ describe("ANIM-MARKER-017 player-facing chant notices", () => {
   it("says the chant is paused and that an interrupted round keeps completed rounds", () => {
     const paused = pauseChantSession(stepChantSession(startChantSession().session, 1500).session);
     assert.equal(chantNotice(paused), "Chant paused.");
-    assert.equal(chantNotice(interruptChantSession(paused, "moved")), "The round is broken. Completed rounds still count.");
+    assert.equal(chantNotice(interruptChantSession(paused, "moved")), "The round stopped. Completed rounds still count.");
   });
 
   it("never exposes diagnostic details to the player", () => {
@@ -62,11 +62,11 @@ describe("ANIM-MARKER-017 player-facing chant notices", () => {
     assert.deepEqual(notices, [
       "Chant paused.",
       "Chant paused.",
-      "The round is broken. Completed rounds still count.",
+      "The round stopped. Completed rounds still count.",
     ]);
   });
 
-  it("does not announce a broken round after release, and does not mutate the session", () => {
+  it("does not announce a stopped round after release, and does not mutate the session", () => {
     const done = stepChantSession(startChantSession().session, CHANT_ROUND_MS).session;
     const after = interruptChantSession(done, "moved");
     assert.equal(chantNoticeTransition(done, after), null);
