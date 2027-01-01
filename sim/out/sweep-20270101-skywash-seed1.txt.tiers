@@ -1,0 +1,15 @@
+boundaries: 8:00 left=0.0000 right=0.0000 jump=0.0000; 17:00 left=0.0000 right=0.0000 jump=0.0000; 20:00 left=0.2800 right=0.2800 jump=0.0000
+nightCap: alpha 0.62 first reached at hour 22.0000 (time cap 0.999 = hour 21.984)
+day=1 8:00 AM hour=8.001 sky: dawn -> none alpha=0.0000
+day=1 5:00 PM hour=17.001 sky: none -> dusk alpha=0.0001
+day=1 8:00 PM hour=20.001 sky: dusk -> night alpha=0.2801
+day=2 6:48 AM hour=6.800 sky: night -> dawn alpha=0.1320
+day=2 8:00 AM hour=8.001 sky: dawn -> none alpha=0.0000
+day=2 5:00 PM hour=17.001 sky: none -> dusk alpha=0.0001
+day=2 8:00 PM hour=20.001 sky: dusk -> night alpha=0.2801
+day=3 6:48 AM hour=6.800 sky: night -> dawn alpha=0.1320
+day=3 8:00 AM hour=8.001 sky: dawn -> none alpha=0.0000
+day=3 5:00 PM hour=17.001 sky: none -> dusk alpha=0.0001
+day=3 8:00 PM hour=20.001 sky: dusk -> night alpha=0.2801
+day=4 6:48 AM hour=6.800 sky: night -> dawn alpha=0.1320
+day=4 8:00 AM hour=8.001 sky: dawn -> none alpha=0.0000

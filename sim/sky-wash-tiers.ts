@@ -34,6 +34,7 @@ let capHour = "never";
 for (let i = 0; i <= 16000; i++) { const h = 20 + i / 4000; if (a(at(h)) >= 0.62) { capHour = h.toFixed(4); break; } }
 
 const s = createGame();
+if (process.env.CTS_STATE_RNG === "1") s.rng = (seed >>> 0) || 1; // CLOCK-SEED-SWEEP-STATERNG-001: opt-in, also seed the state rng (content.ts:2670 default 0xa55a1; logic.ts:470-476 unitRand)
 const input = { mx: 0, my: 0, run: false, frozen: false };
 const n = Math.round(total / dt);
 let prev = tierOf(s.time);

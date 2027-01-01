@@ -28,5 +28,28 @@ for s in $SEEDS; do
   n=$(grep -c ' sky: ' "$o.tiers"); echo "seed $s sky-wash: $n sky-tint transitions, md5 $(md5sum < "$o.tiers" | cut -c1-8)"
   if [ -z "$sref" ]; then sref="$o.tiers"; elif ! diff -q "$sref" "$o.tiers" > /dev/null; then echo "seed $s sky-wash differs from first seed:"; diff "$sref" "$o.tiers" | head -20; rc=1; fi
 done
+# CLOCK-SEED-SWEEP-STATERNG-001 (2027-01-01): the sections above vary only Math.random. The game's own weather and event
+# rolls use the state rng (unitRand, src/game/logic.ts:470-476; default s.rng = 0xa55a1, src/game/content.ts:2670), so the
+# seed never reached them. This section reruns the probes with CTS_STATE_RNG=1, which also sets s.rng from the seed (sim-only;
+# no game code changed), and checks that clock-driven tiers stay identical while weather is allowed to differ.
+# Compared per seed: clock tiers (skyWash/birdPace/night/toll lines), wind-toll toll lines, birdsong invariants
+# (stormSongs, nightNonDoveSongs, missingTiers), sky-wash sky lines. Storm seconds are printed to show the seed reached weather.
+rref=""
+for s in $SEEDS; do
+  b="sim/out/sweep-$T-staterng-seed$s"
+  CTS_STATE_RNG=1 node --experimental-strip-types sim/clock-tier-sim.ts "$s" 960 0.05 > "$b-clock.txt" 2>/dev/null || { echo "seed $s state-rng clock sim failed"; exit 2; }
+  CTS_STATE_RNG=1 node --experimental-strip-types sim/wind-toll-tiers.ts "$s" 2880 0.05 > "$b-windtoll.txt" 2>/dev/null || { echo "seed $s state-rng wind-toll probe failed"; exit 2; }
+  CTS_STATE_RNG=1 node --experimental-strip-types sim/birdsong-tiers.ts "$s" 2880 0.05 > "$b-birdsong.txt" 2>/dev/null || { echo "seed $s state-rng birdsong probe failed"; exit 2; }
+  CTS_STATE_RNG=1 node --experimental-strip-types sim/sky-wash-tiers.ts "$s" 2880 0.05 > "$b-skywash.txt" 2>/dev/null || { echo "seed $s state-rng sky-wash probe failed"; exit 2; }
+  {
+    grep -E ' (skyWash|birdPace|night|toll): ' "$b-clock.txt" | sed -E 's/^t=[0-9.]+ //'
+    grep -E ' toll: ' "$b-windtoll.txt" | sed -E 's/^t=[0-9.]+ //'
+    grep -E '^summary: ' "$b-birdsong.txt" | sed -E 's/ nightAlarms=[0-9]+//'
+    grep -E ' sky: ' "$b-skywash.txt" | sed -E 's/^t=[0-9.]+ //'
+  } > "$b.tiers"
+  storm=$(grep -E '^tier=storm' "$b-birdsong.txt" | sed -E 's/.*secs= *([0-9.]+).*/\1/')
+  echo "seed $s state-rng: $(wc -l < "$b.tiers") compared lines, md5 $(md5sum < "$b.tiers" | cut -c1-8), storm secs $storm"
+  if [ -z "$rref" ]; then rref="$b.tiers"; elif ! diff -q "$rref" "$b.tiers" > /dev/null; then echo "seed $s state-rng differs from first seed:"; diff "$rref" "$b.tiers" | head -20; rc=1; fi
+done
 echo "seed-sweep result: $([ $rc -eq 0 ] && echo seed-independent || echo SEED-DEPENDENT)"
 exit $rc

@@ -20,6 +20,7 @@ const { takeSongs, resetBirdsong, voiceOf, isHealTone } = await import("../src/g
 
 resetBirdsong();
 const s = createGame();
+if (process.env.CTS_STATE_RNG === "1") s.rng = (seed >>> 0) || 1; // CLOCK-SEED-SWEEP-STATERNG-001: opt-in, also seed the state rng (content.ts:2670 default 0xa55a1; logic.ts:470-476 unitRand)
 const input = { mx: 0, my: 0, run: false, frozen: false };
 
 const roster = (s.birds ?? []).map((b: any) => `${b.id}:${voiceOf(b.id)}`);
