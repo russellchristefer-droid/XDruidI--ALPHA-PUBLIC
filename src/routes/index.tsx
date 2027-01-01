@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AssayGame } from "@/components/AssayGame";
+import { GameErrorBoundary } from "@/components/GameErrorBoundary";
 
 export const Route = createFileRoute("/")({ component: Home });
 
@@ -23,7 +24,11 @@ function Home() {
   }, []);
   if (desk === null) return <main className="pc-gate" />;
   if (!desk) return <PcNotice />;
-  return <AssayGame />;
+  return (
+    <GameErrorBoundary>
+      <AssayGame />
+    </GameErrorBoundary>
+  );
 }
 
 function PcNotice() {
