@@ -55,6 +55,7 @@ class FakeBufferSourceNode {
   connectedTo: unknown[] = [];
   disconnected = false;
   onended: (() => void) | null = null;
+  playbackRate = new FakeGainParam();
   connect(dest: unknown) {
     this.connectedTo.push(dest);
   }
@@ -124,6 +125,7 @@ async function withAudioEnv(
     mod: typeof import("./audio.ts"),
     ctx: FakeAudioContext,
   ) => Promise<void> | void,
+  miss?: RegExp,
 ) {
   const prevWin = Object.getOwnPropertyDescriptor(globalThis, "window");
   const prevDoc = Object.getOwnPropertyDescriptor(globalThis, "document");
@@ -153,10 +155,13 @@ async function withAudioEnv(
       return "probably";
     }
   }
-  const fakeFetch = async (url: string) => ({
-    ok: true,
-    arrayBuffer: async () => new TextEncoder().encode(url).buffer,
-  });
+  const fakeFetch = async (url: string) => {
+    if (miss && miss.test(url)) throw new Error(`missing ${url}`);
+    return {
+      ok: true,
+      arrayBuffer: async () => new TextEncoder().encode(url).buffer,
+    };
+  };
 
   Object.defineProperty(globalThis, "window", { value: fakeWin, configurable: true, writable: true });
   Object.defineProperty(globalThis, "document", { value: fakeDoc, configurable: true, writable: true });
@@ -271,4 +276,57 @@ test("sing: muted playBirdsongs drains the song queue and starts no voices", asy
     assert.equal(ctx.panners.length, pannersBefore);
     assert.equal(takeSongs().length, 0, "queue drained while muted");
   });
+});
+
+// AUDIO-SING-003 (audio-lead, 2027-01-02): exercise the per-note fallback path of
+// sing(). With the six newer clip files missing, sing() plays the old syllable
+// buffers (vl0..vhL) one voice per note. The per-song panner must stay attached
+// while any note voice is live and be released after the last one ends, the same
+// as the clip path (AUDIO-SING-002). Birds are drawn, so nothing is audio-only.
+const CLIP_MISS = /\/game\/audio\/birds\/(whistle|chirp|call|tropic|melody|forest)\.wav$/;
+
+test("sing: fallback note path plays syllable voices and releases the panner after the last", async () => {
+  await withAudioEnv(
+    "sing-fallback",
+    async (mod, ctx) => {
+      takeoff(["bird-1"]);
+      const before = birdSrcs(ctx).length;
+      const pannersBefore = ctx.panners.length;
+      mod.playBirdsongs();
+      assert.equal(ctx.panners.length - pannersBefore, 1, "one panner for the song");
+      const srcs = birdSrcs(ctx).slice(before);
+      assert.ok(srcs.length >= 1, "at least one note voice");
+      for (const s of srcs) {
+        assert.match(s.buffer!.url, /\/game\/audio\/birds\/(vl|l|m|h|vh)(0|1|L)\.wav$/, "syllable buffer, not a clip");
+        assert.equal(s.playbackRate.values.length, 1, "playback rate set once per note");
+      }
+      const panner = ctx.panners[pannersBefore]!;
+      srcs.forEach((s, i) => {
+        assert.equal(typeof s.onended, "function");
+        assert.equal(panner.disconnected, false, "panner held while a note voice is live");
+        s.onended!();
+        assert.equal(s.disconnected, true, "source released");
+        assert.equal((s.connectedTo[0] as FakeGainNode).disconnected, true, "gain released");
+        if (i < srcs.length - 1) assert.equal(panner.disconnected, false, "panner held until the last note ends");
+      });
+      assert.equal(panner.disconnected, true, "panner released after the last note voice");
+    },
+    CLIP_MISS,
+  );
+});
+
+test("sing: with no bird buffers for a song's notes or clips, no voice starts and no panner is made", async () => {
+  await withAudioEnv(
+    "sing-none",
+    async (mod, ctx) => {
+      takeoff(["bird-1"]);
+      const before = birdSrcs(ctx).length;
+      const pannersBefore = ctx.panners.length;
+      mod.playBirdsongs();
+      assert.equal(birdSrcs(ctx).length, before, "no voices without buffers");
+      // sing() returns early when no bird buffer loaded at all, so no panner is made.
+      assert.equal(ctx.panners.length, pannersBefore);
+    },
+    /\/game\/audio\/birds\//,
+  );
 });
