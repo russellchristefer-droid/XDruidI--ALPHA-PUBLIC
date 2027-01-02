@@ -1,0 +1,8 @@
+seed=42 total=2880s dt=0.05s bed=(118,70)
+t=763.25 day=1 8:00 PM hour=20.001 NIGHT_ONSET pos=(174.3,377.7) dist=312.8 errand=rest face=wow stamina=100.0
+t=768.70 DAY 1->2 wake=0.05000 (6:48 AM) travel=5.45s sleepMsg=true saveEvent=true
+t=1561.60 day=2 8:00 PM hour=20.001 NIGHT_ONSET pos=(126.2,102.2) dist=33.3 errand=rest face=tired stamina=100.0
+t=1561.95 DAY 2->3 wake=0.05000 (6:48 AM) travel=0.35s sleepMsg=true saveEvent=true
+t=2354.85 day=3 8:00 PM hour=20.001 NIGHT_ONSET pos=(174.3,377.7) dist=312.8 errand=rest face=wow stamina=100.0
+t=2360.30 DAY 3->4 wake=0.05000 (6:48 AM) travel=5.45s sleepMsg=true saveEvent=true
+summary: nightOnsets=3 sleepRolls=3 maxTravelSec=5.45 timeCapHits=0 nonNightRolls=0 badWakeTimes=0 missingSaveEvents=0

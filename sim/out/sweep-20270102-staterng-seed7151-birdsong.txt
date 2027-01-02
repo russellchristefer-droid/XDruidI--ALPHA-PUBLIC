@@ -1,0 +1,7 @@
+seed=7151 total=2880s dt=0.05s birds=5 [bird-1:robin,bird-2:blackbird,bird-3:wren,bird-4:thrush,bird-5:dove]
+tier=dawn  secs= 453.1 songs= 899 full= 239 single= 660 heal=0 rate=119.05/min
+tier=day   secs=1605.5 songs=2891 full= 726 single=2165 heal=5 rate=108.04/min
+tier=dusk  secs= 508.8 songs= 953 full= 245 single= 708 heal=2 rate=112.39/min
+tier=night secs=  15.1 songs=   4 full=   2 single=   2 heal=0 rate=15.89/min
+tier=storm secs= 297.6 songs=   0 full=   0 single=   0 heal=0 rate=0.00/min
+summary: stormSongs=0 nightNonDoveSongs=0 nightAlarms=1 missingTiers=none

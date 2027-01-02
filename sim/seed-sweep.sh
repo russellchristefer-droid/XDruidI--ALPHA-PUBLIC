@@ -51,5 +51,25 @@ for s in $SEEDS; do
   echo "seed $s state-rng: $(wc -l < "$b.tiers") compared lines, md5 $(md5sum < "$b.tiers" | cut -c1-8), storm secs $storm"
   if [ -z "$rref" ]; then rref="$b.tiers"; elif ! diff -q "$rref" "$b.tiers" > /dev/null; then echo "seed $s state-rng differs from first seed:"; diff "$rref" "$b.tiers" | head -20; rc=1; fi
 done
+# CLOCK-SEED-SWEEP-STATERNG-002 (2027-01-02): night-bed and rooster probes under CTS_STATE_RNG=1. Rollover times and rooster
+# windows follow weather and errands, so only clock-driven invariants are compared: night onset clock label/hour, wake label,
+# roll flags and the night-bed summary without maxTravelSec; for the rooster, crowsOutsideWindow and whether every crow and
+# window-open label falls inside 6:00-9:00 AM (window = hour 6..9 and weather !== storm, src/game/roostersound.ts:24-26). Crow and window counts are printed, not compared.
+nref=""
+for s in $SEEDS; do
+  b="sim/out/sweep-$T-staterng2-seed$s"
+  CTS_STATE_RNG=1 node --experimental-strip-types sim/night-bed-tiers.ts "$s" 2880 0.05 > "$b-nightbed.txt" 2>/dev/null || { echo "seed $s state-rng night-bed probe failed"; exit 2; }
+  CTS_STATE_RNG=1 node --experimental-strip-types sim/rooster-crows.ts "$s" 2880 0.05 > "$b-rooster.txt" 2>/dev/null || { echo "seed $s state-rng rooster probe failed"; exit 2; }
+  {
+    grep -E ' NIGHT_ONSET ' "$b-nightbed.txt" | sed -E 's/^t=[0-9.]+ //; s/ pos=.*//'
+    grep -E ' DAY [0-9]+->[0-9]+ ' "$b-nightbed.txt" | sed -E 's/^t=[0-9.]+ //; s/ travel=[0-9.]+s//'
+    grep -E '^summary: ' "$b-nightbed.txt" | sed -E 's/ maxTravelSec=[0-9.]+//'
+    grep -E '^summary ' "$b-rooster.txt" | sed -E 's/.*(crowsOutsideWindow=[0-9]+).*/rooster \1/'
+    grep -E ' (crow in window|window [0-9]+ opens) ' "$b-rooster.txt" | awk '{split($3,hm,":"); h=hm[1]%12; if($4=="PM")h+=12; m=h*60+hm[2]; if(m<360||m>540) bad++} END{print "rooster labelsOutside6:00-9:00=" (bad+0)}'
+  } > "$b.tiers"
+  rs=$(grep -E '^summary ' "$b-rooster.txt" | sed -E 's/^summary //; s/ crowsOutsideWindow=[0-9]+//')
+  echo "seed $s state-rng night-bed+rooster: $(wc -l < "$b.tiers") compared lines, md5 $(md5sum < "$b.tiers" | cut -c1-8), rooster $rs"
+  if [ -z "$nref" ]; then nref="$b.tiers"; elif ! diff -q "$nref" "$b.tiers" > /dev/null; then echo "seed $s state-rng night-bed+rooster differs from first seed:"; diff "$nref" "$b.tiers" | head -20; rc=1; fi
+done
 echo "seed-sweep result: $([ $rc -eq 0 ] && echo seed-independent || echo SEED-DEPENDENT)"
 exit $rc

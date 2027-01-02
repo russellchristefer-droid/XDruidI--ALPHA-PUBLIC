@@ -1,0 +1,9 @@
+day=1 8:00 PM hour=20.001 NIGHT_ONSET
+day=2 8:00 PM hour=20.001 NIGHT_ONSET
+day=3 8:00 PM hour=20.001 NIGHT_ONSET
+DAY 1->2 wake=0.05000 (6:48 AM) sleepMsg=true saveEvent=true
+DAY 2->3 wake=0.05000 (6:48 AM) sleepMsg=true saveEvent=true
+DAY 3->4 wake=0.05000 (6:48 AM) sleepMsg=true saveEvent=true
+summary: nightOnsets=3 sleepRolls=3 timeCapHits=0 nonNightRolls=0 badWakeTimes=0 missingSaveEvents=0
+rooster crowsOutsideWindow=0
+rooster labelsOutside6:00-9:00=0

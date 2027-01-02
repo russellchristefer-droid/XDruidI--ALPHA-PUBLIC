@@ -1,0 +1,18 @@
+seed=99991 realSeconds=2880 dt=0.05 roosters=1
+t=2.50 day=1 7:19 AM crow in window 1 gain=0.42
+t=42.20 day=1 7:58 AM crow in window 1 gain=0.42
+t=82.80 day=1 8:39 AM window 1 closes (weather=storm) crows=2 clucks=2
+t=793.10 day=2 7:12 AM window 2 opens (weather=clear)
+t=795.55 day=2 7:14 AM crow in window 2 gain=0.42
+t=846.75 day=2 8:06 AM crow in window 2 gain=0.42
+t=884.90 day=2 8:44 AM window 2 closes (weather=storm) crows=2 clucks=3
+t=1626.45 day=3 7:48 AM window 3 opens (weather=clear)
+t=1628.90 day=3 7:50 AM crow in window 3 gain=0.42
+t=1669.50 day=3 8:31 AM crow in window 3 gain=0.42
+t=1690.45 day=3 8:52 AM window 3 closes (weather=storm) crows=2 clucks=2
+t=2363.15 day=4 6:48 AM window 4 opens (weather=clear)
+t=2365.55 day=4 6:50 AM crow in window 4 gain=0.42
+t=2418.05 day=4 7:42 AM crow in window 4 gain=0.42
+t=2454.00 day=4 8:18 AM crow in window 4 gain=0.42
+t=2495.15 day=4 9:00 AM window 4 closes (weather=clear) crows=3 clucks=2
+summary windows=4 crows=9 clucks=46 crowsOutsideWindow=0

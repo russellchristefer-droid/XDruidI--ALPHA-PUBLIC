@@ -1,0 +1,22 @@
+seed=1 realSeconds=2880 dt=0.05 DAY_LEN=960 skyWash=draw.ts:2972
+boundaries: 8:00 left=0.0000 right=0.0000 jump=0.0000; 17:00 left=0.0000 right=0.0000 jump=0.0000; 20:00 left=0.2800 right=0.2800 jump=0.0000
+nightCap: alpha 0.62 first reached at hour 22.0000 (time cap 0.999 = hour 21.984)
+run: transitions=13 missingTiers=none rangeViolations=0 unknownTone=0 nightVsIsNightMismatch=0 maxAlpha=0.2954 maxSameDayStepJump=0.00014 at t=763.30 8:00 PM
+t=0.00 day=1 7:16 AM hour=7.280 start tier=dawn alpha=0.0792
+t=43.25 day=1 8:00 AM hour=8.001 sky: dawn -> none alpha=0.0000
+t=583.25 day=1 5:00 PM hour=17.001 sky: none -> dusk alpha=0.0001
+t=763.25 day=1 8:00 PM hour=20.001 sky: dusk -> night alpha=0.2801
+t=768.70 day=2 6:48 AM hour=6.800 sky: night -> dawn alpha=0.1320
+t=840.75 day=2 8:00 AM hour=8.001 sky: dawn -> none alpha=0.0000
+t=1380.75 day=2 5:00 PM hour=17.001 sky: none -> dusk alpha=0.0001
+t=1560.75 day=2 8:00 PM hour=20.001 sky: dusk -> night alpha=0.2801
+t=1565.95 day=3 6:48 AM hour=6.800 sky: night -> dawn alpha=0.1320
+t=1638.00 day=3 8:00 AM hour=8.001 sky: dawn -> none alpha=0.0000
+t=2179.70 day=3 5:00 PM hour=17.001 sky: none -> dusk alpha=0.0001
+t=2359.70 day=3 8:00 PM hour=20.001 sky: dusk -> night alpha=0.2801
+t=2365.15 day=4 6:48 AM hour=6.800 sky: night -> dawn alpha=0.1320
+t=2437.20 day=4 8:00 AM hour=8.001 sky: dawn -> none alpha=0.0000
+wake jumps (rollDay): 3
+t=768.70 day 1->2 6:48 AM alpha 0.2954(night) -> 0.1320(dawn)
+t=1565.95 day 2->3 6:48 AM alpha 0.2947(night) -> 0.1320(dawn)
+t=2365.15 day 3->4 6:48 AM alpha 0.2954(night) -> 0.1320(dawn)
