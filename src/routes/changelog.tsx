@@ -19,6 +19,31 @@ function Changelog() {
           <Link to="/">Back to the yard</Link>
         </p>
 
+        <h2>2027-01-01</h2>
+        <h3>Fixes</h3>
+        <ul>
+          <li>
+            The yard is now protected by a recovery boundary. If a rare drawing problem occurs, the game recovers instead of showing a blank screen, so the homestead remains reachable.{" "}
+            <a href="https://github.com/russellchristefer-droid/XDruidI--ALPHA-PUBLIC/commits/main">ERR-002</a>
+          </li>
+        </ul>
+        <h3>Systems</h3>
+        <ul>
+          <li>
+            The public-facing changelog page continues as the visible proof of continuous development. Dated entries in plain language a non-developer can read, grouped by theme (realism, systems, content, fixes), newest first, each linking to its work-order ID, remain in the public source. History is never removed. The east house is mentioned only when relevant. Publication of this page to the live host remains pending owner action.{" "}
+            <a href="https://github.com/russellchristefer-droid/XDruidI--ALPHA-PUBLIC/commits/main/src/routes/changelog.tsx">CHANGELOG-025</a>
+          </li>
+        </ul>
+
+        <h2>2026-12-31</h2>
+        <h3>Systems</h3>
+        <ul>
+          <li>
+            The shared production contract was reaffirmed after a full four-location read under the latest owner elevation. The god-tier professional standard, definition of done checklist, roster discipline, and explicit technical-debt tracking remain locked. Documentation ownership is current. Saves and the live yard are unaffected.{" "}
+            <a href="https://github.com/russellchristefer-droid/XDruidI--ALPHA-PUBLIC/blob/main/docs/DRUIDI_BOT_CONTRACT.md">PROCESS-014</a>
+          </li>
+        </ul>
+
         <h2>2026-12-30</h2>
         <h3>Systems</h3>
         <ul>
