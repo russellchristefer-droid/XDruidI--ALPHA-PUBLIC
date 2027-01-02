@@ -1,6 +1,6 @@
 # Doc Freshness Check
 
-**Dated:** 2026-12-31  
+**Dated:** 2027-01-02  
 **Purpose:** Flag any section whose code has diverged.
 
 ## How to check
@@ -9,7 +9,7 @@
 2. If a constant, type, key, or ensure* list differs, mark the doc stale.
 3. Docs that describe code that no longer exists are defects — delete or rewrite them in the same slice.
 
-## Current known state (2026-12-31)
+## Current known state (2027-01-02)
 
 | Doc | Source | Status |
 |-----|--------|--------|
@@ -19,7 +19,7 @@
 | SYSTEM_MAPS.md | logic.ts + content.ts + README | Current for alpha scope |
 | STYLE_GUIDE.md | AGENTS.project.md + mandate + VISUAL_STYLE_GUIDE.md | Current |
 | VISUAL_STYLE_GUIDE.md | AGENTS.project.md + Farm Life pack + live realm references | Current (initial enforceable bar 2026-10-31) |
-| DRUIDI_BOT_CONTRACT.md | this file + AGENTS.project.md + mandate | Current (elevations through PROCESS-014 2026-12-31; full living text locked) |
+| DRUIDI_BOT_CONTRACT.md | this file + AGENTS.project.md + mandate | Current (elevations through PROCESS-015 2027-01-02; full living text locked) |
 | COMMUNITY_FEEDBACK.md | monitoring process | Current (COMM-001, 2026-11-26) |
 | FAQ.md | living answers | Current (COMM-001, 2026-11-26) |
 | Public changelog | src/routes/changelog.tsx | Current (CHANGELOG series through 2026-11-29, CHANGELOG-014; live /changelog still Not Found pending owner publish) |
@@ -71,3 +71,7 @@ Four locations read in full before build pipeline ownership reaffirmation (knowl
 ## 2026-12-31 — PROCESS-014 / DOCS-010
 
 Four locations read in full before professional development standard ownership reaffirmation (knowledge base: docs/ including DRUIDI_BOT_CONTRACT.md through PROCESS-013, AGENTS.project.md, historical .grok/project_memory.md; implementation workspace: pure TypeScript engine in src/game/ with logic.ts, content.ts, draw.ts, save.ts, modding.ts, paint/, audio and related modules; live https://xdruidi.grok.me showing ONE YARD runnable with desktop gate note, no obvious breakage; Farm Life pack listing by sophi-x-x matching gap policy — 16×16 PNG, commercial-ok, no raw redistribute). Contract updated with PROCESS-014 dated entry locking the god-tier standard. Status table updated to PROCESS-014. Hyper-realism check: yes — a new developer can understand the whole game from docs/ alone in one afternoon. No docs describe code that no longer exists. Live /changelog remains Not Found pending owner publish. Automation prompt audit remains open (DEBT-AUTO-001 / PROCESS-001). Full GameState type dump remains a useful next slice.
+
+## 2027-01-02 — PROCESS-015 / DOCS-011
+
+Four locations read in full before professional development standard ownership reaffirmation (knowledge base: docs/ including DRUIDI_BOT_CONTRACT.md through PROCESS-014, AGENTS.project.md, historical .grok/project_memory.md; implementation workspace: pure TypeScript engine in src/game/ with logic.ts, content.ts, draw.ts, save.ts, modding.ts, paint/, audio and related modules; live https://xdruidi.grok.me showing ONE YARD runnable with desktop gate note, no obvious breakage; Farm Life pack listing by sophi-x-x matching gap policy — 16×16 PNG, commercial-ok, no raw redistribute). Contract updated with PROCESS-015 dated entry locking the god-tier standard. Status table updated to PROCESS-015. Hyper-realism check: yes — a new developer can understand the whole game from docs/ alone in one afternoon. No docs describe code that no longer exists. Live /changelog remains Not Found pending owner publish. Automation prompt audit remains open (DEBT-AUTO-001 / PROCESS-001). Full GameState type dump remains a useful next slice.
